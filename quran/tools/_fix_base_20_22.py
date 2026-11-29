@@ -5,7 +5,7 @@ import json, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SHARDS = [("verse-dossier-extended-fields.json", {}), ("verse-dossier-extended-fields-2.json", {"separators": (",", ":")})]
-GARBLED = json.loads((ROOT / "tools" / "critical_q" / "garbled_23_25.json").read_text(encoding="utf-8"))
+GARBLED = [t for g in sorted((ROOT / "tools" / "critical_q").glob("garbled_*.json")) for t in json.loads(g.read_text(encoding="utf-8"))]
 FIX = {
  ("20:11", "research", 1): "پژوهشی تازه می‌تواند بررسی کند که ندای «یا موسی» از درخت در روایت‌های شیعی قصهٔ موسی چگونه گزارش شده و آیا آن گزارش‌ها با متنِ این آیه هم‌خوان است.",
  ("20:13", "classical", 0): "در تفسیرِ کهنِ سنی، هر دو قرائتِ «اخترتک» و «اخترناک» صواب دانسته شده و میانِ آن دو ترجیحی داده نشده است؛ هر دو برگزیدگیِ موسی را می‌رسانند و معنا یکی است.",
@@ -78,7 +78,7 @@ def main():
         path = ROOT / "static" / name
         d = json.loads(path.read_text(encoding="utf-8")); V = d["verses"]; n = 0
         for v, r in V.items():
-            if v.split(":")[0] in ("20", "21", "22", "23", "24", "25"):
+            if v.split(":")[0] in ("20", "21", "22", "23", "24", "25", "26", "27", "28"):
                 for f in _FIELDS:
                     for e in r.get(f, []):
                         e["text"] = apply_phrases(de_short(e["text"]))
