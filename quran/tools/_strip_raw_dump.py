@@ -51,6 +51,10 @@ def candidates(t):
             yield n
 
 
+def norm(t):
+    return re.sub(r"\s+", "", t)
+
+
 def verse_texts(r):
     out = []
     for f in FIELDS + ("critical",):
@@ -68,13 +72,13 @@ def main():
         p = ROOT / "static" / name; d = json.load(open(p, encoding="utf-8")); ch = False
         for vid, r in d["verses"].items():
             if vid.split(":")[0] not in want: continue
-            seen = set(verse_texts(r))
+            seen = {norm(x) for x in verse_texts(r)}
             for f in FIELDS:
                 for e in r.get(f, []):
                     t = e["text"]
-                    n = next((c for c in candidates(t) if c not in seen), None)
+                    n = next((c for c in candidates(t) if norm(c) not in seen), None)
                     if n is None: tot["same"] += 1; continue
-                    seen.discard(t); seen.add(n); e["text"] = n; tot["cut"] += 1; ch = True
+                    seen.discard(norm(t)); seen.add(norm(n)); e["text"] = n; tot["cut"] += 1; ch = True
         if ch and not a.dry:
             p.write_text(json.dumps(d, ensure_ascii=False, **kw), encoding="utf-8")
     print(tot)
