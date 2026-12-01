@@ -78,7 +78,7 @@ def main():
         path = ROOT / "static" / name
         d = json.loads(path.read_text(encoding="utf-8")); V = d["verses"]; n = 0
         for v, r in V.items():
-            if v.split(":")[0] in ("20", "21", "22", "23", "24", "25", "26", "27", "28"):
+            if v.split(":")[0] in ("20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31"):
                 for f in _FIELDS:
                     for e in r.get(f, []):
                         e["text"] = apply_phrases(de_short(e["text"]))

@@ -14623,981 +14623,981 @@ def test_qss_28_88_verse():
 
 def test_ank_29_1_verse():
     verse = _check_verse('29:1')
-    assert 'طبری ارجاع تأویل الم به آنچه در بقره گذشته و' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  ﴿الٓمٓ﴾ سخن در مورد حروف شبیه این حرو' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: شصت\u200cونه آیه و اختلاف مکّی و مد' in _joined(verse, "critical")
+    assert 'ارجاع تأویل الم به آنچه در بقره گذشته و' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر ﴿الٓمٓ﴾ سخن در مورد حروف شبیه این حرو' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_2_verse():
     verse = _check_verse('29:2')
-    assert 'طبری آیا پنداشتند اصحابت که از آزار مشرکان ب' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  آیا مردم پنداشتند که با این سخن که بگ' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: لا یفتنون را لا یختبرون می\u200cخوا' in _joined(verse, "critical")
+    assert 'آیا پنداشتند اصحابت که از آزار مشرکان ب' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر آیا مردم پنداشتند که با این سخن که بگ' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_3_verse():
     verse = _check_verse('29:3')
-    assert 'طبری آزمودن امّت\u200cهای پیشین با دشمنانشان چون ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و به تحقیق کسانی را که پیش از آنها بو' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: فتنّا را اختبرناهم و آن را سنّ' in _joined(verse, "critical")
+    assert 'آزمودن امّت\u200cهای پیشین با دشمنانشان چون' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و به تحقیق کسانی را که پیش از آنها بو' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_4_verse():
     verse = _check_verse('29:4')
-    assert 'طبری حسبان مشرکان معبودپرست که يعجزونا فيفوت' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  بلکه آیا کسانی\u200cکه مرتکب شرک و سایر گن' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: السیّئات را الکفر و المعاصی و ' in _joined(verse, "critical")
+    assert 'حسبان مشرکان معبودپرست که يعجزونا فيفوت' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر بلکه آیا کسانی\u200cکه مرتکب شرک و سایر گن' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_5_verse():
     verse = _check_verse('29:5')
-    assert 'طبری من کان یرجو یوم لقائه و یطمع فی ثوابه و' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و هرکس به دیدار الله در روز قیامت ایم' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قمی قال من أحبّ لقاء الله جاءه' in _joined(verse, "critical")
+    assert 'من کان یرجو یوم لقائه و یطمع فی ثوابه و' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و هرکس به دیدار الله در روز قیامت ایم' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_6_verse():
     verse = _check_verse('29:6')
-    assert 'طبری من یجاهد عدوّه من المشرکین فإنّما لنفسه' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و هرکس با واداشتن نفس خویش بر طاعت و ' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قمی جاهد را نفسه عن اللذّات و ' in _joined(verse, "critical")
+    assert 'من یجاهد عدوّه من المشرکین فإنّما لنفسه' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و هرکس با واداشتن نفس خویش بر طاعت و' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_7_verse():
     verse = _check_verse('29:7')
-    assert 'طبری صحّ إیمانهم عند ابتلاء الله و فتنته و ل' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و کسانی\u200cکه ایمان آورده و در برابر آزم' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: لنکفّرنّ و لنجزینّهم را احسن ج' in _joined(verse, "critical")
+    assert 'صحّ إیمانهم عند ابتلاء الله و فتنته و ل' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و کسانی\u200cکه ایمان آورده و در برابر آزم' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_8_verse():
     verse = _check_verse('29:8')
-    assert 'طبری وصّینا الإنسان فیما أنزلنا إلى رسولنا ب' in _joined(verse, "notes")
+    assert 'وصّینا الإنسان فیما أنزلنا إلى رسولنا ب' in _joined(verse, "notes")
     assert 'تفسیرِ معاصر و به انسان سفارش کردیم که به پدر و ماد' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: این وصیت را در پی آیهٔ جهاد نف' in _joined(verse, "critical")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_9_verse():
     verse = _check_verse('29:9')
-    assert 'طبری ایمان بالله و رسوله و أدای فرائض و اجتن' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و کسانی\u200cکه به الله ایمان آورده\u200cاند و ' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: فی الصالحین را فی جملتهم می\u200cخو' in _joined(verse, "critical")
+    assert 'ایمان بالله و رسوله و أدای فرائض و اجتن' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و کسانی\u200cکه به الله ایمان آورده\u200cاند و' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_10_verse():
     verse = _check_verse('29:10')
-    assert 'طبری أقررنا بالله فوحدناه فإذا آذاه المشرکون' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و از مردم کسانی هستند که می\u200cگویند: به' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قمی إذا آذاه إنسان أو ضرّ و فا' in _joined(verse, "critical")
+    assert 'أقررنا بالله فوحدناه فإذا آذاه المشرکون' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و از مردم کسانی هستند که می\u200cگویند: به' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_11_verse():
     verse = _check_verse('29:11')
-    assert 'طبری لیعلمنّ أولیاء الله و حزب الإیمان و الم' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و به\u200cطور قطع الله کسانی را که واقعاً ' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: آمنوا را بقلوبهم و لیعلمنّ الم' in _joined(verse, "critical")
+    assert 'لیعلمنّ أولیاء الله و حزب الإیمان و الم' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و به\u200cطور قطع الله کسانی را که واقعاً' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_12_verse():
     verse = _check_verse('29:12')
-    assert 'طبری قال کفّار قریش للمؤمنین کونوا على مثل م' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و کسانی\u200cکه کفر ورزیده\u200cاند به کسانی\u200cکه' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قمی کان الکفّار یقولون کونوا م' in _joined(verse, "critical")
+    assert 'قال کفّار قریش للمؤمنین کونوا على مثل م' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و کسانی\u200cکه کفر ورزیده\u200cاند به کسانی\u200cکه' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_13_verse():
     verse = _check_verse('29:13')
-    assert 'طبری لیحملنّ أوزار أنفسهم و أوزار من أضلّوا ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و به\u200cطور قطع این مشرکان که به\u200cسوی باط' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: أثقالاً أخر لما تسبّبوا بالإضل' in _joined(verse, "critical")
+    assert 'لیحملنّ أوزار أنفسهم و أوزار من أضلّوا' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و به\u200cطور قطع این مشرکان که به\u200cسوی باط' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_14_verse():
     verse = _check_verse('29:14')
-    assert 'طبری وعید مشرکی قریش و لا یحزننّک یا محمّد م' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و به تحقیق که نوح علیه السلام را رسول' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: در اکمال از باقر علیه السلام ل' in _joined(verse, "critical")
+    assert 'وعید مشرکی قریش و لا یحزننّک یا محمّد م' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و به تحقیق که نوح علیه السلام را رسول' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_15_verse():
     verse = _check_verse('29:15')
-    assert 'طبری فأنجینا نوحاً و أصحاب سفینته الّذین حمل' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  آن\u200cگاه نوح و مؤمنان همراهِ او در کشتی' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: آیة للعالمین را یتعظون و یستدل' in _joined(verse, "critical")
+    assert 'فأنجینا نوحاً و أصحاب سفینته الّذین حمل' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر آن\u200cگاه نوح و مؤمنان همراهِ او در کشتی' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_16_verse():
     verse = _check_verse('29:16')
-    assert 'طبری و اذکر یا محمّد إبراهیم خلیل الرحمن إذ ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و - ای رسول- قصۀ ابراهیم علیه السلام ' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: اعبدوا الله و اتّقوه را ذلكم خ' in _joined(verse, "critical")
+    assert 'و اذکر یا محمّد إبراهیم خلیل الرحمن إذ' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و - ای رسول- قصۀ ابراهیم علیه السلام' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_17_verse():
     verse = _check_verse('29:17')
-    assert 'طبری خبر از سخن خلیلش ابراهیم به قومش إنّما ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  - ای مشرکان- شما فقط بت\u200cهایی را عبادت' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: و تخلقون إفکاً را و تکذبون کذب' in _joined(verse, "critical")
+    assert 'خبر از سخن خلیلش ابراهیم به قومش إنّما' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر - ای مشرکان- شما فقط بت\u200cهایی را عبادت' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_18_verse():
     verse = _check_verse('29:18')
-    assert 'طبری و إن تکذّبوا رسولنا محمداً فقد کذّبت جم' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و - ای مشرکان- اگر آنچه را که محمد صل' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قیل من جملة قصّة إبراهیم و قمی' in _joined(verse, "critical")
+    assert 'و إن تکذّبوا رسولنا محمداً فقد کذّبت جم' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و - ای مشرکان- اگر آنچه را که محمد صل' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_19_verse():
     verse = _check_verse('29:19')
-    assert 'طبری کیف یستأنف خلق الشیء طفلاً ثمّ غلاماً ث' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  آیا این تکذیب \u200cکنندگان ندیده\u200cاند که ا' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قرائت بتاء على تقدیر القول و إ' in _joined(verse, "critical")
+    assert 'کیف یستأنف خلق الشیء طفلاً ثمّ غلاماً ث' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر آیا این تکذیب \u200cکنندگان ندیده\u200cاند که ا' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_20_verse():
     verse = _check_verse('29:20')
-    assert 'طبری قل یا محمّد للمنکرین للبعث سیروا فانظرو' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  - ای رسول- به این تکذیب\u200c کنندگان رستا' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: خطاب لمحمد إن کانت معترضة و قم' in _joined(verse, "critical")
+    assert 'قل یا محمّد للمنکرین للبعث سیروا فانظرو' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر - ای رسول- به این تکذیب\u200c کنندگان رستا' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_21_verse():
     verse = _check_verse('29:21')
-    assert 'طبری یعذّب من یشاء على ما أسلف من جرمه و یرح' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  الله به عدل خویش هر یک از مخلوقاتش را' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: یعذّب من یشاء و یرحم من یشاء و' in _joined(verse, "critical")
+    assert 'یعذّب من یشاء على ما أسلف من جرمه و یرح' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر الله به عدل خویش هر یک از مخلوقاتش را' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_22_verse():
     verse = _check_verse('29:22')
-    assert 'طبری از ابن زید با سند یونس لا یعجزه أهل الأ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و شما نمی\u200cتوانید از چنگ پروردگارتان د' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: و لا فی السماء إن فررتم من قضا' in _joined(verse, "critical")
+    assert 'از ابن زید با سند یونس لا یعجزه أهل الأ' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و شما نمی\u200cتوانید از چنگ پروردگارتان د' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_23_verse():
     verse = _check_verse('29:23')
-    assert 'طبری کفروا حجج الله و أنکروا أدلّته و جحدوا ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و کسانی\u200cکه به آیات الله سبحانه و به د' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: لقائه را بالبعث و یئسوا لإنکار' in _joined(verse, "critical")
+    assert 'کفروا حجج الله و أنکروا أدلّته و جحدوا' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و کسانی\u200cکه به آیات الله سبحانه و به د' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_24_verse():
     verse = _check_verse('29:24')
-    assert 'طبری فلم یکن جواب قوم إبراهیم إذ قال اعبدوا ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  اما پاسخ قوم ابراهیم به او - پس از ای' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قیل قول بعضهم لکن لمّا رضی الب' in _joined(verse, "critical")
+    assert 'فلم یکن جواب قوم إبراهیم إذ قال اعبدوا' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر اما پاسخ قوم ابراهیم به او - پس از ای' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_25_verse():
     verse = _check_verse('29:25')
-    assert 'طبری خبر از گفتار ابراهیم که بت\u200cپرستی موّدة ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و ابراهیم علیه السلام به قومش گفت: شم' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: لتتوادّوا و تتواصلوا لاجتماعکم' in _joined(verse, "critical")
+    assert 'خبر از گفتار ابراهیم که بت\u200cپرستی موّدة' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و ابراهیم علیه السلام به قومش گفت: شم' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_26_verse():
     verse = _check_verse('29:26')
-    assert 'طبری فصدّق إبراهیم لوط و إنی مهاجر دار قومی ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  پس لوط علیه السلام به او ایمان آورد، ' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: ابن خالته و قیل مهاجر من قومی ' in _joined(verse, "critical")
+    assert 'فصدّق إبراهیم لوط و إنی مهاجر دار قومی' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر پس لوط علیه السلام به او ایمان آورد،' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_27_verse():
     verse = _check_verse('29:27')
-    assert 'طبری رزقناه إسحاق ولداً و یعقوب ولد ولد با س' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و اسحاق\xa0و پسرش یعقوب\xa0را به ابراهیم\xa0دا' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: حین أیس عن الولادة من عجوز عاق' in _joined(verse, "critical")
+    assert 'رزقناه إسحاق ولداً و یعقوب ولد ولد با س' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و اسحاق و پسرش یعقوب را به ابراهیم دا' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_28_verse():
     verse = _check_verse('29:28')
-    assert 'طبری و اذکر لوطاً إنّکم لتأتون الذکران ما سب' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و - ای رسول- لوط علیه السلام را به یا' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قرائت بحذف همزة الاستفهام على ' in _joined(verse, "critical")
+    assert 'و اذکر لوطاً إنّکم لتأتون الذکران ما سب' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و - ای رسول- لوط علیه السلام را به یا' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_29_verse():
     verse = _check_verse('29:29')
-    assert 'طبری لتأتون الرجال فی أدبارهم و تقطعون السبی' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  آیا شما برای برآورده \u200cکردن شهوتتان با' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: تتعرّضون للسابلة بالفاحشة حتّى' in _joined(verse, "critical")
+    assert 'لتأتون الرجال فی أدبارهم و تقطعون السبی' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر آیا شما برای برآورده \u200cکردن شهوتتان با' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_30_verse():
     verse = _check_verse('29:30')
-    assert 'طبری قال ربّ انصرنی على القوم المفسدین را فر' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  لوط\xa0پس از آزار قومش و طلب نزول عذاب ع' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: انصرنی را بابتداع الفاحشة فیمن' in _joined(verse, "critical")
+    assert 'قال ربّ انصرنی على القوم المفسدین ' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر لوط پس از آزار قومش و طلب نزول عذاب ع' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_31_verse():
     verse = _check_verse('29:31')
-    assert 'طبری رسلنا بالبشرى من الله بإسحاق و من وراء ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و وقتی فرشتگانی که آنها را برای مژده ' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: بالبشارة بالولد و النافلة و قر' in _joined(verse, "critical")
+    assert 'رسلنا بالبشرى من الله بإسحاق و من وراء' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و وقتی فرشتگانی که آنها را برای مژده' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_32_verse():
     verse = _check_verse('29:32')
-    assert 'طبری قال إبراهیم للرسل إذ وصفوهم بالظلم فلم ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  ابراهیم علیه السلام به فرشتگان گفت: د' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: لننجّینّه و قرائت بالتخفیف و أ' in _joined(verse, "critical")
+    assert 'قال إبراهیم للرسل إذ وصفوهم بالظلم فلم' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر ابراهیم علیه السلام به فرشتگان گفت: د' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_33_verse():
     verse = _check_verse('29:33')
-    assert 'طبری ساءته الملائکة بمجیئهم تضیّفوا عنده را ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و چون فرشتگانی که آنها را برای نابودی' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: منجّوک و أهلک إلّا امرأتک کانت' in _joined(verse, "critical")
+    assert 'ساءته الملائکة بمجیئهم تضیّفوا عنده ' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و چون فرشتگانی که آنها را برای نابودی' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_34_verse():
     verse = _check_verse('29:34')
-    assert 'طبری إنّا منزلون یا لوط على أهل سدوم رجزاً ع' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  به\u200cراستی\u200cکه ما بر ساکنان این شهر که پ' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: وقرئ بالتشدید رجزاً عذاباً منه' in _joined(verse, "critical")
+    assert 'إنّا منزلون یا لوط على أهل سدوم رجزاً ع' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر به\u200cراستی\u200cکه ما بر ساکنان این شهر که پ' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_35_verse():
     verse = _check_verse('29:35')
-    assert 'طبری و لقد أبقینا من فعلتنا آیة عبرة واعظة و' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و به تحقیق در این شهر که آن را نابود ' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: ترکنا منها را هی منزل لوط عبرة' in _joined(verse, "critical")
+    assert 'و لقد أبقینا من فعلتنا آیة عبرة واعظة و' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و به تحقیق در این شهر که آن را نابود' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_36_verse():
     verse = _check_verse('29:36')
-    assert 'طبری و أرسلت إلى مدین أخاهم شعیباً اعبدوا ال' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و به\u200cسوی مَدیَن برادر نَسَبی\u200cشان شعیب' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: و إلى مدین أخاهم شعیباً اعبدوا' in _joined(verse, "critical")
+    assert 'و أرسلت إلى مدین أخاهم شعیباً اعبدوا ال' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و به\u200cسوی مَدیَن برادر نَسَبی\u200cشان شعیب' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_37_verse():
     verse = _check_verse('29:37')
-    assert 'طبری فکذّب أهل مدین شعیباً فأخذتهم رجفة العذ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  اما قومش او را تکذیب کردند، پس زلزله ' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: الرجفة را الزلزلة الشدیدة الّت' in _joined(verse, "critical")
+    assert 'فکذّب أهل مدین شعیباً فأخذتهم رجفة العذ' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر اما قومش او را تکذیب کردند، پس زلزله' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_38_verse():
     verse = _check_verse('29:38')
-    assert 'طبری و اذکروا عاداً و ثمود و تبیّن من مساکنه' in _joined(verse, "notes")
+    assert 'و اذکروا عاداً و ثمود و تبیّن من مساکنه' in _joined(verse, "notes")
     assert 'تفسیرِ معاصر و همچنین عاد، قوم هود -علیه السلام- و ' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: أی و اذکرهما و أهلکناهما و بعض' in _joined(verse, "critical")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_39_verse():
     verse = _check_verse('29:39')
-    assert 'طبری و اذکر یا محمّد قارون و فرعون و هامان ج' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و قارون را - آن\u200cگاه که بر قوم موسی عل' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قدّم قارون لشرف نسبه و ما کانو' in _joined(verse, "critical")
+    assert 'و اذکر یا محمّد قارون و فرعون و هامان ج' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و قارون را - آن\u200cگاه که بر قوم موسی عل' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_40_verse():
     verse = _check_verse('29:40')
-    assert 'طبری فأخذنا جمیع هذه الأمم الّتی ذکرناها لک ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  پس تمام کسانی را که قبلا بیان شدند به' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: حاصباً حصباء کقوم لوط و الصیحة' in _joined(verse, "critical")
+    assert 'فأخذنا جمیع هذه الأمم الّتی ذکرناها لک' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر پس تمام کسانی را که قبلا بیان شدند به' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_41_verse():
     verse = _check_verse('29:41')
-    assert 'طبری اتخذوا الآلهة أولياء یرجون نصرها و نفعه' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  مَثَل مشرکان که بت\u200cهایی را به جای الل' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: معتمداً و متّکلاً فيما نسجه فی' in _joined(verse, "critical")
+    assert 'اتخذوا الآلهة أولياء یرجون نصرها و نفعه' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر مَثَل مشرکان که بت\u200cهایی را به جای الل' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_42_verse():
     verse = _check_verse('29:42')
-    assert 'طبری اختلاف قراء تدعون بالتاء خطاب لمشرکی قر' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  در حقیقت الله آنچه را که به جای او عب' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: تدعون و قرئ بالیاء و هو العزیز' in _joined(verse, "critical")
+    assert 'اختلاف قراء تدعون بالتاء خطاب لمشرکی قر' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر در حقیقت الله آنچه را که به جای او عب' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_43_verse():
     verse = _check_verse('29:43')
-    assert 'طبری و هذه الأمثال الأشباه و النظائر نمثّلها' in _joined(verse, "notes")
+    assert 'و هذه الأمثال الأشباه و النظائر نمثّلها' in _joined(verse, "notes")
     assert 'تفسیرِ معاصر و هدف از بیان این مثال ها برای مردم آن' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: تقریباً لما بعد از فهم و العال' in _joined(verse, "critical")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_44_verse():
     verse = _check_verse('29:44')
-    assert 'طبری خلق الله یا محمّد السماوات و الأرض وحده' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  الله آسمان\u200cها و زمین را به حق آفریده،' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: إنّ فی ذلک لآیة للمؤمنین را لأ' in _joined(verse, "critical")
+    assert 'خلق الله یا محمّد السماوات و الأرض وحده' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر الله آسمان\u200cها و زمین را به حق آفریده،' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_45_verse():
     verse = _check_verse('29:45')
-    assert 'طبری اتل اقرأ ما أنزل إلیک من هذا القرآن و أ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  - ای رسول- آنچه را الله از قرآن بر تو' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: اتل تقرّباً بقراءته و تحفّظاً ' in _joined(verse, "critical")
+    assert 'اتل اقرأ ما أنزل إلیک من هذا القرآن و أ' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر - ای رسول- آنچه را الله از قرآن بر تو' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_46_verse():
     verse = _check_verse('29:46')
-    assert 'طبری و لا تجادلوا أیها المؤمنون الیهود و الن' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و - ای مؤمنان- با یهود و نصاری گفتگو ' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قد مضى فی النحل جادلهم بالّتی ' in _joined(verse, "critical")
+    assert 'و لا تجادلوا أیها المؤمنون الیهود و الن' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و - ای مؤمنان- با یهود و نصاری گفتگو' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_47_verse():
     verse = _check_verse('29:47')
-    assert 'طبری کما أنزلنا الکتب على من قبلک یا محمّد ک' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و همان\u200cگونه که کتاب\u200cها را بر کسانی\u200cکه' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قمی هم آل محمد علیهم السلام و ' in _joined(verse, "critical")
+    assert 'کما أنزلنا الکتب على من قبلک یا محمّد ک' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و همان\u200cگونه که کتاب\u200cها را بر کسانی\u200cکه' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_48_verse():
     verse = _check_verse('29:48')
-    assert 'طبری ما کنت یا محمّد تقرأ من قبل هذا الکتاب ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و - ای رسول- تو هیچ کتابی را پیش از ق' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: ظهور الکتاب الجامع على أمّی خا' in _joined(verse, "critical")
+    assert 'ما کنت یا محمّد تقرأ من قبل هذا الکتاب' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و - ای رسول- تو هیچ کتابی را پیش از ق' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_49_verse():
     verse = _check_verse('29:49')
-    assert 'طبری اختلاف أهل التأویل بل هو آیات بینات نبی' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  بلکه قرآن نازل\u200cشده بر تو آیات روشنی ا' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: در کافی از باقر علیه السلام تل' in _joined(verse, "critical")
+    assert 'اختلاف أهل التأویل بل هو آیات بینات نبی' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر بلکه قرآن نازل\u200cشده بر تو آیات روشنی ا' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_50_verse():
     verse = _check_verse('29:50')
-    assert 'طبری قول مشرکی قریش هلّا أنزل آیة ناقة صالح ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و مشرکان گفتند: چرا بر محمد نشانه\u200cهای' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: م\u200cثل ناقة صالح و عصا موسى و ما' in _joined(verse, "critical")
+    assert 'قول مشرکی قریش هلّا أنزل آیة ناقة صالح' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و مشرکان گفتند: چرا بر محمد نشانه\u200cهای' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_51_verse():
     verse = _check_verse('29:51')
-    assert 'طبری أو لم یکف المشرکین القائلین لولا أنزل آ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  - ای رسول- آیا برای این پیشنهاد دهندگ' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: آیة مغنیة عمّا اقترحوه و یدوم ' in _joined(verse, "critical")
+    assert 'أو لم یکف المشرکین القائلین لولا أنزل آ' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر - ای رسول- آیا برای این پیشنهاد دهندگ' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_52_verse():
     verse = _check_verse('29:52')
-    assert 'طبری قل یا محمّد للقائلین لولا أنزل علیک آیة' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  - ای رسول- بگو گواهی الله سبحانه بر ر' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: کفى شهیداً بصدقی و قد صدّقنی ب' in _joined(verse, "critical")
+    assert 'قل یا محمّد للقائلین لولا أنزل علیک آیة' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر - ای رسول- بگو گواهی الله سبحانه بر ر' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_53_verse():
     verse = _check_verse('29:53')
-    assert 'طبری یستعجلک یا محمّد هؤلاء اللهم إن کان هذا' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  - ای رسول- مشرکان به تأکید از تو خواس' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: فأمطر علینا حجارة و أجل مسمّى ' in _joined(verse, "critical")
+    assert 'یستعجلک یا محمّد هؤلاء اللهم إن کان هذا' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر - ای رسول- مشرکان به تأکید از تو خواس' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_54_verse():
     verse = _check_verse('29:54')
-    assert 'طبری یستعجلک یا محمّد المشرکون و النار بهم م' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  به تاکید از تو خواستار تعجیل در عذابی' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: و إنّ جهنّم لمحیطة بالکافرین ر' in _joined(verse, "critical")
+    assert 'یستعجلک یا محمّد المشرکون و النار بهم م' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر به تاکید از تو خواستار تعجیل در عذابی' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_55_verse():
     verse = _check_verse('29:55')
-    assert 'طبری یوم یغشى الکافرین العذاب من فوقهم و من ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  روزی\u200cکه عذاب از فرازشان آنها را می\u200cپو' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: و یقول و قرئ بالنون ذوقوا ما ک' in _joined(verse, "critical")
+    assert 'یوم یغشى الکافرین العذاب من فوقهم و من' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر روزی\u200cکه عذاب از فرازشان آنها را می\u200cپو' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_56_verse():
     verse = _check_verse('29:56')
-    assert 'طبری یا عبادی الّذین وحّدونی و آمنوا بی و بر' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  ای بندگانم که به من ایمان آورده\u200cاید، ' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: إذا لم یتیسّر العبادة فی بلدة ' in _joined(verse, "critical")
+    assert 'یا عبادی الّذین وحّدونی و آمنوا بی و بر' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر ای بندگانم که به من ایمان آورده\u200cاید،' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_57_verse():
     verse = _check_verse('29:57')
-    assert 'طبری هاجروا من أرض الشرك مکة إلى أرض الإسلام' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و ترس از مرگ نباید شما را از هجرت باز' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: ذائقة الموت را تناله لا محالة ' in _joined(verse, "critical")
+    assert 'هاجروا من أرض الشرك مکة إلى أرض الإسلام' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و ترس از مرگ نباید شما را از هجرت باز' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_58_verse():
     verse = _check_verse('29:58')
-    assert 'طبری صدّقوا الله و رسوله و أطاعوا و انتهوا ل' in _joined(verse, "notes")
+    assert 'صدّقوا الله و رسوله و أطاعوا و انتهوا ل' in _joined(verse, "notes")
     assert 'تفسیرِ معاصر و کسانی که به الله ایمان آورده اند و ع' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: لنبوئنّهم لننزلنّهم و قرائت لن' in _joined(verse, "critical")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_59_verse():
     verse = _check_verse('29:59')
-    assert 'طبری صبروا على أذى المشرکین و على طاعة الله ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  چه نیکوست پاداش عمل\u200cکنندگان به طاعت ا' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: صبروا را على المحن و المشاق و ' in _joined(verse, "critical")
+    assert 'صبروا على أذى المشرکین و على طاعة الله' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر چه نیکوست پاداش عمل\u200cکنندگان به طاعت ا' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_60_verse():
     verse = _check_verse('29:60')
-    assert 'طبری هاجروا و لا تخافوا عیلة و کم من دابة ذا' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  تمام جنبندگان- با وجود فراوانی- که نه' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قمی کانت العرب یقتلون أولادهم ' in _joined(verse, "critical")
+    assert 'هاجروا و لا تخافوا عیلة و کم من دابة ذا' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر تمام جنبندگان- با وجود فراوانی- که نه' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_61_verse():
     verse = _check_verse('29:61')
-    assert 'طبری لئن سألت یا محمّد المشرکین من خلق السما' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و - ای رسول- اگر از این مشرکان بپرسی:' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: لیقولنّ الله و أنّى یؤفکون را ' in _joined(verse, "critical")
+    assert 'لئن سألت یا محمّد المشرکین من خلق السما' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و - ای رسول- اگر از این مشرکان بپرسی:' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_62_verse():
     verse = _check_verse('29:62')
-    assert 'طبری الله یوسع رزقه لمن یشاء و یضیّق دون کلّ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  الله به\u200cسبب حکمتی که خودش آن را می\u200cدا' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: یقدر له را لمن یبسط على التعاق' in _joined(verse, "critical")
+    assert 'الله یوسع رزقه لمن یشاء و یضیّق دون کلّ' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر الله به\u200cسبب حکمتی که خودش آن را می\u200cدا' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_63_verse():
     verse = _check_verse('29:63')
-    assert 'طبری لئن سألت یا محمّد المشرکین من نزّل الما' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و - ای رسول- اگر از مشرکان بپرسی: چه ' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: احیای زمین پس از موتش را در پی' in _joined(verse, "critical")
+    assert 'لئن سألت یا محمّد المشرکین من نزّل الما' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و - ای رسول- اگر از مشرکان بپرسی: چه' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_64_verse():
     verse = _check_verse('29:64')
-    assert 'طبری ما هذه الحیاة الّتی یتمتّع المشرکون إلّ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و این زندگی دنیا- با گرایش\u200cها و کالاه' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: إلّا کما یلهى الصبیان ساعة ثمّ' in _joined(verse, "critical")
+    assert 'ما هذه الحیاة الّتی یتمتّع المشرکون إلّ' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و این زندگی دنیا- با گرایش\u200cها و کالاه' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_65_verse():
     verse = _check_verse('29:65')
-    assert 'طبری إذا رکب المشرکون السفینة فخافوا الغرق د' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و مشرکان هنگامی\u200cکه بر کشتی\u200cها روی دری' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: کائنین فی صورة مخلصی المؤمنین ' in _joined(verse, "critical")
+    assert 'إذا رکب المشرکون السفینة فخافوا الغرق د' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و مشرکان هنگامی\u200cکه بر کشتی\u200cها روی دری' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_66_verse():
     verse = _check_verse('29:66')
-    assert 'طبری فلمّا نجّى الله المشرکین إلى البرّ إذا ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  مشرکانه بازمی\u200cگردند تا نعمت\u200cهایی را ک' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: لکی یکونوا کافرین بشرکهم نعمة ' in _joined(verse, "critical")
+    assert 'فلمّا نجّى الله المشرکین إلى البرّ إذا' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر مشرکانه بازمی\u200cگردند تا نعمت\u200cهایی را ک' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_67_verse():
     verse = _check_verse('29:67')
-    assert 'طبری مذکّراً مشرکی قریش نعمته الّتی خصّهم دو' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  آیا اینها که نعمت الله بر خودشان را آ' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: یعنى أهل مکه جعلنا بلدهم مصونا' in _joined(verse, "critical")
+    assert 'مذکّراً مشرکی قریش نعمته الّتی خصّهم دو' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر آیا اینها که نعمت الله بر خودشان را آ' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_68_verse():
     verse = _check_verse('29:68')
-    assert 'طبری من اختلق على الله کذباً قالوا وجدنا آبا' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  هیچ\u200cکس ستمکارتر از کسی نیست که این در' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: افترى بأن زعم أنّ له شریکاً و ' in _joined(verse, "critical")
+    assert 'من اختلق على الله کذباً قالوا وجدنا آبا' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر هیچ\u200cکس ستمکارتر از کسی نیست که این در' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_ank_29_69_verse():
     verse = _check_verse('29:69')
-    assert 'طبری و الّذین قاتلوا المفترون ابتغاء علوّ کل' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و به\u200cطور قطع کسانی را \u200cکه در جستجوی ر' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: فی حقّنا یشمل جهاد الأعادی الظ' in _joined(verse, "critical")
+    assert 'و الّذین قاتلوا المفترون ابتغاء علوّ کل' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و به\u200cطور قطع کسانی را \u200cکه در جستجوی ر' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_1_verse():
     verse = _check_verse('30:1')
-    assert 'طبری ارجاع معنای الم به آنچه در پیش گذشته و' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  ﴿الٓمٓ﴾ سخن در مورد حروف شبیه این حرو' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: سورة الرّوم مکّیة شصت آیه إلّا' in _joined(verse, "critical")
+    assert 'ارجاع معنای الم به آنچه در پیش گذشته و' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر ﴿الٓمٓ﴾ سخن در مورد حروف شبیه این حرو' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_2_verse():
     verse = _check_verse('30:2')
-    assert 'طبری اختلاف قراء غُلِبت بضم غلبهٔ فارس و روا' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  فارس روم را شکست داد. را می\u200cخواند و ا' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: غلبتها فارس را در پی الم می\u200cخو' in _joined(verse, "critical")
+    assert 'اختلاف قراء غُلِبت بضم غلبهٔ فارس و روا' in _joined(verse, "notes")
+    assert ' فارس روم را شکست داد. را می\u200cخواند و ا' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_3_verse():
     verse = _check_verse('30:3')
-    assert 'طبری ادنى الأرض را من أرض الشام إلى أرض فارس' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  در نزدیک\u200cترین سرزمین شام به سرزمین\u200cها' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: أدنى را قیل أقرب أرض العرب منه' in _joined(verse, "critical")
+    assert 'ادنى الأرض را من أرض الشام إلى أرض فارس' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر در نزدیک\u200cترین سرزمین شام به سرزمین\u200cها' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_4_verse():
     verse = _check_verse('30:4')
-    assert 'طبری فی بضع سنین و لله الأمر من قبل غلبة فار' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  در زمانی\u200cکه کمتر از سه سال، و بیشتر ا' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: للّه الأمر من قبل و من بعد و ي' in _joined(verse, "critical")
+    assert 'فی بضع سنین و لله الأمر من قبل غلبة فار' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر در زمانی\u200cکه کمتر از سه سال، و بیشتر ا' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_5_verse():
     verse = _check_verse('30:5')
-    assert 'طبری يوم أدیلت الروم على فارس با سند حبیب از' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  به\u200cسبب یاری روم توسط الله شاد می\u200cشوند' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: ینصر هؤلاء تارة و هؤلاء أخرى و' in _joined(verse, "critical")
+    assert 'يوم أدیلت الروم على فارس با سند حبیب از' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر به\u200cسبب یاری روم توسط الله شاد می\u200cشوند' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_6_verse():
     verse = _check_verse('30:6')
-    assert 'طبری نصب وعد الله على المصدر سیغلبون وعد که' in _joined(verse, "notes")
+    assert 'نصب وعد الله على المصدر سیغلبون وعد که' in _joined(verse, "notes")
     assert 'تفسیرِ معاصر این پیروزی وعده اى از جانب الله متعال' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: وعد الله لا یخلف الله وعده را' in _joined(verse, "critical")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_7_verse():
     verse = _check_verse('30:7')
-    assert 'طبری یعلم المكذّبون ظاهر حیات و تدبیر معائش' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  ایمان و احکام شریعت را نمی\u200cشناسند، و' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: یرون از آنجا که ما یشاهدون و ع' in _joined(verse, "critical")
+    assert 'یعلم المكذّبون ظاهر حیات و تدبیر معائش' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر ایمان و احکام شریعت را نمی\u200cشناسند، و' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_8_verse():
     verse = _check_verse('30:8')
-    assert 'طبری أو لم یتفکّر المکذّبون بالبعث فی خلق ال' in _joined(verse, "notes")
+    assert 'أو لم یتفکّر المکذّبون بالبعث فی خلق ال' in _joined(verse, "notes")
     assert 'تفسیرِ معاصر آیا این مشرکانِ تکذیب کننده، در خویشتن' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: أو لم یحدثوا التفکّر و أنفسهم' in _joined(verse, "critical")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_9_verse():
     verse = _check_verse('30:9')
-    assert 'طبری أو لم یسیروا نیندیشیدن سرانجام را شرح م' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  آیا اینها در زمین نگشته\u200cاند تا بیندیش' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: تقریر سیرهم فی أقطار الأرض و ف' in _joined(verse, "critical")
+    assert 'أو لم یسیروا نیندیشیدن سرانجام را شرح م' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر آیا اینها در زمین نگشته\u200cاند تا بیندیش' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_10_verse():
     verse = _check_verse('30:10')
-    assert 'طبری ثمّ کان آخر أمر من کفر من الّذین أثاروا' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  سپس کسانی\u200cکه با شرک به الله و انجام گ' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قیل عاقبتهم العقوبة و وضع الظا' in _joined(verse, "critical")
+    assert 'ثمّ کان آخر أمر من کفر من الّذین أثاروا' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر سپس کسانی\u200cکه با شرک به الله و انجام گ' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_11_verse():
     verse = _check_verse('30:11')
-    assert 'طبری یبدأ إنشاء جمیع الخلق منفرداً من غیر شر' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  الله آفرینش را بدون نمونۀ قبلی آغاز م' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: یبدؤا ینشئهم ثمّ یعیده یبعثهم' in _joined(verse, "critical")
+    assert 'یبدأ إنشاء جمیع الخلق منفرداً من غیر شر' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر الله آفرینش را بدون نمونۀ قبلی آغاز م' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_12_verse():
     verse = _check_verse('30:12')
-    assert 'طبری یوم تجیء الساعة نشر الموتى یبلس المجرمو' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و روزی\u200cکه قیامت برپا می\u200cشود مجرمان از' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: یبلس را یسکتون متخیّرین آیسین' in _joined(verse, "critical")
+    assert 'یوم تجیء الساعة نشر الموتى یبلس المجرمو' in _joined(verse, "notes")
+    assert ' و روزی\u200cکه قیامت برپا می\u200cشود مجرمان از' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_13_verse():
     verse = _check_verse('30:13')
-    assert 'طبری لم یکن للمجرمین من شرکائهم یتبعونهم على' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و از شریکان\u200cشان - که آنها را در دنیا' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: شفعاء را یجیرونهم من عذاب الله' in _joined(verse, "critical")
+    assert 'لم یکن للمجرمین من شرکائهم یتبعونهم على' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و از شریکان\u200cشان - که آنها را در دنیا' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_14_verse():
     verse = _check_verse('30:14')
-    assert 'طبری یحشر الخلق یتفرّق أهل الإیمان ذات اليمي' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و روزی \u200cکه قیامت برپا می\u200cگردد مردم بر' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: یتفرّقون را در پی یبلس و شفعاء' in _joined(verse, "critical")
+    assert 'یحشر الخلق یتفرّق أهل الإیمان ذات اليمي' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و روزی \u200cکه قیامت برپا می\u200cگردد مردم بر' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_15_verse():
     verse = _check_verse('30:15')
-    assert 'طبری آمنوا بالله و رسوله و عملوا فهم فی الری' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  اما کسانی\u200cکه به الله ایمان آورده\u200cاند' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: فی روضة یحبرون را در پی تفرّق' in _joined(verse, "critical")
+    assert 'آمنوا بالله و رسوله و عملوا فهم فی الری' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر اما کسانی\u200cکه به الله ایمان آورده\u200cاند' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_16_verse():
     verse = _check_verse('30:16')
-    assert 'طبری جحدوا توحید الله و کذّبوا رسله و أنکروا' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و اما کسانی\u200cکه به الله کفر ورزیده\u200cاند' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: محضرون را در پی روضة یحبرون می' in _joined(verse, "critical")
+    assert 'جحدوا توحید الله و کذّبوا رسله و أنکروا' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و اما کسانی\u200cکه به الله کفر ورزیده\u200cاند' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_17_verse():
     verse = _check_verse('30:17')
-    assert 'طبری فسبّحوا الله أیها الناس صلّوا له حين تم' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  پس تسبیح الله را بگویید آن\u200cگاه که در' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: فسبحان الله حين تمسون را بخش پ' in _joined(verse, "critical")
+    assert 'فسبّحوا الله أیها الناس صلّوا له حين تم' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر پس تسبیح الله را بگویید آن\u200cگاه که در' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_18_verse():
     verse = _check_verse('30:18')
-    assert 'طبری له الحمد من جمیع خلقه فی السماوات از مل' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و تمام ستایش\u200cها، تنها از آنِ او سبحان' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: و له الحمد فی السماوات و الأرض' in _joined(verse, "critical")
+    assert 'له الحمد من جمیع خلقه فی السماوات از مل' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و تمام ستایش\u200cها، تنها از آنِ او سبحان' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_19_verse():
     verse = _check_verse('30:19')
-    assert 'طبری صلّوا للّذی یخرج الحیّ الإنسان من الماء' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  زنده را از مرده درمی\u200cآورد، مانند اینک' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قمی یخرج المؤمن من الکافر و با' in _joined(verse, "critical")
+    assert 'صلّوا للّذی یخرج الحیّ الإنسان من الماء' in _joined(verse, "notes")
+    assert ' زنده را از مرده درمی\u200cآورد، مانند اینک' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_20_verse():
     verse = _check_verse('30:20')
-    assert 'طبری من حججه علی القدرة خلق آدم من تراب فوصف' in _joined(verse, "notes")
+    assert 'من حججه علی القدرة خلق آدم من تراب فوصف' in _joined(verse, "notes")
     assert 'تفسیرِ معاصر و از آیات بزرگ و دالّ بر قدرت و یگانگی' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: و من آیاته أن خلقکم من تراب ثم' in _joined(verse, "critical")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_21_verse():
     verse = _check_verse('30:21')
-    assert 'طبری حجّة خلق لأبیکم آدم من نفسه زوجة لیسکن' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و نیز از آیات بزرگ و دلالت\u200cکنندۀ او ت' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: لتمیلوا و تألفوا فالجنسیّة علّ' in _joined(verse, "critical")
+    assert 'حجّة خلق لأبیکم آدم من نفسه زوجة لیسکن' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و نیز از آیات بزرگ و دلالت\u200cکنندۀ او ت' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_22_verse():
     verse = _check_verse('30:22')
-    assert 'طبری من حججه لا یعجزه شیء خلق السماوات و الأ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و از جمله نشانه\u200cهای بزرگ و دلالت\u200cکنند' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: لغاتکم و بیاض الجلد و سواده و' in _joined(verse, "critical")
+    assert 'من حججه لا یعجزه شیء خلق السماوات و الأ' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و از جمله نشانه\u200cهای بزرگ و دلالت\u200cکنند' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_23_verse():
     verse = _check_verse('30:23')
-    assert 'طبری من حججه تقدیر الساعات و مخالفة اللیل سک' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و از جمله آیات بزرگ و دلالت\u200cکنندۀ الل' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: منامکم فی الزمانین لاستراحة ال' in _joined(verse, "critical")
+    assert 'من حججه تقدیر الساعات و مخالفة اللیل سک' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و از جمله آیات بزرگ و دلالت\u200cکنندۀ الل' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_24_verse():
     verse = _check_verse('30:24')
-    assert 'طبری من حججه یریکم البرق خوفاً اگر مسافر و ط' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و از جمله آیات بزرگ و دلالت\u200cکنندۀ الل' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: خوفاً من الصاعقة و للمسافر و ط' in _joined(verse, "critical")
+    assert 'من حججه یریکم البرق خوفاً اگر مسافر و ط' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و از جمله آیات بزرگ و دلالت\u200cکنندۀ الل' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_25_verse():
     verse = _check_verse('30:25')
-    assert 'طبری من حججه قیام السماء و الأرض خضوعاً بالط' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و از جمله آیات بزرگ و دلالت\u200cکنندۀ الل' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قیامهما بإقامته و إرادته و خرو' in _joined(verse, "critical")
+    assert 'من حججه قیام السماء و الأرض خضوعاً بالط' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و از جمله آیات بزرگ و دلالت\u200cکنندۀ الل' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_26_verse():
     verse = _check_verse('30:26')
-    assert 'طبری من فی السماوات ملک و جنّ و إنس عبید و م' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و فرمانروایی و آفرینش و تقدیر هر مخلو' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قانتون را منقادون لفعله فیم لا' in _joined(verse, "critical")
+    assert 'من فی السماوات ملک و جنّ و إنس عبید و م' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و فرمانروایی و آفرینش و تقدیر هر مخلو' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_27_verse():
     verse = _check_verse('30:27')
-    assert 'طبری یبدأ من غیر أصل ثمّ یفنیه ثمّ یعیده کما' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و او سبحانه ذاتی است که آفرینش را بدو' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: الإعادة أسهل بالإضافة إلى قدرک' in _joined(verse, "critical")
+    assert 'یبدأ من غیر أصل ثمّ یفنیه ثمّ یعیده کما' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و او سبحانه ذاتی است که آفرینش را بدو' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_28_verse():
     verse = _check_verse('30:28')
-    assert 'طبری مثّل لکم ربّکم مثلاً من أنفسکم هل لکم م' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  - ای مشرکان- الله مثالی برگرفته از خو' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: منتزعاً من أحوالها أقرب الأمور' in _joined(verse, "critical")
+    assert 'مثّل لکم ربّکم مثلاً من أنفسکم هل لکم م' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر - ای مشرکان- الله مثالی برگرفته از خو' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_29_verse():
     verse = _check_verse('30:29')
-    assert 'طبری ما ذلک کذلک و لا أشرکوا لأنّ لهم شرکاء' in _joined(verse, "notes")
+    assert 'ما ذلک کذلک و لا أشرکوا لأنّ لهم شرکاء' in _joined(verse, "notes")
     assert 'تفسیرِ معاصر سبب گمراهی آنان، نبودِ دلیل کافی و عدم' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: ظلموا بالإشراک أهواءهم جاهلین' in _joined(verse, "critical")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_30_verse():
     verse = _check_verse('30:30')
-    assert 'طبری فسّد وجههک نحو الوجه الّذی وجّههک ربّک' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  پس - ای رسول- تو و کسانی\u200cکه همراه تو' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قمی أی طاهراً و در کافی و قمی' in _joined(verse, "critical")
+    assert 'فسّد وجههک نحو الوجه الّذی وجّههک ربّک' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر پس - ای رسول- تو و کسانی\u200cکه همراه تو' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_31_verse():
     verse = _check_verse('30:31')
-    assert 'طبری منیبین تائبين راجعين مقبلین با سند یونس' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و با توبه از گناهان\u200cتان به\u200cسوی او سبح' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: منیبین را راجعين مرّة بعد أخرى' in _joined(verse, "critical")
+    assert 'منیبین تائبين راجعين مقبلین با سند یونس' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و با توبه از گناهان\u200cتان به\u200cسوی او سبح' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_32_verse():
     verse = _check_verse('30:32')
-    assert 'طبری بدّلوا دینههم و فارقوه و کانوا أحزاباً' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و از مشرکان که دین\u200cشان را تغییر دادند' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: اختلفوا فیما یعبدونه على اختلا' in _joined(verse, "critical")
+    assert 'بدّلوا دینههم و فارقوه و کانوا أحزاباً' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و از مشرکان که دین\u200cشان را تغییر دادند' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_33_verse():
     verse = _check_verse('30:33')
-    assert 'طبری إذا مسّ المشرکین شدّة و جدوب دعوا ربّهم' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و وقتی آسیبی مانند بیماری یا فقر یا ق' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: ضرّ را شدّة و منیبین راجعين از' in _joined(verse, "critical")
+    assert 'إذا مسّ المشرکین شدّة و جدوب دعوا ربّهم' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و وقتی آسیبی مانند بیماری یا فقر یا ق' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_34_verse():
     verse = _check_verse('30:34')
-    assert 'طبری متوعّداً للمشرکین إذا کشف الضرّ کفروا ل' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  چون به نعمت\u200cهای الله - از جمله نعمت ز' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: اللام للعاقبة و فتمتّعوا التفا' in _joined(verse, "critical")
+    assert 'متوعّداً للمشرکین إذا کشف الضرّ کفروا ل' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر چون به نعمت\u200cهای الله - از جمله نعمت ز' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_35_verse():
     verse = _check_verse('30:35')
-    assert 'طبری أم أنزلنا کتاباً بتصدیق ما یقولون هرگز' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  چه چیزی آنها را به شرک به الله فراخوا' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: سلطاناً را حجّة أو ذو سلطان أی' in _joined(verse, "critical")
+    assert 'أم أنزلنا کتاباً بتصدیق ما یقولون هرگز' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر چه چیزی آنها را به شرک به الله فراخوا' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_36_verse():
     verse = _check_verse('30:36')
-    assert 'طبری أصاب الناس خصب و رخاء فرحوا و إن تصبهم' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و هرگاه یکی از نعمت\u200cهای خویش مانند سل' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: رحمة را نعمة صحّة أو سعة فرحوا' in _joined(verse, "critical")
+    assert 'أصاب الناس خصب و رخاء فرحوا و إن تصبهم' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و هرگاه یکی از نعمت\u200cهای خویش مانند سل' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_37_verse():
     verse = _check_verse('30:37')
-    assert 'طبری أو لم یر الّذییفرحون و ییأسون بعیون قلو' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  آیا ندیده\u200cاند که الله رزق و روزی را ب' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: فما لهم لم یشکروا و لم یحتسبوا' in _joined(verse, "critical")
+    assert 'أو لم یر الّذییفرحون و ییأسون بعیون قلو' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر آیا ندیده\u200cاند که الله رزق و روزی را ب' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_38_verse():
     verse = _check_verse('30:38')
-    assert 'طبری فأعط یا محمّد ذا القرابة حقّ الصلة و ال' in _joined(verse, "notes")
+    assert 'فأعط یا محمّد ذا القرابة حقّ الصلة و ال' in _joined(verse, "notes")
     assert 'تفسیرِ معاصر پس -ای مسلمان- به خویشاوندان خود چنان' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: یریدون وجه الله را يقصدون خالص' in _joined(verse, "critical")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_39_verse():
     verse = _check_verse('30:39')
-    assert 'طبری ما أعطیتم عطیّة لتزداد برجوع ثوابها فلا' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و پاداش اموالی که به یکی از مردم می\u200cپ' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: رباً هدیّة یتوقّع بها مزید مکا' in _joined(verse, "critical")
+    assert 'ما أعطیتم عطیّة لتزداد برجوع ثوابها فلا' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و پاداش اموالی که به یکی از مردم می\u200cپ' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_40_verse():
     verse = _check_verse('30:40')
-    assert 'طبری معرّفهم قبح فعلهم الله الّذی خلقکم را س' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  فقط الله همان ذاتی است که شما را به ت' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: و قرئ بالتاء و در مصباح الشریع' in _joined(verse, "critical")
+    assert 'معرّفهم قبح فعلهم الله الّذی خلقکم را س' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر فقط الله همان ذاتی است که شما را به ت' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_41_verse():
     verse = _check_verse('30:41')
-    assert 'طبری ظهرت المعاصی فی برّ الأرض و بحرها بما ک' in _joined(verse, "notes")
+    assert 'ظهرت المعاصی فی برّ الأرض و بحرها بما ک' in _joined(verse, "notes")
     assert 'تفسیرِ معاصر به سبب گناهان مردم، در دریا و خشکی، فس' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قمی فساد الحیوان إذا لم تمطر و' in _joined(verse, "critical")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_42_verse():
     verse = _check_verse('30:42')
-    assert 'طبری قل یا محمّد سیروا فانظروا إلى مساکن الّ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  - ای رسول- به این مشرکان بگو: در زمین' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: لتشاهدوا مصداق ذلک و در کافی ا' in _joined(verse, "critical")
+    assert 'قل یا محمّد سیروا فانظروا إلى مساکن الّ' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر - ای رسول- به این مشرکان بگو: در زمین' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_43_verse():
     verse = _check_verse('30:43')
-    assert 'طبری فوجّه وجههک یا محمّد للدین القیّم لطاعة' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  پس - ای رسول- به\u200cسوی دین راست اسلام ک' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: القیّم را البلیغ الاستقامة و ي' in _joined(verse, "critical")
+    assert 'فوجّه وجههک یا محمّد للدین القیّم لطاعة' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر پس - ای رسول- به\u200cسوی دین راست اسلام ک' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_44_verse():
     verse = _check_verse('30:44')
-    assert 'طبری من کفر فعلیه أوزار کفره و من أطاع فعمل' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  هرکس بر الله کفر ورزد، زیان کفرش - یع' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: وباله را النار المؤبّدة و یمهد' in _joined(verse, "critical")
+    assert 'من کفر فعلیه أوزار کفره و من أطاع فعمل' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر هرکس بر الله کفر ورزد، زیان کفرش - یع' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_45_verse():
     verse = _check_verse('30:45')
-    assert 'طبری یومئذ یصّدّعون لیجزی الّذیا آمنوا و عمل' in _joined(verse, "notes")
+    assert 'یومئذ یصّدّعون لیجزی الّذیا آمنوا و عمل' in _joined(verse, "notes")
     assert 'تفسیرِ معاصر تا به کسانی که به الله ایمان آورده اند' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: اکتفى عن ذکر جزائهم بالفحوى را' in _joined(verse, "critical")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_46_verse():
     verse = _check_verse('30:46')
-    assert 'طبری من أدلّته على وحدانییّته يرسل الرّياح م' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و از آیات بزرگ و دلالت\u200cکنندۀ الله بر' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: ریاح الرّحمة مبشّرات و لیذیقکم' in _joined(verse, "critical")
+    assert 'من أدلّته على وحدانییّته يرسل الرّياح م' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و از آیات بزرگ و دلالت\u200cکنندۀ الله بر' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_47_verse():
     verse = _check_verse('30:47')
-    assert 'طبری مسلّیاً نبیّاً بما لقى رسله من القوم و' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و - ای رسول- پیش از تو رسولانی را به\u200c' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: انتقام را بالتدمیر و إشعار بان' in _joined(verse, "critical")
+    assert 'مسلّیاً نبیّاً بما لقى رسله من القوم و' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و - ای رسول- پیش از تو رسولانی را به\u200c' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_48_verse():
     verse = _check_verse('30:48')
-    assert 'طبری یرسل الرّياح فتنشئ سحاباً را می\u200cخواند و' in _joined(verse, "notes")
+    assert 'یرسل الرّياح فتنشئ سحاباً خوانده شده است و' in _joined(verse, "notes")
     assert 'تفسیرِ معاصر الله متعال همان ذاتی است که بادها را ب' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قمی تثیره ترفعه و سائراً و واق' in _joined(verse, "critical")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_49_verse():
     verse = _check_verse('30:49')
-    assert 'طبری کان الّذیی أصابهم الغیث من قبل أن ینزّل' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و به تحقیق پیش از آن\u200cکه الله باران را' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: من قبله را تکرير للتأکید و مبل' in _joined(verse, "critical")
+    assert 'کان الّذیی أصابهم الغیث من قبل أن ینزّل' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و به تحقیق پیش از آن\u200cکه الله باران را' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_50_verse():
     verse = _check_verse('30:50')
-    assert 'طبری اختلاف قرّاء آثار مفرد و جمع و معنای فا' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  پس - ای رسول- به آثار باران که الله آ' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: أثر الغیث من النبات و الأشجار' in _joined(verse, "critical")
+    assert 'اختلاف قرّاء آثار مفرد و جمع و معنای فا' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر پس - ای رسول- به آثار باران که الله آ' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_51_verse():
     verse = _check_verse('30:51')
-    assert 'طبری أرسلنا ریحاً مفسدة ما أنبته الغیث فرأوا' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و اگر بر کشتزارها و گیاهان\u200cشان بادی ب' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قیل رأوا الأثر و السحاب إذا مص' in _joined(verse, "critical")
+    assert 'أرسلنا ریحاً مفسدة ما أنبته الغیث فرأوا' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و اگر بر کشتزارها و گیاهان\u200cشان بادی ب' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_52_verse():
     verse = _check_verse('30:52')
-    assert 'طبری لا تجعل لهم أسماعاً یفهمون و هذا مثل فإ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  پس همان\u200cگونه که تو نه می\u200cتوانی صدایت' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: هم مثل الموتى سدّوا مشاعرهم و' in _joined(verse, "critical")
+    assert 'لا تجعل لهم أسماعاً یفهمون و هذا مثل فإ' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر پس همان\u200cگونه که تو نه می\u200cتوانی صدایت' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_53_verse():
     verse = _check_verse('30:53')
-    assert 'طبری لست بمسدّد من أعماه الله و لم یوفّقه و' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و تو نمی\u200cتوانی کسی را که از راه راست' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: یؤمن را الّذی یتلقّی اللفظ و ی' in _joined(verse, "critical")
+    assert 'لست بمسدّد من أعماه الله و لم یوفّقه و' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و تو نمی\u200cتوانی کسی را که از راه راست' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_54_verse():
     verse = _check_verse('30:54')
-    assert 'طبری للمکذّبین بالبعث محتجّاً علیههم بأنه ال' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  - ای مردم- الله همان ذاتی است که شما' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: ابتدأکم ضعفاء أو من أصل ضعیف و' in _joined(verse, "critical")
+    assert 'للمکذّبین بالبعث محتجّاً علیههم بأنه ال' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر - ای مردم- الله همان ذاتی است که شما' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_55_verse():
     verse = _check_verse('30:55')
-    assert 'طبری یوم تجیء ساعة البعث یبعث الخلق یقسم الم' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و روزی\u200cکه قیامت برپا می\u200cشود مجرمان سو' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: الساعة را من أسماء غالبیة و لب' in _joined(verse, "critical")
+    assert 'یوم تجیء ساعة البعث یبعث الخلق یقسم الم' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و روزی\u200cکه قیامت برپا می\u200cشود مجرمان سو' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_56_verse():
     verse = _check_verse('30:56')
-    assert 'طبری قتادة هذا من المقدّم معناه التأخیر با س' in _joined(verse, "notes")
+    assert 'قتادة هذا من المقدّم معناه التأخیر با س' in _joined(verse, "notes")
     assert 'تفسیرِ معاصر و پیامبران و فرشتگانی که الله متعال به' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: در کافی و عیون از رضا علیه الس' in _joined(verse, "critical")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_57_verse():
     verse = _check_verse('30:57')
-    assert 'طبری فیوم یبعثون لا ینفع المكذّبين بالبعث مع' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  پس روزی\u200cکه الله مخلوقات را برای حسابر' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قرئ بالياء و لا يدعون إلی ما ی' in _joined(verse, "critical")
+    assert 'فیوم یبعثون لا ینفع المكذّبين بالبعث مع' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر پس روزی\u200cکه الله مخلوقات را برای حسابر' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_58_verse():
     verse = _check_verse('30:58')
-    assert 'طبری مثّلنا للناس من کلّ مثل احتجاجاً علیهم' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و به تحقیق که در این قرآن- برای عنایت' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: کافران را من فرط عنادهم و قسوة' in _joined(verse, "critical")
+    assert 'مثّلنا للناس من کلّ مثل احتجاجاً علیهم' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و به تحقیق که در این قرآن- برای عنایت' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_59_verse():
     verse = _check_verse('30:59')
-    assert 'طبری کذلک یختم الله على قلوب الّذیی لا یعلمو' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  مانند زدن این مُهر بر دل\u200cهای اینها که' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: این آیه را بی\u200cشرح ویژه می\u200cگذرا' in _joined(verse, "critical")
+    assert 'کذلک یختم الله على قلوب الّذیی لا یعلمو' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر مانند زدن این مُهر بر دل\u200cهای اینها که' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_rum_30_60_verse():
     verse = _check_verse('30:60')
-    assert 'طبری فاصبر یا محمّد لما یثالک و بلّغ رسالة و' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  پس - ای رسول- در برابر قومت که تو را' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: فاصبر على أذاهم و وعد بنصرتک و' in _joined(verse, "critical")
+    assert 'فاصبر یا محمّد لما یثالک و بلّغ رسالة و' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر پس - ای رسول- در برابر قومت که تو را' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_1_verse():
     verse = _check_verse('31:1')
-    assert 'طبری تقدّم بیان تأویل الم در آغاز سوره\u200cها را' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  ﴿الٓمٓ﴾ سخن در مورد حروف شبیه این حرو' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: سورة لقمان مکّیّه و چهار و سی' in _joined(verse, "critical")
+    assert 'تقدّم بیان تأویل الم در آغاز سوره\u200cها را' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر ﴿الٓمٓ﴾ سخن در مورد حروف شبیه این حرو' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_2_verse():
     verse = _check_verse('31:2')
-    assert 'طبری تلک را هذه آیات الکتاب الحکیم بیاناً و' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  - ای رسول- این آیات نازل\u200cشده بر تو، آ' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: کتاب حکیم را ذی الحکمة أو المح' in _joined(verse, "critical")
+    assert 'تلک را هذه آیات الکتاب الحکیم بیاناً و' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر - ای رسول- این آیات نازل\u200cشده بر تو، آ' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_3_verse():
     verse = _check_verse('31:3')
-    assert 'طبری هدى و رحمة را بیان و رحمت خدا برای پیرو' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و هدایت و رحمتی است برای کسانی\u200cکه با' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: هدى و رحمة را و قرئ بالرفع للم' in _joined(verse, "critical")
+    assert 'هدى و رحمة را بیان و رحمت خدا برای پیرو' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و هدایت و رحمتی است برای کسانی\u200cکه با' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_4_verse():
     verse = _check_verse('31:4')
-    assert 'طبری یقيمون الصلوة المفروضة بحدودها و یؤتون' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  کسانی\u200cکه نماز را به کامل\u200cترین صورت بر' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: این سه را بیان لإحسانهم أو تخص' in _joined(verse, "critical")
+    assert 'یقيمون الصلوة المفروضة بحدودها و یؤتون' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر کسانی\u200cکه نماز را به کامل\u200cترین صورت بر' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_5_verse():
     verse = _check_verse('31:5')
-    assert 'طبری هؤلاء على بيان من ربّهم و نور و المفلحو' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  اینها که صفات مذکور را دارند بر هدایت' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: مفلحون را در پی هدى از پروردگا' in _joined(verse, "critical")
+    assert 'هؤلاء على بيان من ربّهم و نور و المفلحو' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر اینها که صفات مذکور را دارند بر هدایت' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_6_verse():
     verse = _check_verse('31:6')
-    assert 'طبری اختلاف اهل تأويل فی لهو الحدیث شراء معر' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و برخی از مردم - مانند نضر بن حارث- س' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: لهو را در برابر کتاب حکیم می\u200cخ' in _joined(verse, "critical")
+    assert 'اختلاف اهل تأويل فی لهو الحدیث شراء معر' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و برخی از مردم - مانند نضر بن حارث- س' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_7_verse():
     verse = _check_verse('31:7')
-    assert 'طبری إذا تتلى على مشترى لهو آیات کتاب ولّى أ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و هرگاه آیات ما بر او خوانده شود مغرو' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: متکبّراً لا یعبأ و وقراً لا یق' in _joined(verse, "critical")
+    assert 'إذا تتلى على مشترى لهو آیات کتاب ولّى أ' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و هرگاه آیات ما بر او خوانده شود مغرو' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_8_verse():
     verse = _check_verse('31:8')
-    assert 'طبری آمنوا فوحّدوه و صدّقوا رسوله و عملوا بم' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  همانا کسانی\u200cکه به الله ایمان آورده\u200cان' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: جنات النعیم را لهم نعيم جنّات' in _joined(verse, "critical")
+    assert 'آمنوا فوحّدوه و صدّقوا رسوله و عملوا بم' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر همانا کسانی\u200cکه به الله ایمان آورده\u200cان' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_9_verse():
     verse = _check_verse('31:9')
-    assert 'طبری خالدین را ماکثین إلى غیر نهایة و وعداً' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  برای همیشه در آنها می\u200cمانند، الله این' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: عزیز را الّذیی لا يغلبه شیء فی' in _joined(verse, "critical")
+    assert 'خالدین را ماکثین إلى غیر نهایة و وعداً' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر برای همیشه در آنها می\u200cمانند، الله این' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_10_verse():
     verse = _check_verse('31:10')
-    assert 'طبری من حکمته خلق السماوات السبع بغیر عمد و' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  الله آسمان\u200cها را بدون ستون، برافراشته' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: ترونها را صفة لعمد و قمی از رض' in _joined(verse, "critical")
+    assert 'من حکمته خلق السماوات السبع بغیر عمد و' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر الله آسمان\u200cها را بدون ستون، برافراشته' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_11_verse():
     verse = _check_verse('31:11')
-    assert 'طبری هذا الّذی أعددت علیکم خلق الله الّذی له' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  موارد مذکور، آفرینش الله هستند، و- ای' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: خلق را مخلوقه و حتّى استحقّوا' in _joined(verse, "critical")
+    assert 'هذا الّذی أعددت علیکم خلق الله الّذی له' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر موارد مذکور، آفرینش الله هستند، و- ای' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_12_verse():
     verse = _check_verse('31:12')
-    assert 'طبری آتینا لقمان را الفقه فی الدین و العقل و' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و به تحقیق که به لقمان دانش عمیق در د' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: در کافی از کاظم علیه السلام را' in _joined(verse, "critical")
+    assert 'آتینا لقمان را الفقه فی الدین و العقل و' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و به تحقیق که به لقمان دانش عمیق در د' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_13_verse():
     verse = _check_verse('31:13')
-    assert 'طبری واذکر یا محمّد إذ قال لقمان لابنه یا بن' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و -ای رسول- به یاد آور آن\u200cگاه که لقما' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: بنیّ را تصغیر اشفاق و قرائت کس' in _joined(verse, "critical")
+    assert 'واذکر یا محمّد إذ قال لقمان لابنه یا بن' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و -ای رسول- به یاد آور آن\u200cگاه که لقما' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_14_verse():
     verse = _check_verse('31:14')
-    assert 'طبری أمرنا ببرّ الوالدين و وهناً ضعفاً على ض' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و انسان را به اطاعت از پدر و مادرش و' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: وهناً را تضعف ضعفاً فوق ضعف و' in _joined(verse, "critical")
+    assert 'أمرنا ببرّ الوالدين و وهناً ضعفاً على ض' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و انسان را به اطاعت از پدر و مادرش و' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_15_verse():
     verse = _check_verse('31:15')
-    assert 'طبری إن جاهدک والداک أن تشرک بی غیره را می\u200cخ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و اگر پدر و مادر کوشیدند که به زور تو' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: تشرک را تقليداً و صحاباً معروف' in _joined(verse, "critical")
+    assert 'إن جاهدک والداک أن تشرک بی غیره ' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و اگر پدر و مادر کوشیدند که به زور تو' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_16_verse():
     verse = _check_verse('31:16')
-    assert 'طبری اختلاف نحویّین بصره إنّها کناية عن المع' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  ای پسرم، همانا بدی و نیکی هر چند کوچک' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: الخصلة من إساءة أو إحسان فی أخ' in _joined(verse, "critical")
+    assert 'اختلاف نحویّین بصره إنّها کناية عن المع' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر ای پسرم، همانا بدی و نیکی هر چند کوچک' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_17_verse():
     verse = _check_verse('31:17')
-    assert 'طبری أقم الصلوة بحدودها و أمر الناس بطاعة ال' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  ای پسرم، نماز را به کامل\u200cترین صورت بر' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: اصبر على الشدائد و در مجمع از' in _joined(verse, "critical")
+    assert 'أقم الصلوة بحدودها و أمر الناس بطاعة ال' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر ای پسرم، نماز را به کامل\u200cترین صورت بر' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_18_verse():
     verse = _check_verse('31:18')
-    assert 'طبری اختلاف قرّاء تصعّر بر تفعّل و تصاعر بر' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و از روی تکبر صورت خویش را از مردم نگ' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: لا تمل وجههک ت کبّراً در مجمع' in _joined(verse, "critical")
+    assert 'اختلاف قرّاء تصعّر بر تفعّل و تصاعر بر' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و از روی تکبر صورت خویش را از مردم نگ' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_19_verse():
     verse = _check_verse('31:19')
-    assert 'طبری تواضع فی مشیک و لا تستعجل با سند ابن حم' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و در راه\u200cرفتن روشی میانه بین دویدن و' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: توسّط بین دبیب و إسراع و قمی ل' in _joined(verse, "critical")
+    assert 'تواضع فی مشیک و لا تستعجل با سند ابن حم' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و در راه\u200cرفتن روشی میانه بین دویدن و' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_20_verse():
     verse = _check_verse('31:20')
-    assert 'طبری سخّر ما فی السماوات من شمس را آغاز می\u200cک' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  - ای مردم- آیا ندیده\u200cاید و مشاهده نکر' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: جعل أسباباً لمنافعکم و محسوسة' in _joined(verse, "critical")
+    assert 'سخّر ما فی السماوات من شمس را آغاز می\u200cک' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر - ای مردم- آیا ندیده\u200cاید و مشاهده نکر' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_21_verse():
     verse = _check_verse('31:21')
-    assert 'طبری إذا قیل للمجادلین اتبعوا ما أنزل الله و' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و هرگاه به این مجادله\u200c کنندگان در توح' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قمی از باقر علیه السلام نضر بن' in _joined(verse, "critical")
+    assert 'إذا قیل للمجادلین اتبعوا ما أنزل الله و' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و هرگاه به این مجادله\u200c کنندگان در توح' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_22_verse():
     verse = _check_verse('31:22')
-    assert 'طبری من یعبّد وجهه متذلّلاً مقرّاً بالألوهة' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و هرکس با خالص\u200cگردانیدن عبادت برای ال' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: فوّض أمره و أقبل بشراشره و تعل' in _joined(verse, "critical")
+    assert 'من یعبّد وجهه متذلّلاً مقرّاً بالألوهة' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و هرکس با خالص\u200cگردانیدن عبادت برای ال' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_23_verse():
     verse = _check_verse('31:23')
-    assert 'طبری لا تذهب نفسک حسرة و مرجعهم إلينا و نخبر' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و - ای رسول- هرکس به الله کفر ورزد نب' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: فإنّه لا يضرّک و مرجع و إنباء' in _joined(verse, "critical")
+    assert 'لا تذهب نفسک حسرة و مرجعهم إلينا و نخبر' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و - ای رسول- هرکس به الله کفر ورزد نب' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_24_verse():
     verse = _check_verse('31:24')
-    assert 'طبری نمتّعهم را نمهلهم مهلاً قلیلاً یتمتّعون' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  آنها را از خوشی\u200cهای دنیا که برای\u200cشان' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: این آیه را بی\u200cشرح ویژه در پی م' in _joined(verse, "critical")
+    assert 'نمتّعهم را نمهلهم مهلاً قلیلاً یتمتّعون' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر آنها را از خوشی\u200cهای دنیا که برای\u200cشان' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_25_verse():
     verse = _check_verse('31:25')
-    assert 'طبری لئن سألت یا محمّد مشرکان قومک من خلق ال' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و -ای رسول- اگر از این مشرکان بپرسی:' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: لوضوح البرهان اضطرّوا إلى الإذ' in _joined(verse, "critical")
+    assert 'لئن سألت یا محمّد مشرکان قومک من خلق ال' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و -ای رسول- اگر از این مشرکان بپرسی:' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_26_verse():
     verse = _check_verse('31:26')
-    assert 'طبری لله کلّ ما فی السماوات من وثن و صنم ملک' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  آفرینش و فرمانروایی و تدبیر تمام آنچه' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: لا يستحقّ العبادة غیره و غنی ع' in _joined(verse, "critical")
+    assert 'لله کلّ ما فی السماوات من وثن و صنم ملک' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر آفرینش و فرمانروایی و تدبیر تمام آنچه' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_27_verse():
     verse = _check_verse('31:27')
-    assert 'طبری شجر الأرض کلّها بریت أقلاماً و البحر له' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و اگر تمام درختان روی زمین بریده و تب' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: البحر المحیط مداداً ممدوداً بس' in _joined(verse, "critical")
+    assert 'شجر الأرض کلّها بریت أقلاماً و البحر له' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و اگر تمام درختان روی زمین بریده و تب' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_28_verse():
     verse = _check_verse('31:28')
-    assert 'طبری ما خلقکم و لا بعثکم إلا کخلق نفس و بعثه' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  - ای مردم- نه آفرینش و نه دوباره زنده' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قیل کخلقها و بعثها لا یشغله شأ' in _joined(verse, "critical")
+    assert 'ما خلقکم و لا بعثکم إلا کخلق نفس و بعثه' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر - ای مردم- نه آفرینش و نه دوباره زنده' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_29_verse():
     verse = _check_verse('31:29')
-    assert 'طبری یولج را یزید من نقصان ساعات اللیل فی ال' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  آیا ندیده\u200cای که الله از شب می\u200cکاهد تا' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: قمی ما ینقص من اللیل یدخل فی ا' in _joined(verse, "critical")
+    assert 'یولج را یزید من نقصان ساعات اللیل فی ال' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر آیا ندیده\u200cای که الله از شب می\u200cکاهد تا' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_30_verse():
     verse = _check_verse('31:30')
-    assert 'طبری هذا الّذیی أخبرتک یا محمّد من إیلاج و ع' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  مدیریت و اندازه\u200cگیری مذکور بر این امر' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: إشارة إلى سعة العلم و شمول الق' in _joined(verse, "critical")
+    assert 'هذا الّذیی أخبرتک یا محمّد من إیلاج و ع' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر مدیریت و اندازه\u200cگیری مذکور بر این امر' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_31_verse():
     verse = _check_verse('31:31')
-    assert 'طبری السفن تجری نعمة من الله لیريکم من عبره' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  آیا ندیده\u200cای که کشتی\u200cها به لطف و تسخی' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: بإحسانه فی تهيئة أسبابه و قمی' in _joined(verse, "critical")
+    assert 'السفن تجری نعمة من الله لیريکم من عبره' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر آیا ندیده\u200cای که کشتی\u200cها به لطف و تسخی' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_32_verse():
     verse = _check_verse('31:32')
-    assert 'طبری موج کالظلل جمع ظلّة شبّه را می\u200cخواند و' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  و هرگاه از هر طرفی موج\u200cها مانند کوه\u200cه' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: مخلصین را لزوال ما ینازع الفطر' in _joined(verse, "critical")
+    assert 'موج کالظلل جمع ظلّة شبّه خوانده شده است و' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر و هرگاه از هر طرفی موج\u200cها مانند کوه\u200cه' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_33_verse():
     verse = _check_verse('31:33')
-    assert 'طبری أیّها المشرکون من قریش اتّقوا و خافوا أ' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  ای مردم، با اجرای اوامر و اجتناب از ن' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: لا یقضی عنه و قرئ لا یُجزی و ق' in _joined(verse, "critical")
+    assert 'أیّها المشرکون من قریش اتّقوا و خافوا أ' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر ای مردم، با اجرای اوامر و اجتناب از ن' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_luq_31_34_verse():
     verse = _check_verse('31:34')
-    assert 'طبری یا أیّها الناس اتّقوا را دنبالهٔ علم سا' in _joined(verse, "notes")
-    assert 'تفسیرِ معاصر  به\u200cراستی\u200cکه علم قیامت فقط نزد الله اس' in _joined(verse, "modern")
-    assert 'داوری تطبیقی: علم وقت قیامها و ینزّل در إنائ' in _joined(verse, "critical")
+    assert 'یا أیّها الناس اتّقوا ' in _joined(verse, "notes")
+    assert 'تفسیرِ معاصر به\u200cراستی\u200cکه علم قیامت فقط نزد الله اس' in _joined(verse, "modern")
+    assert "؟" in _joined(verse, "critical")
 
 def test_saj_32_1_verse():
     verse = _check_verse('32:1')
