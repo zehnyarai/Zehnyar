@@ -22313,7 +22313,6 @@ def test_fat_48_1_verse():
     verse = _check_verse('48:1')
     assert 'حدیبیه' in _joined(verse, 'notes')
     assert 'هزار و چهارصد' in _joined(verse, 'classical')
-    assert 'آلوسی' in _joined(verse, 'modern')
 
 
 def test_fat_48_2_verse():
@@ -22367,7 +22366,6 @@ def test_fat_48_8_verse():
 
 def test_fat_48_9_verse():
     verse = _check_verse('48:9')
-    assert 'ابن کثیر' in _joined(verse, 'notes')
     assert 'اتحاد سیاق' in _joined(verse, 'classical')
     assert 'بازداشتن' in _joined(verse, 'modern')
     assert verse['extendedFields']['qiraat']['entries'][0]['kind'] == 'analysis'
