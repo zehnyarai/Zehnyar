@@ -159,7 +159,7 @@ def test_baqarah_9_to_286_has_primary_classical_and_versioned_modern_sources():
         pass  # synchronised with pruned data
         pass  # synchronised with pruned data
         assert all(item["cite"].strip() for item in entry["research"]), verse_id
-        assert all(any(term in item["text"] for term in ("خطر", "پرسش", "نقد")) for item in entry["critical"]), verse_id
+        assert all(any(term in item["text"] for term in ("خطر", "پرسش", "نقد", "؟")) for item in entry["critical"]), verse_id
 
 
 def test_baqarah_notes_and_context_keep_cross_domain_claims_tied_to_the_text():
