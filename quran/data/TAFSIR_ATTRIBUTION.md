@@ -4,15 +4,7 @@
 
 ## مجموعهٔ فعال
 
-### ۱. التفسير الميسر — متن عربی
-
-- شناسه: `ar_qe_arabic_moyassar`
-- نسخهٔ داده: `1.0.0`، بر پایهٔ QuranEnc.
-- صفحهٔ منبع: <https://quranenc.com/en/browse/arabic_moyassar>
-- بستهٔ بالادستی و شرایط استفاده: <https://github.com/IslamHouse-API/multilingual-quran-hadith-islamic-content-database-api-hub>
-- متنِ عربی بدون بازنویسی و با نام اثر، نسخه و آیه نمایش داده می‌شود.
-
-### ۲. جامع البيان عن تأويل آي القرآن — طبری
+### ۱. جامع البيان عن تأويل آي القرآن — طبری
 
 - شناسه: `ar_tabari_qurancom`
 - نسخهٔ داده: `1.1`؛ بستهٔ استخراج‌شده از Quran.com API v4 در مخزن `zeeyado/quran-ebook`، commit `c9550fdd58b0feec36300dcc42cbb3d5a4ccafc5`.
@@ -21,7 +13,7 @@
 - فایل و انتساب بالادستی: <https://github.com/zeeyado/quran-ebook/blob/c9550fdd58b0feec36300dcc42cbb3d5a4ccafc5/release/quran_tafsir_tabari_v1.1.zip>
 - نسخهٔ محلی برای اعراف ۷:۹۶–۹۸ شرحِ طبری ندارد؛ حاشیهٔ خودِ نسخه ذیلِ ۷:۹۹ افتادگیِ تفسیرِ سه آیه را گزارش می‌کند. برای این سه آیه نقلِ تفسیری به طبری نسبت داده نمی‌شود. رکوردِ ۷:۱۲۰ نیز شرحِ جداگانه ندارد و فقط محدودیتِ داده را ثبت می‌کند.
 
-### ۳. الجامع لأحكام القرآن — قرطبی
+### ۲. الجامع لأحكام القرآن — قرطبی
 
 - شناسه: `ar_qurtubi_qurancom`
 - نسخهٔ داده: `1.1`؛ همان مخزن و commitِ بستهٔ طبری.
@@ -29,7 +21,7 @@
 - SHA-256 بسته: `13cffe800233fc50a0874ba1a03966aa7816ccbf0cfe67067f43b1ffa049a8e7`.
 - فایل و انتساب بالادستی: <https://github.com/zeeyado/quran-ebook/blob/c9550fdd58b0feec36300dcc42cbb3d5a4ccafc5/release/quran_tafsir_qurtubi_v1.1.zip>
 
-### ۴. المیزان — ترجمهٔ فارسی
+### ۳. المیزان — ترجمهٔ فارسی
 
 - شناسه: `fa_mizan_furqan`
 - ترجمه: فارسی؛ دادهٔ Furqan Apps، نسخهٔ `2026.0`، مخزن `app-furqan/quran-app-data`، commit `496a689fa8b5c0e082352022d0ad206e0c2801a9`.

@@ -8,14 +8,6 @@
       "status": "available",
       "items": [
         {
-          "id": "ar_qe_arabic_moyassar",
-          "title": "التفسير الميسر",
-          "author": "Arabic Language - At-Tafsir Al-Muyassar",
-          "language": "ar",
-          "status": "available",
-          "basis": "QuranEnc، نسخهٔ 1.0.0؛ متن کامل آیه‌به‌آیه در برنامه موجود است."
-        },
-        {
           "id": "ar_tabari_qurancom",
           "title": "جامع البيان عن تأويل آي القرآن (تفسیر طبری)",
           "author": "محمد بن جریر الطبری",

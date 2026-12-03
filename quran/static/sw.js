@@ -19,7 +19,6 @@ const CORE_ASSETS = [
   appPath("/static/verse-study-annotations.json"),
   appPath("/static/verse-dossiers.json"),
   appPath("/static/scholar-application.json"),
-  appPath("/static/tafsir/arabic-moyassar-quranenc-1.0.0.json"),
   appPath("/static/story-index.json"),
   appPath("/static/story-dossiers.json"),
   appPath("/static/surah-dossiers.json"),
