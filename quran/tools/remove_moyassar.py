@@ -8,7 +8,9 @@ import json, re, sys, pathlib
 ST = pathlib.Path(__file__).resolve().parents[1] / 'static'
 FILES = ['verse-dossiers.json', 'verse-dossier-extended-fields.json', 'verse-dossier-extended-fields-2.json']
 BASE = ['notes', 'context', 'classical', 'modern', 'critical', 'research']
-SRC = re.compile(r'(?:التفسير|التفسیر|تفسیرِ?|تفسیر)\s*(?:ال)?(?:ميسر|میسر|المیسر|الميسر)|Moyassar|Muyassar|moyassar|بغوی و میسر|ar_qe_arabic_moyassar')
+SRC = re.compile(r'(?:التفسير|التفسیر|تفسیرِ?|تفسیر)\s*(?:ال)?(?:ميسر|میسر|المیسر|الميسر|المیسّر)|المیسر|المیسّر|الميسر\s*،\s*مجمع|Moyassar|Muyassar|moyassar|muyassar|بغوی و میسر|ar_qe_arabic_moyassar')
+# اشاره به میسر در متنِ مدخل (نه ارجاع)
+TXT = re.compile(r'(?:و|،)\s*میسر\s+(?=هر دو|معنای)|المیسّر می‌گوید|المیسر:|میسّر پاسخ|تفسیرِ میسر')
 CONT = re.compile(r'^\s*(?:ذیل آیه|QuranEnc|نسخهٔ|1\.0\.0)')
 LABEL = 'منابعِ مرتبط با این پرسش: '
 LAB = {'notes': 'نکات', 'context': 'سیاق', 'classical': 'کهن', 'modern': 'معاصر', 'critical': 'انتقادی', 'research': 'پژوهش'}
@@ -40,6 +42,7 @@ def clean_record(r, st):
         new = []
         for e in r.get(f, []):
             if f in ('notes', 'context', 'classical', 'modern') and is_moy(e): st['del'] += 1; continue
+            if SRC.search(e.get('text', '')) or TXT.search(e.get('text', '')): st['del_text'] += 1; continue
             if SRC.search(e.get('cite', '')) or e.get('sourceId') == 'ar_qe_arabic_moyassar':
                 e = dict(e); e['cite'] = strip_cite(e['cite']); e.pop('sourceId', None); e.pop('sourceUrl', None); st['strip'] += 1
                 if not e['cite'] or e['cite'].endswith(':'): e['cite'] = e['cite'].rstrip(': ') or 'قرآن، متن عثمانی و ترجمهٔ فولادوندِ محلی'
@@ -48,7 +51,7 @@ def clean_record(r, st):
     for fid, fl in list((r.get('extendedFields') or {}).items()):
         new = []
         for e in fl.get('entries', []):
-            if is_moy(e): st['del_ext'] += 1; continue
+            if is_moy(e) or SRC.search(e.get('text', '')) or SRC.search(str(e.get('evidence', ''))) or TXT.search(e.get('text', '')) or TXT.search(str(e.get('evidence', ''))): st['del_ext'] += 1; continue
             if SRC.search(e.get('cite', '')):
                 e = dict(e); e['cite'] = strip_cite(e['cite']); st['strip'] += 1
             for k in ('evidence', 'limit'):
@@ -64,6 +67,10 @@ def clean_record(r, st):
         for fl in (r.get('extendedFields') or {}).values(): cites += [e.get('cite', '') for e in fl.get('entries', [])]
         r['sourceMix'] = [{**it, 'entries': sum(1 for c in cites if it['work'][:20] in c)} for it in r['sourceMix'] if not SRC.search(it['work'])]
         r['sourceMix'] = [it for it in r['sourceMix'] if it['entries']]
+    for k, v in list(r.items()):
+        if isinstance(v, str) and (SRC.search(v) or TXT.search(v) or re.search(r'،\s*میسر(?=\s*[)،])|و میسر(?=\s+را)', v)):
+            v = re.sub(r'،\s*(?:التفسیر\s*)?(?:ال)?میسّر?(?=\s*[)،])|\s*و\s*(?:التفسیر\s*)?(?:ال)?میسّر?\b|،\s*میسر(?=\s*[)،])', '', v)
+            r[k] = v; st['rec'] += 1
     fcs = r.get('fieldCoverageStatus', '')
     if fcs.startswith('پس از حذفِ') or SRC.search(fcs):
         cnt = {f: len(r.get(f, [])) for f in BASE}
