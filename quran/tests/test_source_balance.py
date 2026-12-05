@@ -42,3 +42,24 @@ def test_source_balance_tool_classifies_known_cites():
     assert audit.bucket("Angelika Neuwirth, Scripture, Poetry … Oxford: OUP") == "western_academic"
     assert audit.bucket("ابن عاشور، التحرير والتنوير") == "islamic_modern"
     assert audit.bucket("الطبري، جامع البيان") == "sunni_classical"
+
+
+BAQARA = [f"2:{n}" for n in range(1, 6)]
+
+
+def test_baqara_opening_verses_each_have_shia_islamic_modern_and_academic_sources():
+    # حدِ پایین برای بقره ۲:۱–۵ (هر آیه): دست‌کم ۲ مدخل شیعی، ۱ مدخل معاصرِ اسلامی،
+    # ۱ پژوهشِ دانشگاهی و ۱ منبع سنیِ کهن.
+    for vid in BAQARA:
+        c = audit.count(VERSES[vid])
+        assert c["shia"] >= 2, (vid, c)
+        assert c["islamic_modern"] >= 1, (vid, c)
+        assert c["western_academic"] >= 1, (vid, c)
+        assert c["sunni_classical"] >= 1, (vid, c)
+
+
+def test_baqara_opening_verses_have_no_forbidden_works_or_invented_urls():
+    blob = " ".join(it["cite"] for v in BAQARA for _, it in audit.verse_entries(VERSES[v]))
+    for forbidden in ("التفسير الميسر", "تفسير نور", "قرائتی", "tafsir.app"):
+        assert forbidden not in blob
+    assert "app-furqan/quran-app-data" in blob
