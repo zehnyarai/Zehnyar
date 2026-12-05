@@ -44,11 +44,11 @@ def test_source_balance_tool_classifies_known_cites():
     assert audit.bucket("الطبري، جامع البيان") == "sunni_classical"
 
 
-BAQARA = [f"2:{n}" for n in range(1, 6)]
+BAQARA = [f"2:{n}" for n in range(1, 12)]
 
 
 def test_baqara_opening_verses_each_have_shia_islamic_modern_and_academic_sources():
-    # حدِ پایین برای بقره ۲:۱–۵ (هر آیه): دست‌کم ۲ مدخل شیعی، ۱ مدخل معاصرِ اسلامی،
+    # حدِ پایین برای بقره ۲:۱–۱۱ (هر آیه): دست‌کم ۲ مدخل شیعی، ۱ مدخل معاصرِ اسلامی،
     # ۱ پژوهشِ دانشگاهی و ۱ منبع سنیِ کهن.
     for vid in BAQARA:
         c = audit.count(VERSES[vid])
