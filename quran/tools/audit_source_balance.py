@@ -33,7 +33,7 @@ RULES = [
                           "Brill", "Princeton", "Harvard", "Yale", "Routledge", "Tauris", "Edinburgh University", "Arkoun",
                           "Izutsu", "ایزوتسو", "Watt", "Rahman, Fazlur", "Fazlur Rahman", "Goldziher", "Nöldeke", "Motzki",
                           "Jeffery", "Donner", "Reynolds", "Sinai", "Böwering", "Madigan", "Wild,", "Mir, M", "Rippin",
-                          "Martin Nguyen", "James Bellamy", "Yoshiko Oda", "Raymond K. Farrin", "Neal Robinson", "The Muslim World", "Journal of the American Oriental", "Davitashvili", "Toshihiko Izutsu", "Juan Cole", "Der Islam")),
+                          "Martin Nguyen", "James Bellamy", "Yoshiko Oda", "Raymond K. Farrin", "Neal Robinson", "The Muslim World", "Journal of the American Oriental", "Davitashvili", "Toshihiko Izutsu", "Juan Cole", "Der Islam", "Faruk Tuncer", "Seyfeddin Kara", "Ilahiyat Studies")),
     ("islamic_modern", ("ابن عاشور", "التحرير والتنوير", "السعدي", "تيسير الكريم", "سيد قطب", "سید قطب", "في ظلال", "فی ظلال",
                         "مودودي", "مودودی", "Mawdudi", "Abdel Haleem", "عبدالحلیم", "رشيد رضا", "المنار", "محمد عبده",
                         "الشعراوي", "ابن عثيمين", "المختصر في التفسير", "أيسر التفاسير", "دراز", "Draz", "الأمين الشنقيطي",

@@ -44,7 +44,7 @@ def test_source_balance_tool_classifies_known_cites():
     assert audit.bucket("الطبري، جامع البيان") == "sunni_classical"
 
 
-BAQARA = [f"2:{n}" for n in range(1, 15)]
+BAQARA = [f"2:{n}" for n in range(1, 21)]
 
 
 def test_baqara_opening_verses_each_have_shia_islamic_modern_and_academic_sources():
