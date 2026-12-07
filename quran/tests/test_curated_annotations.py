@@ -582,6 +582,18 @@ class CuratedAnnotationTests(unittest.TestCase):
         self.assertIn("الٓر", verses["10:1"]["notes"][0]["text"])
         self.assertNotIn("بِسْمِ", verses["10:1"]["notes"][0]["text"])
 
+    def test_fatiha_and_baqarah_1_to_20_have_clear_life_foundations(self):
+        data = json.loads((ROOT / "static" / "verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        ids = [f"1:{n}" for n in range(1, 8)] + [f"2:{n}" for n in range(1, 21)]
+        for verse_id in ids:
+            items = data[verse_id]["foundations"]
+            self.assertEqual(len(items), 3, verse_id)
+            for item, label in zip(items, ("فردی:", "اجتماعی:", "تشخیص مسیر:")):
+                self.assertTrue(item["text"].startswith(label), (verse_id, label))
+                self.assertTrue(item["evidence"] and item["level"], verse_id)
+                self.assertLess(len(item["text"]), 420, verse_id)
+            self.assertFalse(any(p["text"].startswith("نقلِ عین") for p in data[verse_id]["principles"]), verse_id)
+
 
 if __name__ == "__main__":
     unittest.main()
