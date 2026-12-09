@@ -121,6 +121,7 @@ export default function ProfileScreen({ navigation }) {
             />
             <KeyValue label={t('profile.developer')} value={appVersion} />
           </View>
+          <Text variant="micro" color={colors.ink70} style={{ marginTop: spacing.xs, textAlign: dir.text }}>{t('home.reviewScopeNote')}</Text>
           {freshnessMessage ? <Text variant="micro" color={colors.warn} style={{ marginTop: spacing.xs, textAlign: dir.text }}>{freshnessMessage}</Text> : null}
           <View style={{ marginTop: spacing.sm, gap: spacing.xs }}>
             <Pill label={syncMessage} tone={syncTone} icon={datasetSync.status === 'updated' ? 'cloud-done-outline' : datasetSync.status === 'checking' ? 'sync-outline' : 'cloud-outline'} />

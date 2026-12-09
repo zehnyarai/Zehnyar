@@ -52,7 +52,7 @@ export default function ResultsScreen({ navigation }) {
         <Text variant="h1" color={colors.white} style={{ textAlign: dir.text }}>{t('results.bestTitle')}</Text>
 
         <View style={{ flexDirection: dir.row, alignItems: 'center', gap: spacing.md, marginTop: spacing.md }}>
-          <ChanceDial value={best.best.chance} size={142} strokeWidth={11} sublabel={t('results.chanceLabel')} />
+          <ChanceDial value={best.best.chance} size={142} strokeWidth={11} sublabel={best.code === 'AU' ? pick('شاخص مقایسه‌ای', 'Comparative index') : t('results.chanceLabel')} />
           <View style={{ flex: 1, gap: 6 }}>
             <View style={{ flexDirection: dir.row, alignItems: 'center', gap: 6 }}>
               <Text style={{ fontSize: 24 }}>{best.flag}</Text>
@@ -65,7 +65,7 @@ export default function ResultsScreen({ navigation }) {
               <Pill label={pick(best.best.bandFa, best.best.bandEn)} tone="gold" />
               {best.best.eligible
                 ? <Pill label={t('results.eligible')} tone="success" icon="checkmark-circle" />
-                : <Pill label={t('results.needsFix')} tone="warn" icon="alert-circle" />}
+                : <Pill label={best.code === 'AU' ? pick('نیازمند بررسی', 'Review required') : t('results.needsFix')} tone="warn" icon="alert-circle" />}
             </View>
             <Text variant="micro" style={{ color: 'rgba(255,255,255,0.65)', textAlign: dir.text }}>
               {`${t('results.readinessLabel')}: ${percent(best.best.readiness, lang)}`}
@@ -126,7 +126,7 @@ export default function ResultsScreen({ navigation }) {
                 {item.gain > 0 ? (
                   <Pill label={`+${num(item.gain, lang)}`} tone="success" icon="trending-up" />
                 ) : (
-                  <Pill label={t('results.blockerTitle')} tone="danger" icon="alert" />
+                  <Pill label={best.code === 'AU' && item.id === 'manual_review' ? pick('نیازمند بررسی', 'Review required') : t('results.blockerTitle')} tone="danger" icon="alert" />
                 )}
               </View>
             </Card>

@@ -20,7 +20,7 @@ import ResultsScreen from '../src/screens/ResultsScreen';
 import CountryDetailScreen from '../src/screens/CountryDetailScreen';
 import ResearchSourcesScreen from '../src/screens/ResearchSourcesScreen';
 import { Button, PressableScale, Stepper } from '../src/components/ui';
-import { FeeList, GoalTile } from '../src/components/cards';
+import { FeeList, GoalTile, VisaCard } from '../src/components/cards';
 
 jest.mock('expo-font', () => ({
   useFonts: () => [true],
@@ -315,6 +315,16 @@ describe('Visayar app', () => {
     const advisorCard = tree.root.findAllByType(PressableScale).at(-1);
     act(() => advisorCard.props.onPress());
     expect(navigation.navigate).toHaveBeenCalledWith('Tabs', { screen: 'Advisor' });
+  });
+
+  it('does not present an unassessed Australian visa as a zero score or failed eligibility', () => {
+    const visa = { visaId: 'au_189', visaNameFa: 'ویزا', visaNameEn: 'Visa', taglineFa: '', taglineEn: '', visaType: 'skilled', chance: 0, readiness: 0, achieved: 0, maxPoints: 100, passMark: 65, eligible: false, blockers: [], criteria: [] };
+    const tree = renderWithProviders(<VisaCard visa={visa} australian showScore={false} expanded={false} onToggle={() => {}} />);
+    const text = JSON.stringify(tree.toJSON());
+    expect(text).not.toContain('نیازمند رفع شرط ورودی');
+    expect(text).not.toContain('شاخص مقایسه‌ای');
+    expect(text).not.toContain('آستانه مقایسه‌ای اپ');
+    act(() => tree.unmount());
   });
 
   it('renders the country detail for every destination', () => {

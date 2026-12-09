@@ -92,6 +92,9 @@ export default function HomeScreen({ navigation }) {
             <Text variant="micro" style={{ color: colors.white, fontFamily: fonts.bold }}>{verifiedDate}</Text>
           </View>
         </View>
+        <Text variant="micro" style={{ color: 'rgba(255,255,255,0.82)', marginTop: spacing.xs, textAlign: dir.text }}>
+          {t('profile.dataVersion')}: {dataMeta.version} · {t('home.reviewScopeNote')}
+        </Text>
         {freshnessMessage ? (
           <Text variant="micro" style={{ color: '#FFE0B2', marginTop: spacing.xs, textAlign: dir.text }}>
             {freshnessMessage}

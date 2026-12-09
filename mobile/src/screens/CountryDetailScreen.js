@@ -70,8 +70,15 @@ export default function CountryDetailScreen({ route, navigation }) {
   const hasSettlement = !!selectedVisa.settlement && costs.settlementUsd > 0;
   const scoredSelected = assessed ? assessed.visas.find((visa) => visa.visaId === selectedVisa.id) : null;
 
+  const australianDocuments = [
+    { id: 'doc_passport', fa: 'گذرنامه معتبر؛ الزامات اعتبار را بررسی کنید', en: 'Valid passport; check applicable validity requirements' },
+    { id: 'doc_photo', fa: 'عکس مطابق الزامات درخواست، در صورت نیاز', en: 'Photograph meeting application requirements, if required' },
+    { id: 'doc_form', fa: 'درخواست ویزای تکمیل‌شده', en: 'Completed visa application' },
+    { id: 'doc_police', fa: 'گواهی پلیس در صورت درخواست یا الزام', en: 'Police certificates if required or requested' },
+    { id: 'doc_medical', fa: 'معاینه سلامت در صورت الزام', en: 'Health examinations if required' },
+  ];
   const documents = [
-    ...baseDocuments(),
+    ...(country.code === 'AU' ? australianDocuments : baseDocuments()),
     ...selectedVisa.requirementsFa.map((item, index) => ({
       id: `req_${selectedVisa.id}_${index}`,
       fa: item,
@@ -100,7 +107,7 @@ export default function CountryDetailScreen({ route, navigation }) {
 
         {scoredSelected ? (
           <View style={{ flexDirection: dir.row, alignItems: 'center', gap: spacing.md, marginTop: spacing.md }}>
-            <ChanceDial value={scoredSelected.chance} size={124} strokeWidth={10} sublabel={t('results.chanceLabel')} />
+            <ChanceDial value={scoredSelected.chance} size={124} strokeWidth={10} sublabel={country.code === 'AU' ? pick('شاخص مقایسه‌ای', 'Comparative index') : t('results.chanceLabel')} />
             <View style={{ flex: 1, gap: 6 }}>
               <Text variant="h3" color={colors.white} style={{ textAlign: dir.text }}>
                 {pick(country.visas.find((v) => v.id === scoredSelected.visaId).nameFa, country.visas.find((v) => v.id === scoredSelected.visaId).nameEn)}
@@ -111,7 +118,7 @@ export default function CountryDetailScreen({ route, navigation }) {
               <View style={{ flexDirection: dir.row, gap: 6, flexWrap: 'wrap' }}>
                 {scoredSelected.eligible
                   ? <Pill label={t('results.eligible')} tone="success" icon="checkmark-circle" />
-                  : <Pill label={t('results.needsFix')} tone="warn" icon="alert-circle" />}
+                  : <Pill label={country.code === 'AU' ? pick('نیازمند بررسی', 'Review required') : t('results.needsFix')} tone="warn" icon="alert-circle" />}
                 <Pill label={scorePair(scoredSelected.achieved, scoredSelected.maxPoints, lang)} tone="sky" />
               </View>
             </View>
@@ -124,6 +131,11 @@ export default function CountryDetailScreen({ route, navigation }) {
           </View>
         )}
 
+        {country.code === 'AU' && scoredSelected ? (
+          <Text variant="micro" style={{ color: 'rgba(255,255,255,0.85)', marginTop: spacing.sm, textAlign: dir.text }}>
+            {pick('این عدد و امتیاز، مقایسه‌ای برنامه است؛ احتمال واقعی صدور ویزا یا امتیاز رسمی استرالیا نیست. بررسی دستی به معنی رد پرونده نیست.', 'This app score and percentage are comparative, not a real visa grant probability or official Australian points. Manual review is not a visa refusal.')}
+          </Text>
+        ) : null}
         <View style={{ marginTop: spacing.md, flexDirection: dir.row, gap: spacing.xs }}>
           {TABS.map((item) => (
             <PressableScale key={item} onPress={() => setTab(item)} style={{ flex: 1 }}>
@@ -196,7 +208,7 @@ export default function CountryDetailScreen({ route, navigation }) {
                 {selectedVisa.requirementsFa.map((item, index) => (
                   <View key={`${selectedVisa.id}-req-${index}`} style={{ flexDirection: dir.row, gap: 6 }}>
                     <Ionicons name="checkmark-circle-outline" size={14} color={colors.teal600} style={{ marginTop: 3 }} />
-                    <Text variant="small" color={colors.ink70} style={{ flex: 1, textAlign: dir.text }}>{item}</Text>
+                    <Text variant="small" color={colors.ink70} style={{ flex: 1, textAlign: dir.text }}>{pick(item, selectedVisa.requirementsEn[index] || item)}</Text>
                   </View>
                 ))}
               </View>
@@ -209,7 +221,7 @@ export default function CountryDetailScreen({ route, navigation }) {
                   <Text variant="h3" color="#6B5416" style={{ textAlign: dir.text }}>{t('country.notes')}</Text>
                   {selectedVisa.notesFa.map((note, index) => (
                     <Text key={`note-${index}`} variant="small" color="#6B5416" style={{ marginTop: 4, textAlign: dir.text }}>
-                      {`• ${note}`}
+                      {`• ${pick(note, selectedVisa.notesEn[index] || note)}`}
                     </Text>
                   ))}
                 </View>
@@ -230,6 +242,8 @@ export default function CountryDetailScreen({ route, navigation }) {
               return (
                 <VisaCard
                   key={visa.id}
+                  australian={country.code === 'AU'}
+                  showScore={country.code !== 'AU' || !!assessed}
                   visa={scored || {
                     visaId: visa.id,
                     visaNameFa: visa.nameFa,
@@ -346,7 +360,7 @@ export default function CountryDetailScreen({ route, navigation }) {
                 <Text variant="h3" color={colors.ink} style={{ textAlign: dir.text }}>{t('country.notes')}</Text>
                 {selectedVisa.notesFa.map((note, index) => (
                   <Text key={`doc-note-${index}`} variant="small" color={colors.ink50} style={{ marginTop: 4, textAlign: dir.text }}>
-                    {`• ${note}`}
+                    {`• ${pick(note, selectedVisa.notesEn[index] || note)}`}
                   </Text>
                 ))}
               </Card>

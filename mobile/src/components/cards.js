@@ -34,7 +34,7 @@ export function CountryCard({ item, onPress, showChance = true }) {
             {showChance && best ? (
               <View style={{ alignItems: 'center' }}>
                 <Text variant="h3" style={{ color: tone }}>{percent(chance, lang)}</Text>
-                <Text variant="micro" color={colors.ink35}>{t('results.chanceLabel')}</Text>
+                <Text variant="micro" color={colors.ink35}>{item.code === 'AU' ? pick('شاخص مقایسه‌ای', 'Comparative index') : t('results.chanceLabel')}</Text>
               </View>
             ) : null}
             <Ionicons name={dir.isRtl ? 'chevron-back' : 'chevron-forward'} size={16} color={colors.ink35} />
@@ -49,7 +49,7 @@ export function CountryCard({ item, onPress, showChance = true }) {
                 {best.eligible ? (
                   <Pill label={t('results.eligible')} tone="success" icon="checkmark-circle" />
                 ) : (
-                  <Pill label={t('results.needsFix')} tone="warn" icon="alert-circle" />
+                  <Pill label={item.code === 'AU' ? pick('نیازمند بررسی', 'Review required') : t('results.needsFix')} tone="warn" icon="alert-circle" />
                 )}
                 <Pill label={pick(best.bandFa, best.bandEn)} tone="sky" />
                 <Pill label={`${t('country.yourScore')} ${scorePair(best.achieved, best.maxPoints, lang)}`} tone="neutral" />
@@ -104,7 +104,7 @@ export function FeaturedCountry({ country, onPress }) {
   );
 }
 
-export function VisaCard({ visa, best, expanded, onToggle }) {
+export function VisaCard({ visa, best, expanded, onToggle, australian = false, showScore = true }) {
   const { t, lang, pick } = useI18n();
   const dir = useDirection();
   const tone = visa.chance >= 70 ? colors.success : visa.chance >= 45 ? colors.gold : colors.danger;
@@ -114,7 +114,7 @@ export function VisaCard({ visa, best, expanded, onToggle }) {
       <PressableScale onPress={onToggle}>
         <View style={{ padding: spacing.md }}>
           <View style={{ flexDirection: dir.row, alignItems: 'flex-start', gap: spacing.sm }}>
-            <ScoreArc percent={visa.readiness} />
+            {showScore ? <ScoreArc percent={visa.readiness} /> : null}
             <View style={{ flex: 1 }}>
               <View style={{ flexDirection: dir.row, alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                 <Text variant="h3" color={colors.ink} style={{ textAlign: dir.text, flexShrink: 1 }}>
@@ -127,19 +127,19 @@ export function VisaCard({ visa, best, expanded, onToggle }) {
               </Text>
               <View style={{ flexDirection: dir.row, gap: 6, marginTop: spacing.xs, flexWrap: 'wrap' }}>
                 <Pill label={t(`visaTypes.${visa.visaType}`)} tone="teal" />
-                <Pill label={`${t('results.chanceLabel')} ${percent(visa.chance, lang)}`} tone={visa.chance >= 60 ? 'success' : visa.chance >= 35 ? 'warn' : 'danger'} />
-                {visa.eligible ? <Pill label={t('results.eligible')} tone="success" icon="checkmark" /> : <Pill label={t('results.needsFix')} tone="warn" icon="alert" />}
+                {showScore ? <Pill label={`${australian ? pick('شاخص مقایسه‌ای', 'Comparative index') : t('results.chanceLabel')} ${percent(visa.chance, lang)}`} tone={visa.chance >= 60 ? 'success' : visa.chance >= 35 ? 'warn' : 'danger'} /> : null}
+                {showScore ? (visa.eligible ? <Pill label={t('results.eligible')} tone="success" icon="checkmark" /> : <Pill label={australian ? pick('نیازمند بررسی', 'Review required') : t('results.needsFix')} tone="warn" icon="alert" />) : null}
               </View>
             </View>
           </View>
-          <View style={{ marginTop: spacing.sm }}>
+          {showScore ? <View style={{ marginTop: spacing.sm }}>
             <CriteriaBar value={visa.achieved} max={visa.maxPoints} />
             <View style={{ flexDirection: dir.row, justifyContent: 'space-between', marginTop: 4 }}>
               <Text variant="micro" color={colors.ink35}>{`${t('country.yourScore')}: ${num(visa.achieved, lang)}`}</Text>
-              <Text variant="micro" color={colors.ink35}>{`${t('country.passMark')}: ${num(visa.passMark, lang)}`}</Text>
+              <Text variant="micro" color={colors.ink35}>{`${australian ? pick('آستانه مقایسه‌ای اپ', 'App comparison threshold') : t('country.passMark')}: ${num(visa.passMark, lang)}`}</Text>
               <Text variant="micro" color={colors.ink35}>{`${t('country.maxPoints')}: ${num(visa.maxPoints, lang)}`}</Text>
             </View>
-          </View>
+          </View> : null}
         </View>
       </PressableScale>
 
@@ -149,7 +149,7 @@ export function VisaCard({ visa, best, expanded, onToggle }) {
           {visa.blockers.length ? (
             <View style={{ marginBottom: spacing.sm }}>
               <Text variant="h3" color={colors.danger} style={{ textAlign: dir.text, marginBottom: 4 }}>
-                {t('results.blockerTitle')}
+                {australian ? pick('موارد نیازمند بررسی یا تکمیل', 'Items to review or complete') : t('results.blockerTitle')}
               </Text>
               {visa.blockers.map((blocker, index) => (
                 <View key={`${blocker.kind}-${index}`} style={{ flexDirection: dir.row, gap: 6, marginBottom: 4 }}>

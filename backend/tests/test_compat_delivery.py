@@ -8,7 +8,7 @@ def test_legacy_and_new_clients_get_separate_datasets():
     new = client.get('/api/v2/dataset')
     assert old.status_code == new.status_code == 200
     assert old.json()['meta']['version'] == '2.0.3'
-    assert new.json()['meta']['version'] == '2.0.172'
+    assert new.json()['meta']['version'] == '2.0.201'
     assert old.headers['etag'] != new.headers['etag']
     assert client.get('/api/v2/dataset', headers={'If-None-Match': new.headers['etag']}).status_code == 304
     assert client.get('/api/dataset', headers={'If-None-Match': new.headers['etag']}).status_code == 200

@@ -50,7 +50,7 @@ export default function AdvisorScreen({ navigation }) {
         <View style={{ marginTop: spacing.md, flexDirection: dir.row, gap: spacing.sm }}>
           <View style={styles.metric}>
             <Text variant="h2" color={colors.white}>{percent(top.best.chance, lang)}</Text>
-            <Text variant="micro" style={{ color: 'rgba(255,255,255,0.7)' }}>{t('results.chanceLabel')}</Text>
+            <Text variant="micro" style={{ color: 'rgba(255,255,255,0.7)' }}>{top.code === 'AU' ? pick('شاخص مقایسه‌ای', 'Comparative index') : t('results.chanceLabel')}</Text>
           </View>
           <View style={styles.metric}>
             <Text variant="h2" color={colors.white}>{percent(top.best.readiness, lang)}</Text>
@@ -139,7 +139,7 @@ export default function AdvisorScreen({ navigation }) {
                     <View style={{ flex: 1 }}>
                       <Text variant="bodyStrong" color={colors.ink} style={{ textAlign: dir.text }}>{pick(item.nameFa, item.nameEn)}</Text>
                       <Text variant="micro" color={colors.ink50} style={{ textAlign: dir.text }} numberOfLines={2}>
-                        {pick(item.reasonFa, item.reasonEn)}
+                        {item.code === 'AU' ? pick('شاخص برنامه مقایسه‌ای است؛ شرایط واقعی ویزا و امتیاز رسمی نیازمند بررسی جداگانه‌اند.', 'The app index is comparative; visa requirements and official points require separate review.') : pick(item.reasonFa, item.reasonEn)}
                       </Text>
                     </View>
                     <Text variant="h3" color={colors.teal700}>{percent(item.chance, lang)}</Text>
