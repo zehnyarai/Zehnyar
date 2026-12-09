@@ -396,8 +396,9 @@ class CuratedAnnotationTests(unittest.TestCase):
 
     def test_baqarah_annotation_applications_use_explicit_verse_scope(self):
         data = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
-        self.assertIn("نظارتِ اجتماعی", data["2:234"]["notes"][2]["text"])
-        self.assertIn("نتیجه نمی‌شود", data["2:234"]["notes"][2]["text"])
+        # 2:234 notes are source-grounded (quote + tradition) since the notes-field programme.
+        self.assertEqual(data["2:234"]["notes"][2]["kind"], "source-grounded-note")
+        self.assertTrue(data["2:234"]["notes"][2]["quote"])
         self.assertIn("قیاسی محدود", data["2:60"]["principles"][0]["text"])
         self.assertIn("نه حکمِ مستقیمِ آیه", data["2:60"]["principles"][0]["text"])
         self.assertIn("وعدهٔ سودِ مالیِ تضمینی", data["2:245"]["principles"][3]["text"])
