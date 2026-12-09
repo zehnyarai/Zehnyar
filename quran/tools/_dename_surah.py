@@ -11,6 +11,10 @@
 import json
 import re as _re
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import annotations_store  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 DOSSIER_PATH = ROOT / "static" / "verse-dossiers.json"
@@ -288,7 +292,7 @@ def main():
                         e["cite"] = e["cite"].replace(refs[1], label + refs[1], 1)
     DOSSIER_PATH.write_text(json.dumps(dossier, ensure_ascii=False, indent=1), encoding="utf-8")
 
-    annot = json.loads(ANNOT_PATH.read_text(encoding="utf-8"))
+    annot = annotations_store.load(ANNOT_PATH)
     averses = annot["verses"]
     achanged = 0
     for i in range(1, args.last + 1):
@@ -307,7 +311,7 @@ def main():
                         if new != e[tf]:
                             e[tf] = new
                             achanged += 1
-    ANNOT_PATH.write_text(json.dumps(annot, ensure_ascii=False, indent=1), encoding="utf-8")
+    annotations_store.save(annot, ANNOT_PATH)
 
     # رکوردهای منبع‌محورِ همان سوره در شاردهای استاندارد ۳ (اگر باشد)
     xchanged = 0

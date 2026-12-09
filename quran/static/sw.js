@@ -1,4 +1,4 @@
-const CACHE_NAME = "zehnyar-shell-v123";
+const CACHE_NAME = "zehnyar-shell-v124";
 // The PWA is served at /, while the Android wrapper serves the same files at
 // /assets/. Deriving paths from the registration scope keeps one worker valid
 // in both hosts.
@@ -26,8 +26,20 @@ const CORE_ASSETS = [
   appPath("/static/icons/zehnyar-512.png")
 ];
 
+// The verse-study layer is sharded per surah; the manifest lists the shard files.
+async function precacheStudyShards(cache) {
+  const manifestResponse = await cache.match(appPath("/static/verse-study-annotations.json"));
+  const manifest = manifestResponse ? await manifestResponse.json() : {};
+  const shards = (manifest.shards || []).map((path) => appPath(`/${path}`));
+  if (shards.length) await cache.addAll(shards);
+}
+
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(CORE_ASSETS).then(() => precacheStudyShards(cache)))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener("activate", (event) => {

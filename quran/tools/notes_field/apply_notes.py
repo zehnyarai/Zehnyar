@@ -4,9 +4,11 @@ import os
 HERE=os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0,HERE); sys.path.insert(0,os.path.join(HERE,'batches'))
 from notes_lib import *
+sys.path.insert(0,os.path.join(HERE,'..'))
+import annotations_store
 mod=importlib.import_module(sys.argv[1]); D=mod.D
 P=os.path.join(HERE,'..','..','static','verse-study-annotations.json')
-a=json.load(open(P,encoding='utf-8')); V=a['verses']
+a=annotations_store.load(P); V=a['verses']
 bad=[]
 for vid,items in D.items():
     assert 1<=len(items)<=4,(vid,len(items))
@@ -16,5 +18,5 @@ for vid,items in D.items():
 print('BAD',bad)
 if bad: sys.exit(1)
 for vid,items in D.items(): V[vid]['notes']=[entry(n) for n in items]
-open(P,'w',encoding='utf-8').write(json.dumps(a,ensure_ascii=False,indent=1))
+print('changed files:',annotations_store.save(a,P))
 print('applied',len(D))

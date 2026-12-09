@@ -14,6 +14,10 @@ import re
 from collections import Counter
 from pathlib import Path
 from typing import Any
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import annotations_store  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "static"
@@ -373,7 +377,7 @@ def add_research_questions(
 
 
 def build_payload() -> dict[str, Any]:
-    payload = read_json(ANNOTATIONS_FILE)
+    payload = annotations_store.load(ANNOTATIONS_FILE)
     corpus_rows = read_json(CORPUS_FILE)["verses"]
     records = {verse_id(row): row for row in corpus_rows if isinstance(row, list)}
     chapter_rows = read_json(CHAPTERS_FILE)["chapters"]
@@ -658,13 +662,12 @@ def main() -> int:
     args = parser.parse_args()
     payload = build_payload()
     validate(payload)
-    rendered = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
     if args.check:
-        if not ANNOTATIONS_FILE.is_file() or ANNOTATIONS_FILE.read_text(encoding="utf-8") != rendered:
+        if not ANNOTATIONS_FILE.is_file() or annotations_store.load(ANNOTATIONS_FILE) != payload:
             raise SystemExit("verse-study-annotations.json is stale; rerun complete_active_annotations.py")
         print("Active annotation ranges are complete, source-bound, and current.")
     else:
-        ANNOTATIONS_FILE.write_text(rendered, encoding="utf-8")
+        annotations_store.save(payload, ANNOTATIONS_FILE)
         print(f"Wrote {ANNOTATIONS_FILE.relative_to(ROOT)}")
     return 0
 

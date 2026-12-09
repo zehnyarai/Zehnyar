@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+import annotations_store  # noqa: E402
 import validate_standard3_fields  # noqa: E402
 DATA = json.loads((ROOT / "static" / "verse-dossier-extended-fields.json").read_text(encoding="utf-8"))
 DATA["verses"].update(json.loads((ROOT / "static" / "verse-dossier-extended-fields-2.json").read_text(encoding="utf-8"))["verses"])
@@ -1131,7 +1132,7 @@ def test_tawbah_102_records_confession_and_grammatical_dispute():
 def test_previous_fields_are_kept_alongside_the_ten_new_fields():
     """لایه‌های پیشین حذف نشده‌اند و همراهِ ده فیلدِ تازه نمایش داده می‌شوند."""
     dossiers = json.loads((ROOT / "static" / "verse-dossiers.json").read_text(encoding="utf-8"))["verses"]
-    annotations = json.loads((ROOT / "static" / "verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+    annotations = annotations_store.load()["verses"]
     previous_fields = ("notes", "messages", "principles", "framework", "thematic", "network", "research")
 
     assert "data-legacy-study-panel" in APP

@@ -251,6 +251,22 @@ async function loadScholarLayer() {
   }
 }
 
+// The study layer is split into one file per surah (static/verse-study/NNN.json);
+// the manifest at VERSE_STUDIES_URL lists the shards. Older single-file payloads
+// that carry `verses` directly are still accepted.
+async function loadVerseStudies(manifestResponse) {
+  const manifest = await manifestResponse.json();
+  if (manifest.verses) return manifest.verses;
+  const shards = await Promise.all((manifest.shards || []).map(async (path) => {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error("پیکرهٔ محلی یا فهرست پژوهش در دسترس نیست.");
+    return response.json();
+  }));
+  const verses = {};
+  for (const shard of shards) Object.assign(verses, shard.verses || {});
+  return verses;
+}
+
 async function loadData() {
   const [corpusResponse, lexiconResponse, storyResponse, storyDossiersResponse, catalogResponse, tafsirRegistryResponse, tafsirCatalogResponse, studiesResponse, surahDossiersResponse] = await Promise.all([
     fetch(CORPUS_URL), fetch(LEXICON_URL), fetch(STORY_INDEX_URL), fetch(STORY_DOSSIERS_URL), fetch(TOPIC_CATALOG_URL), fetch(TAFSIR_SOURCES_URL), fetch(TAFSIR_CATALOG_URL), fetch(VERSE_STUDIES_URL), fetch(SURAH_DOSSIERS_URL),
@@ -264,8 +280,7 @@ async function loadData() {
   const tafsirRegistry = await tafsirRegistryResponse.json();
   const tafsirCatalog = await tafsirCatalogResponse.json();
   state.tafsirCatalog = tafsirCatalog.collections || [];
-  const studyPayload = await studiesResponse.json();
-  state.verseStudies = studyPayload.verses || {};
+  state.verseStudies = await loadVerseStudies(studiesResponse);
   state.concepts = [...(state.lexicon.concepts || []), ...(catalog.concepts || [])];
   state.topicCategories = catalog.categories || [];
   state.stories = (await storyResponse.json()).stories || [];

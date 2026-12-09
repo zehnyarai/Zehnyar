@@ -1,10 +1,14 @@
 import json
+import sys
 import unittest
 from pathlib import Path
 
 from fastapi import HTTPException
 
 import main
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import annotations_store  # noqa: E402
 
 
 class QuranResearchTests(unittest.TestCase):
@@ -117,7 +121,7 @@ class QuranResearchTests(unittest.TestCase):
         self.assertNotIn("VERSE_FOUNDATION_AXES", script)
         self.assertIn("VERSE_STUDIES_URL", script)
         self.assertIn("تأمل در داستان‌های قرآنی", html)
-        studies = json.loads((static_dir / "verse-study-annotations.json").read_text(encoding="utf-8"))
+        studies = annotations_store.load()
         self.assertEqual(
             set(studies["verses"]),
             {f"1:{n}" for n in range(1, 8)}

@@ -6,6 +6,12 @@ All editorial annotations remain explicitly marked as drafts.
 """
 from __future__ import annotations
 
+import sys as _sys
+from pathlib import Path as _P
+
+_sys.path.insert(0, str(_P(__file__).resolve().parent))
+import annotations_store  # noqa: E402
+
 import argparse
 import json
 import re
@@ -23,10 +29,15 @@ STOP = set("و ف ب ل ک ك من عن الي علي في ان انما ثم ق
 
 
 def load_json(path: Path):
+    if path.name == "verse-study-annotations.json":  # sharded layer
+        return annotations_store.load(path)
     return json.loads(path.read_text(encoding="utf-8"))
 
 
 def save_json(path: Path, data):
+    if path.name == "verse-study-annotations.json":
+        annotations_store.save(data, path)
+        return
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 

@@ -1,10 +1,13 @@
 import importlib.util
 import json
+import sys
 from pathlib import Path
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import annotations_store  # noqa: E402
 spec = importlib.util.spec_from_file_location("study_workbench", ROOT / "tools/study_workbench.py")
 workbench = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(workbench)
@@ -90,7 +93,7 @@ class StudyWorkbenchTests(unittest.TestCase):
                 self.assertEqual(workbench.merge(batch),1)
             finally:
                 workbench.ANNOTATIONS = original
-            saved = json.loads(path.read_text(encoding="utf-8"))
+            saved = annotations_store.load(path)
             self.assertEqual(saved["coverageRange"],"1:1-1:7; 2:41-2:41")
             self.assertNotIn("reviewedRange",saved)
             self.assertIn("2:41",saved["verses"])

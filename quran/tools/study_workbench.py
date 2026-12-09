@@ -12,6 +12,9 @@ import json
 from pathlib import Path
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import annotations_store  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "static"
 ANNOTATIONS = STATIC / "verse-study-annotations.json"
@@ -147,7 +150,7 @@ def merge(batch: dict) -> int:
     errors = validate_batch(batch)
     if errors:
         raise ValueError("Cannot merge incomplete batch:\n" + "\n".join(errors))
-    payload = load(ANNOTATIONS)
+    payload = annotations_store.load(ANNOTATIONS)
     verses = payload.setdefault("verses", {})
     for item in batch["verses"]:
         key = item["id"]
@@ -159,7 +162,7 @@ def merge(batch: dict) -> int:
     ranges += f"; {lo[0]}:{lo[1]}-{hi[0]}:{hi[1]}"
     payload["coverageRange"] = ranges.lstrip("; ")
     payload.pop("reviewedRange", None)
-    ANNOTATIONS.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    annotations_store.save(payload, ANNOTATIONS)
     return len(batch["verses"])
 
 

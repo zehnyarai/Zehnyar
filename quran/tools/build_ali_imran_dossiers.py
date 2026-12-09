@@ -13,6 +13,10 @@ import json
 import re
 from pathlib import Path
 from typing import Any
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import annotations_store  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "static"
@@ -90,7 +94,7 @@ def _append_unique(batch_list: list[dict[str, Any]], batch: dict[str, Any]) -> N
 def build_outputs(tabari_path: Path, qurtubi_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     corpus = read_json(STATIC / "offline-corpus.json")["verses"]
     corpus_by_id = {f"{row[0]}:{row[1]}": row for row in corpus if isinstance(row, list)}
-    annotations = read_json(STATIC / "verse-study-annotations.json")["verses"]
+    annotations = annotations_store.load(STATIC / "verse-study-annotations.json")["verses"]
     tabari = read_json(tabari_path)
     qurtubi = read_json(qurtubi_path)
     for name, payload, expected_id in (

@@ -12,7 +12,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "notes_field"))
-ANN = json.loads((ROOT / "static" / "verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+sys.path.insert(0, str(ROOT / "tools"))
+import annotations_store  # noqa: E402
+ANN = annotations_store.load()["verses"]
 FORBIDDEN = ("المیسر", "الميسر", "تفسیر نور", "قرائتی", "تفسیر معاصر مختصر")
 TAFSIR_DIR = Path(os.environ.get("TAFSIR_API_DIR", "/tmp/tapi/tafsir"))
 from source_text import text_of

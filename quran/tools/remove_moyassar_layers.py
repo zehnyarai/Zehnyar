@@ -5,6 +5,7 @@ python3 quran/tools/remove_moyassar_layers.py [--apply]"""
 import json, re, sys, collections, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from remove_moyassar import SRC, CONT, strip_cite
+import annotations_store
 ST = pathlib.Path(__file__).resolve().parents[1] / 'static'
 FILES = ['verse-study-annotations.json', 'scholar-application.json', 'surah-dossiers.json']
 MOY = 'ar_qe_arabic_moyassar'
@@ -53,10 +54,14 @@ def walk(o, allow_delete):
 
 def main(apply):
     for fn in FILES:
-        p = ST / fn; raw = p.read_text(encoding='utf-8'); d = json.loads(raw)
+        p = ST / fn; sharded = fn == 'verse-study-annotations.json'
+        raw = '' if sharded else p.read_text(encoding='utf-8')
+        d = annotations_store.load(p) if sharded else json.loads(raw)
         walk(d, fn != 'scholar-application.json')
         print(fn, dict(st))
-        if apply:
+        if apply and sharded:
+            annotations_store.save(d, p)
+        elif apply:
             head = raw[:300]
             if head.startswith('{\n') or head.startswith('{\r\n'):
                 ind = len(raw.split('\n')[1]) - len(raw.split('\n')[1].lstrip(' '))

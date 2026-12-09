@@ -2,7 +2,11 @@ import json
 from pathlib import Path
 import unittest
 
+import sys
+
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import annotations_store  # noqa: E402
 REMAINING_SURAH_COUNTS = {
     52: 49, 53: 62, 54: 55, 55: 78, 56: 96, 57: 29, 58: 22, 59: 24, 60: 13,
     61: 14, 62: 11, 63: 11, 64: 18, 65: 12, 66: 12, 67: 30, 68: 52, 69: 52,
@@ -17,7 +21,7 @@ REMAINING_SURAH_COUNTS = {
 class CuratedAnnotationTests(unittest.TestCase):
     def test_restored_and_new_dossiers_are_complete(self):
         static = ROOT / "static"
-        data = json.loads((static / "verse-study-annotations.json").read_text(encoding="utf-8"))
+        data = annotations_store.load()
         registry = json.loads((static / "tafsir-sources.json").read_text(encoding="utf-8"))
         source_ids = {source["id"] for source in registry["sources"]}
         expected = (
@@ -94,7 +98,7 @@ class CuratedAnnotationTests(unittest.TestCase):
                 self.assertEqual(data["verses"][f"{surah}:{n}"]["status"], "پیش‌نویس تحریری؛ نیازمند بازبینی تخصصی")
 
     def test_fatiha_editorial_batch_has_four_cited_items_in_each_requested_field(self):
-        data = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        data = annotations_store.load()["verses"]
         corpus = json.loads((ROOT / "static/offline-corpus.json").read_text(encoding="utf-8"))["verses"]
         for ayah in range(1, 8):
             entry = data[f"1:{ayah}"]
@@ -110,7 +114,7 @@ class CuratedAnnotationTests(unittest.TestCase):
                 self.assertTrue(all(item["text"].strip() != translation for item in entry[field]))
 
     def test_opening_fatiha_and_baqarah_verses_have_four_source_bound_research_questions(self):
-        data = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        data = annotations_store.load()["verses"]
         verse_ids = [f"1:{ayah}" for ayah in range(1, 8)] + [f"2:{ayah}" for ayah in range(1, 9)]
         for verse_id in verse_ids:
             research = data[verse_id]["research"]
@@ -118,7 +122,7 @@ class CuratedAnnotationTests(unittest.TestCase):
             self.assertTrue(all(item.get("title") and item.get("question") and item.get("evidence") for item in research))
 
     def test_baqarah_first_ten_have_distinct_cited_sections_and_research_prompts(self):
-        data = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        data = annotations_store.load()["verses"]
         for ayah in range(1, 11):
             entry = data[f"2:{ayah}"]
             for field in ("notes", "messages", "principles"):
@@ -130,7 +134,7 @@ class CuratedAnnotationTests(unittest.TestCase):
             self.assertTrue(all(item.get("question") and item.get("evidence") for item in entry["research"]))
 
     def test_baqarah_verses_eleven_to_twenty_have_distinct_cited_sections_and_research_prompts(self):
-        data = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        data = annotations_store.load()["verses"]
         for ayah in range(11, 21):
             entry = data[f"2:{ayah}"]
             for field in ("notes", "messages", "principles"):
@@ -142,7 +146,7 @@ class CuratedAnnotationTests(unittest.TestCase):
             self.assertTrue(all(item.get("question") and item.get("evidence") for item in entry["research"]))
 
     def test_baqarah_verses_twenty_one_to_thirty_have_distinct_cited_sections_and_research_prompts(self):
-        data = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        data = annotations_store.load()["verses"]
         for ayah in range(21, 31):
             entry = data[f"2:{ayah}"]
             for field in ("notes", "messages", "principles"):
@@ -154,7 +158,7 @@ class CuratedAnnotationTests(unittest.TestCase):
             self.assertTrue(all(item.get("question") and item.get("evidence") for item in entry["research"]))
 
     def test_baqarah_verses_thirty_one_to_fifty_have_distinct_cited_sections_and_research_prompts(self):
-        data = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        data = annotations_store.load()["verses"]
         for ayah in range(31, 51):
             entry = data[f"2:{ayah}"]
             for field in ("notes", "messages", "principles"):
@@ -166,7 +170,7 @@ class CuratedAnnotationTests(unittest.TestCase):
             self.assertTrue(all(item.get("question") and item.get("evidence") for item in entry["research"]))
 
     def test_baqarah_verses_fifty_one_to_seventy_have_distinct_cited_sections_and_research_prompts(self):
-        data = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        data = annotations_store.load()["verses"]
         for ayah in range(51, 71):
             entry = data[f"2:{ayah}"]
             for field in ("notes", "messages", "principles"):
@@ -178,7 +182,7 @@ class CuratedAnnotationTests(unittest.TestCase):
             self.assertTrue(all(item.get("question") and item.get("evidence") for item in entry["research"]))
 
     def test_baqarah_verses_fifty_one_to_eighty_have_distinct_cited_sections_and_research_prompts(self):
-        data = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        data = annotations_store.load()["verses"]
         for ayah in range(51, 81):
             entry = data[f"2:{ayah}"]
             for field in ("notes", "messages", "principles"):
@@ -190,7 +194,7 @@ class CuratedAnnotationTests(unittest.TestCase):
             self.assertTrue(all(item.get("question") and item.get("evidence") for item in entry["research"]))
 
     def test_baqarah_verses_eighty_one_to_one_hundred_have_distinct_cited_sections_and_research_prompts(self):
-        data = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        data = annotations_store.load()["verses"]
         for ayah in range(81, 101):
             entry = data[f"2:{ayah}"]
             for field in ("notes", "messages", "principles"):
@@ -202,7 +206,7 @@ class CuratedAnnotationTests(unittest.TestCase):
             self.assertTrue(all(item.get("question") and item.get("evidence") for item in entry["research"]))
 
     def test_baqarah_verses_one_hundred_one_to_one_hundred_ten_have_distinct_cited_sections_and_research_prompts(self):
-        data = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        data = annotations_store.load()["verses"]
         for ayah in range(101, 111):
             entry = data[f"2:{ayah}"]
             for field in ("notes", "messages", "principles"):
@@ -214,7 +218,7 @@ class CuratedAnnotationTests(unittest.TestCase):
             self.assertTrue(all(item.get("question") and item.get("evidence") for item in entry["research"]))
 
     def test_baqarah_verses_one_hundred_eleven_to_one_hundred_twenty_have_distinct_cited_sections_and_research_prompts(self):
-        data = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        data = annotations_store.load()["verses"]
         for ayah in range(111, 121):
             entry = data[f"2:{ayah}"]
             for field in ("notes", "messages", "principles"):
@@ -226,7 +230,7 @@ class CuratedAnnotationTests(unittest.TestCase):
             self.assertTrue(all(item.get("question") and item.get("evidence") for item in entry["research"]))
 
     def test_baqarah_verses_one_hundred_twenty_one_to_one_hundred_forty_have_distinct_cited_sections_and_research_prompts(self):
-        data = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        data = annotations_store.load()["verses"]
         for ayah in range(121, 141):
             entry = data[f"2:{ayah}"]
             for field in ("notes", "messages", "principles"):
@@ -238,7 +242,7 @@ class CuratedAnnotationTests(unittest.TestCase):
             self.assertTrue(all(item.get("question") and item.get("evidence") for item in entry["research"]))
 
     def test_baqarah_verses_one_hundred_forty_one_to_one_hundred_fifty_have_distinct_cited_sections_and_research_prompts(self):
-        data = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        data = annotations_store.load()["verses"]
         for ayah in range(141, 151):
             entry = data[f"2:{ayah}"]
             for field in ("notes", "messages", "principles"):
@@ -250,7 +254,7 @@ class CuratedAnnotationTests(unittest.TestCase):
             self.assertTrue(all(item.get("question") and item.get("evidence") for item in entry["research"]))
 
     def test_baqarah_verses_one_hundred_fifty_one_to_one_hundred_seventy_have_distinct_cited_sections_and_research_prompts(self):
-        data = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        data = annotations_store.load()["verses"]
         for ayah in range(151, 171):
             entry = data[f"2:{ayah}"]
             for field in ("notes", "messages", "principles"):
@@ -262,7 +266,7 @@ class CuratedAnnotationTests(unittest.TestCase):
             self.assertTrue(all(item.get("question") and item.get("evidence") for item in entry["research"]))
 
     def test_baqarah_verses_one_hundred_seventy_one_to_two_hundred_have_distinct_cited_sections_and_research_prompts(self):
-        data = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        data = annotations_store.load()["verses"]
         for ayah in range(171, 201):
             entry = data[f"2:{ayah}"]
             for field in ("notes", "messages", "principles"):
@@ -274,7 +278,7 @@ class CuratedAnnotationTests(unittest.TestCase):
             self.assertTrue(all(item.get("question") and item.get("evidence") for item in entry["research"]))
 
     def test_baqarah_verses_two_hundred_one_to_two_hundred_fifty_have_distinct_cited_sections_and_research_prompts(self):
-        data = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        data = annotations_store.load()["verses"]
         for ayah in range(201, 251):
             entry = data[f"2:{ayah}"]
             for field in ("notes", "messages", "principles"):
@@ -286,7 +290,7 @@ class CuratedAnnotationTests(unittest.TestCase):
             self.assertTrue(all(item.get("question") and item.get("evidence") for item in entry["research"]))
 
     def test_baqarah_verses_two_hundred_fifty_one_to_two_hundred_eighty_six_have_distinct_cited_sections_and_research_prompts(self):
-        data = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        data = annotations_store.load()["verses"]
         for ayah in range(251, 287):
             entry = data[f"2:{ayah}"]
             for field in ("notes", "messages", "principles"):
@@ -298,7 +302,7 @@ class CuratedAnnotationTests(unittest.TestCase):
             self.assertTrue(all(item.get("question") and item.get("evidence") for item in entry["research"]))
 
     def test_baqarah_tafsir_citations_are_backed_by_linked_source_metadata(self):
-        verses = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        verses = annotations_store.load()["verses"]
         for ayah in range(1, 287):
             entry = verses[f"2:{ayah}"]
             claims = " ".join(
@@ -312,7 +316,7 @@ class CuratedAnnotationTests(unittest.TestCase):
                 self.assertIn("ar_qurtubi_qurancom", entry["sources"], f"2:{ayah} Qurtubi source")
 
     def test_al_imran_verses_one_to_two_hundred_have_four_distinct_cited_items_and_research_prompts(self):
-        verses = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        verses = annotations_store.load()["verses"]
         for ayah in range(1, 201):
             entry = verses[f"3:{ayah}"]
             for field in ("notes", "messages", "principles"):
@@ -324,7 +328,7 @@ class CuratedAnnotationTests(unittest.TestCase):
             self.assertTrue(all(item.get("question") and item.get("evidence") for item in entry["research"]))
 
     def test_nisa_verses_one_to_one_hundred_seventy_six_have_five_distinct_cited_items_and_research_prompts(self):
-        verses = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        verses = annotations_store.load()["verses"]
         list_fields = ("notes", "messages", "principles", "thematic", "context", "network", "research")
         models = ("izutsu", "fillmore", "cognitive", "historical", "interdisciplinary")
         for ayah in range(1, 177):
@@ -341,7 +345,7 @@ class CuratedAnnotationTests(unittest.TestCase):
             self.assertEqual(set(entry["sources"]), {"ar_tabari_qurancom", "ar_qurtubi_qurancom", "fa_mizan_furqan"}, verse_id)
 
     def test_maida_verses_one_to_one_hundred_twenty_have_five_distinct_cited_items_and_models(self):
-        verses = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        verses = annotations_store.load()["verses"]
         list_fields = ("notes", "messages", "principles", "thematic", "context", "network", "research")
         models = ("izutsu", "fillmore", "cognitive", "historical", "interdisciplinary")
         expected_sources = {"ar_tabari_qurancom", "ar_qurtubi_qurancom", "fa_mizan_furqan"}
@@ -358,7 +362,7 @@ class CuratedAnnotationTests(unittest.TestCase):
             self.assertEqual(set(entry["sources"]), expected_sources, verse_id)
 
     def test_al_anam_verses_one_to_one_hundred_sixty_five_have_five_distinct_cited_items_and_models(self):
-        verses = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        verses = annotations_store.load()["verses"]
         list_fields = ("notes", "messages", "principles", "thematic", "context", "network", "research")
         models = {"izutsu", "fillmore", "cognitive", "historical", "interdisciplinary"}
         expected_sources = {"ar_tabari_qurancom", "ar_qurtubi_qurancom", "fa_mizan_furqan"}
@@ -381,7 +385,7 @@ class CuratedAnnotationTests(unittest.TestCase):
         self.assertIn("para. 32", verses["6:152"]["framework"]["interdisciplinary"]["cite"])
 
     def test_baqarah_9_to_286_annotation_research_stays_quranic_and_source_bound(self):
-        data = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))
+        data = annotations_store.load()
         verses = data["verses"]
         required_sources = {"ar_tabari_qurancom", "ar_qurtubi_qurancom"}
         tangents = ("شاخص‌های اعتمادِ نهادی", "شبکه‌های اجتماعی", "مدیریتِ تصویر", "سیاست‌گذاریِ امروز", "بازارِ امروز")
@@ -395,7 +399,7 @@ class CuratedAnnotationTests(unittest.TestCase):
                 self.assertFalse(any(term in item["question"] for term in tangents), (verse_id, item["question"]))
 
     def test_baqarah_annotation_applications_use_explicit_verse_scope(self):
-        data = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        data = annotations_store.load()["verses"]
         # 2:234 notes are source-grounded (quote + tradition) since the notes-field programme.
         self.assertEqual(data["2:234"]["notes"][2]["kind"], "source-grounded-note")
         self.assertTrue(data["2:234"]["notes"][2]["quote"])
@@ -480,9 +484,11 @@ class CuratedAnnotationTests(unittest.TestCase):
         for field in ("framework", "thematic", "context", "network"):
             self.assertIn(f'reviewedStudyField(verse, "{field}")', app)
         self.assertIn("/static/verse-study-annotations.json", worker)
+        self.assertIn("precacheStudyShards", worker)
+        self.assertIn("loadVerseStudies", app)
 
     def test_opening_research_prompts_stay_with_quranic_text_and_tafsir(self):
-        data = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))
+        data = annotations_store.load()
         verses = data["verses"]
         opening = [f"1:{n}" for n in range(1, 8)] + [f"2:{n}" for n in range(1, 9)]
         tangents = ("اقتصاد", "رفاه", "سیاستِ رفاهی", "نظریه‌های ارتباطی", "روان‌شناختی", "شاخص‌های مدرن")
@@ -502,7 +508,7 @@ class CuratedAnnotationTests(unittest.TestCase):
 
 
     def test_araf_and_anfal_have_five_cited_annotation_items_and_five_models(self):
-        verses = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        verses = annotations_store.load()["verses"]
         list_fields = ("notes", "messages", "principles", "thematic", "context", "network", "research")
         models = {"izutsu", "fillmore", "cognitive", "historical", "interdisciplinary"}
         expected_sources = {"ar_tabari_qurancom", "ar_qurtubi_qurancom", "fa_mizan_furqan"}
@@ -533,7 +539,7 @@ class CuratedAnnotationTests(unittest.TestCase):
             self.assertIn("شرحِ جداگانه ندارد", entry["critical"][0]["text"])
 
     def test_tawbah_9_1_to_129_has_five_distinct_cited_annotation_items_and_models(self):
-        verses = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        verses = annotations_store.load()["verses"]
         list_fields = ("notes", "messages", "principles", "thematic", "context", "network", "research")
         models = {"izutsu", "fillmore", "cognitive", "historical", "interdisciplinary"}
         expected_sources = {"ar_tabari_qurancom", "ar_qurtubi_qurancom", "fa_mizan_furqan"}
@@ -555,7 +561,7 @@ class CuratedAnnotationTests(unittest.TestCase):
         self.assertIn("art. 18", comparison)
 
     def test_yunus_10_1_to_48_has_five_source_bound_annotations_and_preserves_three_models(self):
-        data = json.loads((ROOT / "static/verse-study-annotations.json").read_text(encoding="utf-8"))
+        data = annotations_store.load()
         verses = data["verses"]
         corpus = json.loads((ROOT / "static/offline-corpus.json").read_text(encoding="utf-8"))["verses"]
         corpus_by_id = {f"{row[0]}:{row[1]}": row for row in corpus if isinstance(row, list)}
@@ -584,7 +590,7 @@ class CuratedAnnotationTests(unittest.TestCase):
         self.assertNotIn("بِسْمِ", verses["10:1"]["notes"][0]["text"])
 
     def test_fatiha_and_baqarah_1_to_20_have_clear_life_foundations(self):
-        data = json.loads((ROOT / "static" / "verse-study-annotations.json").read_text(encoding="utf-8"))["verses"]
+        data = annotations_store.load()["verses"]
         ids = [f"1:{n}" for n in range(1, 8)] + [f"2:{n}" for n in range(1, 21)]
         for verse_id in ids:
             items = data[verse_id]["foundations"]

@@ -6,6 +6,8 @@
 python3 quran/tools/_strip_titles.py [--apply]"""
 import json, re, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import annotations_store  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "static"
 FILES = [("verse-dossier-extended-fields.json", dict(ensure_ascii=False), ""),
@@ -55,7 +57,10 @@ def walk(o, key=None):
 def main(apply):
     for name, kw, tail in FILES:
         p = STATIC / name
-        d = json.loads(p.read_text(encoding="utf-8")); n = walk(d)
+        sharded = name == "verse-study-annotations.json"
+        d = annotations_store.load(p) if sharded else json.loads(p.read_text(encoding="utf-8")); n = walk(d)
         print(name, n)
-        if apply and n: p.write_text(json.dumps(d, **kw) + tail, encoding="utf-8")
+        if apply and n:
+            if sharded: annotations_store.save(d, p)
+            else: p.write_text(json.dumps(d, **kw) + tail, encoding="utf-8")
 if __name__ == "__main__": main("--apply" in sys.argv)
