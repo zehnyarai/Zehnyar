@@ -19,8 +19,9 @@ from source_text import text_of
 SHIA_DB_AVAILABLE = (Path(os.environ.get("SHIA_DIR", "/tmp/shia")) / "tafsir_namouneh.db").exists()
 GROUNDED = {vid: [n for n in v["notes"] if n.get("kind") == "source-grounded-note"] for vid, v in ANN.items()}
 GROUNDED = {k: v for k, v in GROUNDED.items() if v}
-SHIA = {"mizan", "namuneh", "safi"}
-SLUG = {"tabari": "ar-tafsir-al-tabari", "kathir": "ar-tafsir-ibn-kathir", "qurtubi": "ar-tafseer-al-qurtubi", "saadi": "ar-tafsir-as-saadi"}
+SHIA = {"mizan", "namuneh", "safi", "majma"}
+EXTRA = {"zamakhshari", "razi"}  # sunni sources read from Sayedfares/tasmee3_books and OpenITI (see README)
+SLUG = {"tabari": "ar-tafsir-al-tabari", "kathir": "ar-tafsir-ibn-kathir", "qurtubi": "ar-tafseer-al-qurtubi", "saadi": "ar-tafsir-as-saadi", "tahrir": "ar-tafseer-tahrir-al-tanwir"}
 
 
 def test_fatiha_notes_are_source_grounded_and_capped():
@@ -47,7 +48,7 @@ def test_grounded_notes_have_quote_inside_evidence_and_no_forbidden_sources():
         texts = [" ".join(n["text"].split()) for n in notes]
         assert len(texts) == len(set(texts)), vid
         for n in notes:
-            assert n["sourceId"] in SLUG or n["sourceId"] in SHIA, (vid, n["sourceId"])
+            assert n["sourceId"] in SLUG or n["sourceId"] in SHIA or n["sourceId"] in EXTRA, (vid, n["sourceId"])
             assert n["tradition"] == ("shia" if n["sourceId"] in SHIA else "sunni"), vid
             assert n["quote"] and n["quote"] in n["evidence"], vid
             assert len(n["text"].split()) >= 12, vid
@@ -62,7 +63,12 @@ def test_grounded_quotes_are_verbatim_in_local_source_when_available():
     for vid, notes in GROUNDED.items():
         s, a = vid.split(":")
         for n in notes:
-            if n["sourceId"] in SHIA:
+            if n["sourceId"] in EXTRA or n["sourceId"] == "majma":
+                try:
+                    text = text_of(n["sourceId"], int(s), int(a))
+                except (OSError, KeyError):
+                    continue  # OpenITI / Kashshaf files not available locally
+            elif n["sourceId"] in SHIA:
                 if not SHIA_DB_AVAILABLE:
                     continue
                 text = text_of(n["sourceId"], int(s), int(a))

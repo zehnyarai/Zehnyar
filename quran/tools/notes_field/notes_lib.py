@@ -1,7 +1,7 @@
 import json,sys,os
 sys.path.insert(0,os.path.dirname(__file__))
 from source_text import T, text_of, shia_block, SHIA
-NAMES={'mizan':'تفسیر المیزان','namuneh':'تفسیر نمونه','safi':'تفسیر الصافی','tabari':'تفسیر طبری','kathir':'تفسیر ابن‌کثیر','qurtubi':'تفسیر قرطبی','saadi':'تفسیر سعدی'}
+NAMES={'mizan':'تفسیر المیزان','namuneh':'تفسیر نمونه','safi':'تفسیر الصافی','tabari':'تفسیر طبری','kathir':'تفسیر ابن‌کثیر','qurtubi':'تفسیر قرطبی','saadi':'تفسیر سعدی','tahrir':'التحریر و التنویر (ابن‌عاشور)','zamakhshari':'الکشاف (زمخشری)','razi':'مفاتیح الغیب (فخر رازی)','majma':'مجمع‌البیان (طبرسی)'}
 def N(src,s,a,quote,text,via=None):
     """one note; quote must be verbatim substring of source text for s:a"""
     return dict(src=src,s=s,a=a,quote=quote,text=text,via=via)
@@ -10,7 +10,8 @@ def check(notes):
     for n in notes:
         if n['quote'] not in text_of(n['src'],n['s'],n['a']): bad.append((n['s'],n['a'],n['src'],n['quote'][:50]))
     return bad
-SHIA_SRC={'mizan','namuneh','safi'}
+SHIA_SRC={'mizan','namuneh','safi','majma'}
+OPENITI={'majma','razi'}
 def entry(n):
     name=NAMES[n['src']]+(f" (به نقل از {n['via']})" if n.get('via') else '')
     loc=f"{n['s']}:{n['a']}"
@@ -18,6 +19,7 @@ def entry(n):
         _,lo,hi=shia_block(n['src'],n['s'],n['a'])
         if lo!=hi: loc=f"{n['s']}:{n['a']} (قطعهٔ مشترک {n['s']}:{lo}–{hi})"
     ev=f"{name}، ذیل {loc}: «{n['quote']}»"
+    if n['src'] in OPENITI: ev+=' — متن: OpenITI (altafsir.com)، مجوز CC BY-NC-SA 4.0'
     return dict(text=n['text'],evidence=ev,cite=ev,kind='source-grounded-note',language='fa',
                 sourceId=n['src'],tradition=('shia' if n['src'] in SHIA_SRC else 'sunni'),quote=n['quote'],
                 limit='نکته بر پایهٔ همین عبارتِ منبع آمده؛ دیدگاهِ همان مفسر است، نه اجماع.')
