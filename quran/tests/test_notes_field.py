@@ -44,6 +44,20 @@ def test_four_note_verses_are_balanced_two_shia_two_sunni():
             assert len(notes) < 4 and traditions, vid
 
 
+def test_maida_5_28_36_has_four_balanced_notes_and_preserves_source_rights():
+    for ayah in range(28, 37):
+        vid = f"5:{ayah}"
+        notes = GROUNDED[vid]
+        assert len(notes) == 4, vid
+        assert sum(n["tradition"] == "shia" for n in notes) == 2, vid
+        assert sum(n["tradition"] == "sunni" for n in notes) == 2, vid
+        for note in notes:
+            assert len(note["quote"].split()) >= 6, (vid, note["sourceId"])
+            assert note["quote"] in note["evidence"], (vid, note["sourceId"])
+            if note["sourceId"] in {"majma", "razi"}:
+                assert "CC BY-NC-SA 4.0" in note["cite"], (vid, note["sourceId"])
+
+
 def test_grounded_notes_have_quote_inside_evidence_and_no_forbidden_sources():
     for vid, notes in GROUNDED.items():
         assert len(notes) <= 4, vid
