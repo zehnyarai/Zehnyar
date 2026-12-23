@@ -1,4 +1,5 @@
 import data from './data/research.json'
+import rules from './data/evidence-rules.json'
 
 export type EvidenceKind =
   | 'review'
@@ -10,7 +11,21 @@ export type EvidenceKind =
   | 'project'
   | 'extension'
   | 'news'
+export interface StudyDetails {
+  journal: string
+  publication_type: 'journal-article'
+  design: string
+  population: string
+  duration: string
+  comparator: string
+  outcomes: string[]
+  review_scope: string
+  required_context: string[]
+  not_established: string[]
+}
 export interface ResearchRecord {
+  study?: StudyDetails
+  sample_kinds?: ('soil' | 'water')[]
   id: string
   tags?: string[]
   title: string
@@ -32,6 +47,7 @@ export interface ResearchRecord {
   expert_reviewed: boolean
 }
 export const RESEARCH = data as {
+  journal_audit: { version: string; checked_at: string; record_ids: string[]; scope: string }
   version: string
   as_of: string
   scope: string
@@ -65,8 +81,42 @@ export function searchResearch(query: string, topic = 'all', recent = false) {
       (!recent || (r.year !== null && r.year >= 2024)) &&
       tokens.every((t) =>
         normal(
-          [r.title, r.topic, r.region, r.finding, r.application, r.source_title].join(' ')
+          [
+            r.title,
+            r.topic,
+            r.region,
+            r.finding,
+            r.application,
+            r.source_title,
+            r.doi,
+            r.authors,
+            r.study?.journal ?? '',
+          ].join(' ')
         ).includes(t)
       )
   )
+}
+
+/** Minimum provenance gate, not a peer-review/quality certificate or a diagnosis. */
+export function isDecisionEvidence(record: ResearchRecord): boolean {
+  const policy = rules.eligibility
+  return (
+    !policy.excluded_kinds.includes(record.kind) &&
+    policy.allowed_access.includes(record.access) &&
+    (policy.require_doi_except.includes(record.kind) || /^10\.\d{4,9}\/\S+$/i.test(record.doi))
+  )
+}
+export function studyDetailsText(study?: StudyDetails): string {
+  if (!study) return 'شناسنامهٔ ساختاریافتهٔ مطالعه در این مرحله استخراج نشده است.'
+  return [
+    `نشریه: ${study.journal}`,
+    `طرح: ${study.design}`,
+    `جمعیت و محل آزمون: ${study.population}`,
+    `مدت: ${study.duration}`,
+    `مقایسه: ${study.comparator}`,
+    `پیامدهای بررسی‌شده: ${study.outcomes.join('؛ ')}`,
+    `دامنهٔ مرور: ${study.review_scope}`,
+    `اطلاعات لازم برای تطبیق: ${study.required_context.join('؛ ')}`,
+    `آنچه اثبات نشده: ${study.not_established.join('؛ ')}`,
+  ].join('\n')
 }

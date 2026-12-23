@@ -41,7 +41,7 @@ describe('free local-only edition', () => {
     expect(b.user?.email).toBeNull()
   })
   it('ships the educational knowledge without a network request', () => {
-    expect(localKnowledge().articles).toHaveLength(26)
+    expect(localKnowledge().articles).toHaveLength(28)
     expect(localKnowledge().reviewed).toBe(false)
   })
   it('stores, reloads and edits a real local orchard', async () => {

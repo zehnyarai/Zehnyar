@@ -171,7 +171,7 @@ test('dated research library works offline and distinguishes source evidence fro
 }) => {
   await page.goto('./#/knowledge')
   await page.getByRole('button', { name: 'پژوهش و نوآوری', exact: true }).click()
-  await expect(page.locator('.research-card')).toHaveCount(27)
+  await expect(page.locator('.research-card')).toHaveCount(34)
   await page.setViewportSize({ width: 390, height: 844 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.getByLabel('جستجوی پژوهش پسته').fill('آفلاتوکسین')
@@ -188,7 +188,7 @@ test('dated research library works offline and distinguishes source evidence fro
   await page.context().setOffline(true)
   await page.reload()
   await page.getByRole('button', { name: 'پژوهش و نوآوری', exact: true }).click()
-  await expect(page.locator('.research-card')).toHaveCount(27)
+  await expect(page.locator('.research-card')).toHaveCount(34)
 })
 
 test('offline edition offers on-device key activation and refuses to fake analysis', async ({

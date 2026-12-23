@@ -126,6 +126,7 @@ export interface Bootstrap {
   plans: Plan[]
 }
 export interface Article {
+  research_ids?: string[]
   id: string
   title: string
   category: string
@@ -134,7 +135,7 @@ export interface Article {
   image: string
   reading_minutes: number
   summary: string
-  sections: { heading: string; body: string }[]
+  sections: { heading: string; body: string; research_ids?: string[] }[]
   sources: { title: string; url: string; scope: string }[]
   version: string
   updated_at: string

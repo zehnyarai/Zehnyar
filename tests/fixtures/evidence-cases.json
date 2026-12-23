@@ -48,14 +48,19 @@
     "context": {
       "notes": "پسیل و عسلک"
     },
-    "ids": ["iran-psylla-ipm", "psylla-overwintering-2025"]
+    "ids": ["ucipm-monitoring", "psylla-overwintering-2025"]
   },
   {
     "name": "salinity-rootstock",
     "context": {
       "notes": "شوری آب و پایه نهال"
     },
-    "ids": ["rootstock-review", "iran-water-quality", "pgpr-salinity-2026"]
+    "ids": [
+      "rootstock-review",
+      "iran-water-quality",
+      "salinity-duration-field-2017",
+      "pgpr-salinity-2026"
+    ]
   },
   {
     "name": "numeric-ec",
@@ -64,7 +69,7 @@
         "ec": 0
       }
     },
-    "ids": ["iran-water-quality"]
+    "ids": ["soil-ec-method-texture-2022", "iran-water-quality"]
   },
   {
     "name": "nutrition",
@@ -74,13 +79,41 @@
         "zinc": 10
       }
     },
-    "ids": ["nitrogen-budget"]
+    "ids": ["nutrient-uptake-bearing-1996"]
   },
   {
     "name": "arabic-normalization",
     "context": {
       "notes": "آبياری قطره‌ای"
     },
-    "ids": ["iran-drip-audit", "spain-water-five-year"]
+    "ids": ["spain-water-five-year", "rdi-four-year-2009"]
+  },
+  {
+    "name": "potassium-tissue-method",
+    "context": {
+      "notes": "پتاسیم آزمایش برگ"
+    },
+    "ids": ["potassium-mature-field-2001", "ucipm-monitoring"]
+  },
+  {
+    "name": "soil-method-not-crop-tolerance",
+    "context": {
+      "notes": "خاک بافت استخراج EC1:5"
+    },
+    "ids": ["soil-ec-method-texture-2022"]
+  },
+  {
+    "name": "aflatoxin-observation-not-safety",
+    "context": {
+      "notes": "آفلاتوکسین در محموله"
+    },
+    "ids": ["aflatoxin-orchards-1994", "food-ai-readiness"]
+  },
+  {
+    "name": "boron-rootstock-not-deficiency",
+    "context": {
+      "notes": "بُر و پایه"
+    },
+    "ids": ["rootstock-breeding", "boron-rootstock-trials-2022"]
   }
 ]

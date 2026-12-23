@@ -1,3 +1,5 @@
+import StudyDetails from './StudyDetails'
+import { RESEARCH } from '../research'
 import ScientificBasis from './ScientificBasis'
 import { scientificBasisText } from '../evidence'
 import { IS_STANDALONE, assetUrl } from '../config'
@@ -51,10 +53,41 @@ export function ArticleDetail({ article, onClose }: { article: Article; onClose:
             <div>
               <h2>{s.heading}</h2>
               <p>{s.body}</p>
+              {s.research_ids?.map((id) => {
+                const source = RESEARCH.records.find((r) => r.id === id)
+                return source ? (
+                  <p key={id} className="section-description">
+                    منبع این بخش:{' '}
+                    <a href={source.url} target="_blank" rel="noreferrer">
+                      {source.source_title}
+                    </a>
+                  </p>
+                ) : null
+              })}
             </div>
           </section>
         ))}
         <InfoBanner tone="warning">{article.disclaimer}</InfoBanner>
+        {!!article.research_ids?.length && (
+          <section aria-label="پشتوانهٔ مقاله‌ای راهنما">
+            <h3>پشتوانهٔ مقاله‌ای این راهنما</h3>
+            <p className="muted">
+              ارتباط منبع و بخش آموزشی مشخص است؛ این ارجاع تأیید علمیِ تمام محتوای راهنما نیست.
+            </p>
+            {RESEARCH.records
+              .filter((r) => article.research_ids?.includes(r.id))
+              .map((r) => (
+                <article className="evidence-source" key={r.id}>
+                  <a href={r.url} target="_blank" rel="noreferrer">
+                    {r.source_title}
+                  </a>
+                  <p>{r.finding}</p>
+                  <p>محدودیت: {r.limitations}</p>
+                  <StudyDetails sourceId={r.id} />
+                </article>
+              ))}
+          </section>
+        )}
         <div className="source-box">
           <h3>
             <ShieldCheck size={18} />

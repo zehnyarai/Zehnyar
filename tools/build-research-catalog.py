@@ -37,10 +37,14 @@ previous = json.loads(current_path.read_text()) if current_path.exists() else {}
 existing = {r['id']: r for r in previous.get('records', [])}
 records = [existing.get(r['id'], r) if existing.get(r['id'], {}).get('checked_at', '') > DATE else r for r in records]
 for r in records:
+    if existing.get(r['id'], {}).get('study'):
+        r['study'] = existing[r['id']]['study']
     if existing.get(r['id'], {}).get('tags'):
         r['tags'] = existing[r['id']]['tags']
 known = {r['id'] for r in records}
 records += [r for r in previous.get('records', []) if r['id'] not in known]
 payload={'version':previous.get('version','2026-10-12.1'),'as_of':max(DATE,previous.get('as_of', DATE)),'scope':'مرور دامنه‌ای گزینشی منابع قابل دسترسی؛ نه جستجوی جامع همه پایگاه‌ها یا تأیید کارشناس محلی','reviewed_by_local_expert':False,'records':records}
+if previous.get('journal_audit'):
+    payload['journal_audit'] = previous['journal_audit']
 current_path.write_text(json.dumps(payload,ensure_ascii=False,indent=2)+'\n')
 print('Research records:',len(records))

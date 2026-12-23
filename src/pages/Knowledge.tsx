@@ -170,8 +170,11 @@ export default function KnowledgePage({
             </div>
           )}
           <InfoBanner tone="warning">
-            {ctx.knowledge.notice} این مجموعه هنوز پوشش جامع همه آفات ایران نیست. تصاویر آموزشی
-            تولیدشده‌اند و نمونه تشخیصی واقعی نیستند.
+            {fa(ctx.knowledge.articles.filter((a) => a.research_ids?.length).length)} از{' '}
+            {fa(ctx.knowledge.articles.length)} راهنما، پیوند مقاله‌ای در سطح بخش آموزشی دارد؛ این
+            عدد تأیید تمام محتوای راهنما یا اعتبارسنجی اپ نیست. {ctx.knowledge.notice} این مجموعه
+            هنوز پوشش جامع همه آفات ایران نیست. تصاویر آموزشی تولیدشده‌اند و نمونه تشخیصی واقعی
+            نیستند.
           </InfoBanner>
         </>
       )}

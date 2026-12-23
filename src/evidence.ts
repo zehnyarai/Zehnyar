@@ -1,5 +1,5 @@
 /** Traceable, dated context; retrieval is NOT verification of a diagnosis or a live search. */
-import { RESEARCH } from './research'
+import { RESEARCH, isDecisionEvidence, studyDetailsText } from './research'
 import type { ResearchRecord } from './research'
 import rules from './data/evidence-rules.json'
 import decisionContract from './data/decision-contract.json'
@@ -73,7 +73,20 @@ function contains(text: string, phrase: string): boolean {
 }
 export function selectEvidence(context: unknown, limit = 6): ResearchRecord[] {
   const text = normalizeEvidenceText(valuesText(context))
+  const root = context && typeof context === 'object' ? (context as Record<string, unknown>) : {}
+  const sample = (root.user_entered_laboratory ?? root.sample ?? root) as Record<
+    string,
+    unknown
+  > | null
+  const kind = sample && typeof sample === 'object' ? sample.kind : undefined
   const scored = RESEARCH.records
+    .filter(isDecisionEvidence)
+    .filter(
+      (r) =>
+        !r.sample_kinds ||
+        !['soil', 'water'].includes(String(kind)) ||
+        r.sample_kinds.includes(kind as 'soil' | 'water')
+    )
     .map((record, index) => {
       const tagMatches = (record.tags ?? []).filter((word) => contains(text, word)).length
       const topicMatches = ((rules.topics as Record<string, string[]>)[record.topic] ?? []).filter(
@@ -126,37 +139,41 @@ export function evidencePrompt(records: ResearchRecord[]) {
     live_search: false,
     locally_validated: false,
     notice: SCIENCE_NOTICE,
-    records: records.map(
-      ({
-        id,
-        source_title,
-        url,
-        doi,
-        year,
-        region,
-        kind,
-        access,
-        checked_at,
-        finding,
-        application,
-        limitations,
-        expert_reviewed,
-      }) => ({
-        id,
-        source_title,
-        url,
-        doi,
-        year,
-        region,
-        kind,
-        access,
-        checked_at,
-        finding,
-        application,
-        limitations,
-        expert_reviewed,
-      })
-    ),
+    records: records
+      .filter(isDecisionEvidence)
+      .map(
+        ({
+          id,
+          source_title,
+          url,
+          doi,
+          year,
+          region,
+          kind,
+          access,
+          checked_at,
+          finding,
+          application,
+          limitations,
+          expert_reviewed,
+          study,
+        }) => ({
+          id,
+          source_title,
+          url,
+          doi,
+          year,
+          region,
+          kind,
+          access,
+          checked_at,
+          finding,
+          application,
+          limitations,
+          expert_reviewed,
+          study,
+        })
+      ),
   }
 }
 const entries = (value: unknown): string[] =>
@@ -169,6 +186,7 @@ const entries = (value: unknown): string[] =>
     : []
 export function buildScientificBasis(raw: unknown, supplied: ResearchRecord[]): ScientificBasis {
   const input = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
+  supplied = supplied.filter(isDecisionEvidence)
   const allowed = new Set(supplied.map((r) => r.id))
   const claims: DecisionReasoning['research_claims'] = []
   if (Array.isArray(input.research_claims))
@@ -263,7 +281,7 @@ export function scientificBasisText(basis?: ScientificBasis): string {
     'منابع ارجاع‌شده (ارجاع، اثبات تشخیص نیست):',
     ...basis.sources.map(
       (s) =>
-        `${s.source_title} (${s.published_label})\n${s.url}\nبررسی: ${s.checked_at}؛ دامنه: ${s.region}\nمحدودیت: ${s.limitations}`
+        `${s.source_title} (${s.published_label})\n${s.url}\nبررسی: ${s.checked_at}؛ دامنه: ${s.region}\nمحدودیت: ${s.limitations}\n${studyDetailsText(RESEARCH.records.find((r) => r.id === s.id && r.url === s.url)?.study)}`
     ),
   ].join('\n')
 }

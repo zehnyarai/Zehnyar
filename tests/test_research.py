@@ -4,9 +4,9 @@ from server.research import DATA, evidence_pack
 
 
 def test_registry_has_traceable_dates_and_no_local_certification():
-    assert len(DATA['records']) == 27
+    assert len(DATA['records']) == 34
     assert DATA['reviewed_by_local_expert'] is False
-    assert len({r['id'] for r in DATA['records']}) == 27
+    assert len({r['id'] for r in DATA['records']}) == 34
     for r in DATA['records']:
         assert r['url'].startswith('https://')
         assert r['expert_reviewed'] is False
@@ -66,3 +66,56 @@ def test_selective_refresh_is_not_a_fake_full_recheck():
     assert next(r for r in DATA['records'] if r['id'] == 'rootstock-review')['checked_at'] == '2026-10-12'
     assert next(r for r in DATA['records'] if r['id'] == 'iran-trunk-pathogens-2026')['access'] == 'publisher-abstract'
     assert DATA['as_of'] == '2026-10-18'
+
+
+def test_journal_studies_have_methods_outcomes_limits_and_real_identifiers():
+    from server.research import is_decision_evidence
+    audited = [r for r in DATA['records'] if r.get('study')]
+    assert len(audited) == 7
+    assert {r['id'] for r in audited} == set(DATA['journal_audit']['record_ids'])
+    assert len({r['doi'].lower() for r in audited}) == 7
+    for r in audited:
+        study = r['study']
+        assert is_decision_evidence(r)
+        assert study['publication_type'] == 'journal-article'
+        assert r['checked_at'] == DATA['journal_audit']['checked_at']
+        assert all(len(study[k]) > 10 for k in ['journal', 'design', 'population', 'duration', 'comparator', 'review_scope'])
+        assert study['outcomes'] and study['required_context'] and study['not_established']
+        assert r['expert_reviewed'] is False
+
+
+def test_background_sources_cannot_become_prompt_or_report_evidence():
+    from server.research import is_decision_evidence
+    from server.scientific_evidence import evidence_prompt, scientific_basis
+    background = [r for r in DATA['records'] if not is_decision_evidence(r)]
+    assert len(background) > 5
+    assert {'news', 'project', 'prototype'} <= {r['kind'] for r in background}
+    assert evidence_prompt(background)['records'] == []
+    reasoning = json.loads(Path('tests/fixtures/decision-reasoning.json').read_text())
+    reasoning['research_claims'] = [{'statement': 'unsupported', 'source_ids': [background[0]['id']], 'application_limit': 'different orchard'}]
+    basis = scientific_basis(reasoning, background)
+    assert basis['sources'] == [] and basis['supplied_source_ids'] == []
+
+
+def test_soil_method_paper_does_not_interpret_a_water_sample():
+    water = evidence_pack({'user_entered_laboratory': {'kind': 'water', 'method': 'water', 'values': {'ec': 3}}})
+    soil = evidence_pack({'user_entered_laboratory': {'kind': 'soil', 'method': '1:5', 'values': {'ec': 3}}})
+    assert not any(r['id'] == 'soil-ec-method-texture-2022' for r in water)
+    assert any(r['id'] == 'soil-ec-method-texture-2022' for r in soil)
+    assert not any(r['id'] == 'boron-rootstock-trials-2022' for r in evidence_pack({'notes': 'بر درخت علامت نامفهوم است'}))
+
+
+def test_online_and_offline_knowledge_are_one_dataset_with_section_level_links():
+    from server.knowledge import ARTICLES, CATEGORIES, KNOWLEDGE_VERSION
+    data = json.loads(Path('src/data/knowledge.json').read_text())
+    assert ARTICLES == data['articles'] and CATEGORIES == data['categories']
+    assert KNOWLEDGE_VERSION == data['version']
+    assert len(ARTICLES) == 28 and data['reviewed'] is False
+    registry = {r['id']: r for r in DATA['records']}
+    linked = [a for a in ARTICLES if a.get('research_ids')]
+    assert len(linked) == 11
+    for article in linked:
+        assert all(id_ in registry for id_ in article['research_ids'])
+        sections = [s for s in article['sections'] if s.get('research_ids')]
+        assert sections
+        assert all(set(s['research_ids']) <= set(article['research_ids']) for s in sections)

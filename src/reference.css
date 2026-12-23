@@ -3431,3 +3431,14 @@ body {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+.study-details {
+  overflow-wrap: anywhere;
+}
+.study-details dl > div {
+  margin-block: 12px;
+}
+.study-details dd {
+  margin-inline: 0;
+  line-height: 1.9;
+}

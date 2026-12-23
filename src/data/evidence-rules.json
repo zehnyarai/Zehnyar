@@ -89,5 +89,10 @@
     "prototype": 0,
     "project": 0,
     "news": 0
+  },
+  "eligibility": {
+    "excluded_kinds": ["news", "project", "prototype"],
+    "allowed_access": ["full-section", "publisher-abstract", "indexed-abstract"],
+    "require_doi_except": ["extension"]
   }
 }

@@ -1,15 +1,24 @@
+import StudyDetails from './StudyDetails'
 import { useState } from 'react'
 import { BookOpen, Download, ExternalLink, FlaskConical, Search } from 'lucide-react'
 import { downloadText, errorMessage, fa, persianDate } from '../api'
-import { ACCESS_LABELS, EVIDENCE_LABELS, RESEARCH, searchResearch } from '../research'
+import {
+  ACCESS_LABELS,
+  EVIDENCE_LABELS,
+  RESEARCH,
+  searchResearch,
+  isDecisionEvidence,
+  studyDetailsText,
+} from '../research'
 import type { AppContext } from '../types'
 import { Badge, EmptyState, InfoBanner } from './ui'
 
 export default function ResearchHub({ ctx }: { ctx: AppContext }) {
   const [query, setQuery] = useState(''),
     [topic, setTopic] = useState('all'),
-    [recent, setRecent] = useState(false)
-  const rows = searchResearch(query, topic, recent)
+    [recent, setRecent] = useState(false),
+    [structuredOnly, setStructuredOnly] = useState(false)
+  const rows = searchResearch(query, topic, recent).filter((r) => !structuredOnly || !!r.study)
   const topics = [...new Set(RESEARCH.records.map((r) => r.topic))]
   async function exportReport() {
     const text = [
@@ -25,6 +34,10 @@ export default function ResearchHub({ ctx }: { ctx: AppContext }) {
           r.authors,
           r.doi && `DOI: ${r.doi}`,
           r.url,
+          studyDetailsText(r.study),
+          isDecisionEvidence(r)
+            ? 'واجد حداقل اطلاعات ارجاع؛ نه تأیید کیفیت/تشخیص'
+            : 'فقط زمینه پژوهشی؛ از پشتوانه تحلیل کنار گذاشته شده',
           `یافته: ${r.finding}`,
           `کاربرد محتاطانه: ${r.application}`,
           `حدود: ${r.limitations}`,
@@ -51,6 +64,9 @@ export default function ResearchHub({ ctx }: { ctx: AppContext }) {
         <p>یافته‌ها، فناوری‌ها و محدودیت شواهد — برای تصمیم باغ، نه ادعای تأیید علمی اپ.</p>
         <div className="research-summary">
           <Badge tone="gray">{fa(RESEARCH.records.length)} رکورد منبع‌دار</Badge>
+          <Badge tone="gray">
+            {fa(RESEARCH.records.filter((r) => r.study).length)} مقاله با شناسنامهٔ مطالعه
+          </Badge>
           <Badge tone="gray">مرور {persianDate(RESEARCH.as_of, { year: 'numeric' })}</Badge>
           <button className="button secondary small" onClick={() => void exportReport()}>
             <Download size={16} /> دریافت فهرست پژوهش‌ها
@@ -62,6 +78,11 @@ export default function ResearchHub({ ctx }: { ctx: AppContext }) {
         انتشار فرق دارد؛ یافته خارجی یا آزمایش دانهال، نسخه عمومی برای باغ ایران نیست. این فهرست
         پایگاه داده تشخیص عکس یا به‌روزرسانی زنده نیست.
       </InfoBanner>
+      <p className="section-description">
+        افزودن شناسنامه‌ها: {RESEARCH.journal_audit.checked_at}. فقط همین مقاله‌ها در این مرحله مرور
+        شده‌اند؛ تاریخ‌های پیشین، بازبینی تازه نیستند. مقاله‌های بنیادی قدیمی نیز حفظ شده‌اند؛
+        جدیدتر بودن به‌تنهایی معیار اعتبار نیست.
+      </p>
       <div className="research-search reference-card">
         <label className="search-input">
           <Search size={19} />
@@ -80,6 +101,14 @@ export default function ResearchHub({ ctx }: { ctx: AppContext }) {
               <option key={t}>{t}</option>
             ))}
           </select>
+        </label>
+        <label className="consent-check">
+          <input
+            type="checkbox"
+            checked={structuredOnly}
+            onChange={(e) => setStructuredOnly(e.target.checked)}
+          />
+          <span>فقط مقاله‌های دارای شناسنامهٔ مطالعه</span>
         </label>
         <label className="consent-check">
           <input type="checkbox" checked={recent} onChange={(e) => setRecent(e.target.checked)} />
@@ -104,6 +133,12 @@ export default function ResearchHub({ ctx }: { ctx: AppContext }) {
             </small>
             <h3>{r.title}</h3>
             <p>{r.finding}</p>
+            {!isDecisionEvidence(r) && (
+              <p className="section-description">
+                فقط زمینهٔ پژوهشی؛ در پشتوانهٔ پاسخ تحلیلی استفاده نمی‌شود.
+              </p>
+            )}
+            <StudyDetails sourceId={r.id} />
             <details>
               <summary>کاربرد در باغ، حدود شواهد و منبع</summary>
               <h4>کاربرد محتاطانه در پستینو</h4>

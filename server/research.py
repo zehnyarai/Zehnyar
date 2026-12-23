@@ -29,10 +29,23 @@ def contains(text, word):
     return re.search(r'(?<!\w)' + re.escape(normal(word)) + r'(?!\w)', text) is not None
 
 
+def is_decision_evidence(record):
+    policy = RULES['eligibility']
+    return (record['kind'] not in policy['excluded_kinds']
+            and record['access'] in policy['allowed_access']
+            and (record['kind'] in policy['require_doi_except']
+                 or re.fullmatch(r'10\.\d{4,9}/\S+', record.get('doi', ''), re.I) is not None))
+
+
 def evidence_pack(context, limit=6):
     text = normal(values_text(context))
+    root = context if isinstance(context, dict) else {}
+    sample = root.get('user_entered_laboratory', root.get('sample', root))
+    kind = sample.get('kind') if isinstance(sample, dict) else None
     ranked = []
     for index, record in enumerate(DATA['records']):
+        if not is_decision_evidence(record) or (record.get('sample_kinds') and kind in ('soil', 'water') and kind not in record['sample_kinds']):
+            continue
         tags = sum(contains(text, word) for word in record.get('tags', []))
         score = 0 if record.get('tags') and not tags else sum(contains(text, word) for word in RULES['topics'].get(record['topic'], [])) + 3 * tags
         if score:

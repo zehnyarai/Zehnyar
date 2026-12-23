@@ -347,7 +347,7 @@ def test_export_is_admin_only_and_sanitizes_formula_email(client):
 
 def test_knowledge_provenance_and_demo_is_read_only(client, monkeypatch):
     result = client.get("/api/knowledge").json()
-    assert len(result["articles"]) == 26
+    assert len(result["articles"]) == 28
     assert not result["reviewed"]
     assert all(a["sources"] and a["review_status"] for a in result["articles"])
     assert client.get("/api/admin/demo").json()["is_demo"]

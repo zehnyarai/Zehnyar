@@ -117,3 +117,35 @@ test('saved scientific reasoning and source provenance survive reload, remain re
   expect(text).toContain('بررسی‌های تغییردهندهٔ تصمیم')
   expect(text).not.toMatch(/gemini|grok|internal-test-model|fabricated-id/i)
 })
+
+test('journal study methods and section-specific soil references remain usable offline on mobile', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('./#/knowledge')
+  await page.getByRole('button', { name: 'پژوهش و نوآوری', exact: true }).click()
+  await page.getByRole('checkbox', { name: 'فقط مقاله‌های دارای شناسنامهٔ مطالعه' }).check()
+  await expect(page.locator('.research-card')).toHaveCount(7)
+  await page.getByLabel('جستجوی پژوهش پسته').fill('10.1016/j.pedsph.2022.06.023')
+  const card = page.locator('.research-card')
+  await expect(card).toHaveCount(1)
+  await card.getByText('شناسنامهٔ آزمایش و حدود کاربرد', { exact: true }).click()
+  await expect(card.locator('.study-details')).toContainText('درخت یا باغ پسته نیستند')
+  await expect(card.locator('.study-details')).toContainText('ضریب تبدیل ثابت برای همه خاک‌ها')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.context().setOffline(true)
+  await page.reload()
+  await page.getByRole('button', { name: 'راهنمای باغداری', exact: true }).click()
+  await page
+    .locator('.article-card')
+    .filter({ hasText: 'EC خاک؛ اول روش آزمایش را مشخص کنید' })
+    .click()
+  await expect(page.getByRole('heading', { name: 'پشتوانهٔ مقاله‌ای این راهنما' })).toBeVisible()
+  await expect(page.locator('.article-section')).toContainText([
+    'EC آب',
+    'پژوهش روش‌سنجی',
+    'نوع نمونه',
+  ])
+  await page.locator('.article-detail .study-details summary').click()
+  await expect(page.locator('.article-detail .study-details')).toContainText('Pedosphere')
+})

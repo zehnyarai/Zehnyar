@@ -1,7 +1,7 @@
 """Shared explanation contract. Structural completeness is NOT scientific validation."""
 import json
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from .research import DATA, ROOT
+from .research import DATA, ROOT, is_decision_evidence
 
 CONTRACT = json.loads((ROOT / 'decision-contract.json').read_text())
 NOTICE = 'این گزارش بر منابع گزینشیِ تاریخ‌دار تکیه دارد؛ جست‌وجوی زنده و جامعِ تازه‌ترین مقالات یا تأیید کارشناس محلی نیست.'
@@ -35,13 +35,14 @@ class DecisionReasoning(BaseModel):
 
 def evidence_prompt(pack):
     return {'catalog_version': DATA['version'], 'catalog_updated_at': DATA['as_of'], 'live_search': False,
-            'locally_validated': False, 'notice': NOTICE, 'records': pack}
+            'locally_validated': False, 'notice': NOTICE, 'records': [r for r in pack if is_decision_evidence(r)]}
 
 
 def scientific_basis(reasoning, pack):
     if reasoning is None:
         raise ValueError('Scientific reasoning missing; do not consume an analysis')
     raw = reasoning.model_dump() if isinstance(reasoning, DecisionReasoning) else DecisionReasoning.model_validate(reasoning).model_dump()
+    pack = [r for r in pack if is_decision_evidence(r)]
     allowed = {r['id'] for r in pack}
     claims = []
     for claim in raw['research_claims']:

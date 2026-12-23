@@ -1,3 +1,4 @@
+import StudyDetails from './StudyDetails'
 import { BookOpen, ExternalLink } from 'lucide-react'
 import type { ScientificBasis as Basis } from '../evidence'
 import { SCIENCE_NOTICE } from '../evidence'
@@ -122,6 +123,7 @@ export default function ScientificBasis({ basis }: { basis?: Basis }) {
             {ACCESS_LABELS[source.access] ?? 'دامنهٔ دسترسی نامشخص'} · بررسی بخش‌های در دسترس:{' '}
             {safeDate(source.checked_at)}
           </small>
+          <StudyDetails sourceId={source.id} />
           <p>
             <strong>یافتهٔ گزارش‌شده: </strong>
             {source.finding}
