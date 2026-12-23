@@ -179,7 +179,7 @@ describe('device-direct vision (owner key)', () => {
     stub({ error: { message: 'API key not valid. Please pass a valid API key.' } }, 400)
     await expect(testDirectConnection()).rejects.toThrow('کلید API پذیرفته نشد')
     stub({ error: { message: 'Quota exceeded' } }, 429)
-    await expect(testDirectConnection()).rejects.toThrow('سهمیهٔ این مدل تمام شده')
+    await expect(testDirectConnection()).rejects.toThrow('محدودیت سهمیه یا نرخ')
     // The failure reason is remembered on the device for later review.
     expect(directSettings().ok).toBe(false)
     expect(directSettings().note).toContain('سهمیه')
@@ -302,7 +302,7 @@ describe('device-direct vision (owner key)', () => {
     expect(clean.findings).toHaveLength(1)
   })
 
-  it('explains a paid-only model instead of blaming the owner (Gemini 3.1 Pro is not free)', async () => {
+  it('explains an explicit zero free-quota response without classifying a model globally', async () => {
     // Google returns 429 with "limit: 0" for a model without free quota, which reads like
     // "you ran out of quota" even though the model is simply not on the free tier.
     const paid = providerError(
@@ -317,7 +317,8 @@ describe('device-direct vision (owner key)', () => {
       'gemini-3.1-pro-preview'
     )
     expect(paid.message).toContain('سهمیهٔ رایگان Google سهمیه ندارد')
-    expect(paid.message).toContain('gemini-2.5-flash')
+    expect(paid.message).toContain('فهرست مدل‌های مجاز')
+    expect(paid.message).not.toContain('صورت‌حساب را فعال کنید')
     const quota = providerError(
       429,
       JSON.stringify({ error: { message: 'RPD limit reached' } }),
@@ -345,12 +346,16 @@ describe('device-direct vision (owner key)', () => {
     expect(message).toContain('***')
     expect(safeProviderMessage('not json AIzaSyLeakedExampleKey123')).not.toContain('AIzaSyLeaked')
   })
-  it('keeps the default model inside the verified free list and excludes paid-only ones', () => {
+  it('keeps initial candidates separate from billing and unvalidated accuracy claims', () => {
     const ids = FREE_MODELS.map((m) => m.id)
     expect(ids).toContain(DEFAULT_DIRECT_MODEL)
     for (const paid of ['gemini-3.1-pro-preview', 'gemini-3.1-flash-image'])
       expect(ids).not.toContain(paid)
     expect(FREE_TIER_NOTICE).toContain('بهبود محصولات گوگل')
+    expect(FREE_TIER_NOTICE).toContain('هزینه صفر را تضمین')
+    expect(
+      FREE_MODELS.every((m) => !/دقیق‌تر|سخاوتمندانه|تنها Pro رایگان/.test(m.label + m.note))
+    ).toBe(true)
   })
   it('lists only models this key may actually call', async () => {
     saveDirectSettings('gemini-2.5-flash', 'AIzaSyExampleExampleExample123')
@@ -389,7 +394,8 @@ describe('device-direct vision (owner key)', () => {
     }) as unknown as typeof fetch)
     const rows = await probeDirectModels(['gemini-2.5-flash', 'gemini-3.1-pro-preview'])
     expect(rows[0].ok).toBe(true)
-    expect(rows[0].detail).toContain('کار می‌کند')
+    expect(rows[0].detail).toContain('پاسخ متنی معتبر گرفت')
+    expect(rows[0].detail).toContain('دقت علمی را تأیید نمی‌کند')
     expect(rows[1].ok).toBe(false)
     expect(rows[1].detail).toContain('سهمیهٔ رایگان')
   })
@@ -789,4 +795,22 @@ describe('provider connection regressions (no real key or paid call)', () => {
     stub({ choices: [{ message: { content: '{"ok":true}' }, finish_reason: 'length' }] })
     await expect(testDirectConnection()).rejects.toThrow('سقف طول')
   })
+})
+
+it('does not interpret every 429 or a listed model as a guarantee of free billing', async () => {
+  const limited = providerError(
+    429,
+    JSON.stringify({
+      error: { message: 'generate_content_free_tier_requests, limit: 20 reached' },
+    }),
+    'gemini-2.5-flash'
+  )
+  expect(limited.message).toContain('دقیقه‌ای یا روزانه')
+  expect(limited.message).not.toContain('سهمیهٔ رایگان Google سهمیه ندارد')
+  const zeroPaid = providerError(
+    429,
+    JSON.stringify({ error: { message: 'paid requests limit: 0' } }),
+    'gemini-3.1-pro-preview'
+  )
+  expect(zeroPaid.message).not.toContain('سهمیهٔ رایگان Google سهمیه ندارد')
 })

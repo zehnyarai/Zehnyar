@@ -153,7 +153,7 @@ describe('offline owner panel (real DOM, real device-storage layer)', () => {
     )
     expect(options).toContain('gemini-2.5-flash')
     expect(options).not.toContain('gemini-3.1-pro-preview')
-    expect(document.body.textContent).toContain('کلید رایگان از Google AI Studio')
+    expect(document.body.textContent).toContain('کلید از Google AI Studio؛ سهمیه وابسته به حساب')
 
     await user.type(screen.getByLabelText(/^کلید API Google/), 'AIzaSyDomFreeTierExample1234')
     await user.click(screen.getByRole('button', { name: 'ذخیره' }))

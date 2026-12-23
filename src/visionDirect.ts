@@ -129,13 +129,9 @@ export function providerKeyHint(provider: DirectProvider, key: string): string {
 export const MODELS_ENDPOINT = DIRECT_ENDPOINT.replace(/\/$/, '')
 export const DEFAULT_DIRECT_MODEL = 'gemini-2.5-flash'
 
-/**
- * Free-tier facts checked against ai.google.dev pricing on 2026-10-13:
- * Gemini 3.8 Flash, 3.6 Flash, 3.5 Flash-Lite, 3.1 Flash-Lite, 2.5 Pro, 2.5 Flash and
- * 2.5 Flash-Lite are "Free of charge" on the Free tier, while Gemini 3.1 Pro Preview and
- * all image/video generation models are "Not available" there. Quota numbers change, so
- * this list is only a starting suggestion and the app verifies each model against the
- * owner's own key before using it.
+/** Candidate IDs only. The legacy FREE_MODELS export is not a pricing certificate.
+ * Account model discovery, successful inference, billing status and agronomic validation
+ * are separate facts. Never migrate or replace an owner's stored model/key from this list.
  */
 export interface FreeModel {
   id: string
@@ -145,56 +141,26 @@ export interface FreeModel {
 export const FREE_MODELS: FreeModel[] = [
   {
     id: 'gemini-2.5-flash',
-    label: 'Gemini 2.5 Flash (پیشنهاد پیش‌فرض)',
-    note: 'چندوجهی و پایدار؛ روی سهمیه رایگان روزانه سخاوتمندانه‌تر است. برای عکس باغ و تفسیر آزمایش مناسب است.',
-  },
-  {
-    id: 'gemini-3.8-flash',
-    label: 'Gemini 3.8 Flash (دقیق‌تر، سهمیه کم‌تر)',
-    note: 'جدیدترین Flash رایگان؛ روی سهمیه رایگان سهمیه روزانهٔ کمتری دارد، پس برای چند تحلیل مهم خوب است.',
-  },
-  {
-    id: 'gemini-3.6-flash',
-    label: 'Gemini 3.6 Flash',
-    note: 'Flash نسل قبل؛ روی سهمیه رایگان رایگان است.',
-  },
-  {
-    id: 'gemini-3.5-flash-lite',
-    label: 'Gemini 3.5 Flash-Lite',
-    note: 'سبک و سریع؛ سهمیه روزانهٔ رایگان بیشتری دارد ولی دقت عکس کم‌تر از Flash است.',
-  },
-  {
-    id: 'gemini-3.1-flash-lite',
-    label: 'Gemini 3.1 Flash-Lite',
-    note: 'سبک و ارزان؛ برای متن و حجم بالا، نه ظرافت زیاد در عکس.',
+    label: 'Gemini 2.5 Flash (پیشنهاد اولیه؛ نیازمند بررسی حساب)',
+    note: 'نام پیشنهادی اولیه؛ وجود، سهمیه و قیمت باید در حساب بررسی شود. دقت باغی آن در پستینو اعتبارسنجی نشده است.',
   },
   {
     id: 'gemini-2.5-flash-lite',
     label: 'Gemini 2.5 Flash-Lite',
-    note: 'سبک‌ترین گزینه؛ برای طبقه‌بندی ساده.',
+    note: 'گزینه پیشنهادی؛ فقط در صورت دسترسی حساب. رایگان‌بودن یا کیفیت تشخیص از نام مدل نتیجه نمی‌شود.',
   },
   {
     id: 'gemini-2.5-pro',
-    label: 'Gemini 2.5 Pro (تنها Pro رایگان، سهمیهٔ روزانه بسیار کم)',
-    note: 'استدلال قوی‌تر با سهمیهٔ روزانهٔ خیلی کم روی حالت رایگان؛ برای چند تحلیل پیچیده در روز.',
+    label: 'Gemini 2.5 Pro',
+    note: 'گزینه اختیاری؛ وجود در فهرست حساب، مجوز رایگان یا اثبات دقت علمی نیست.',
   },
 ]
 /** The suggestion list for the provider the owner selected. */
 export function freeModelsFor(provider: DirectProvider): FreeModel[] {
   return provider === 'grok' ? GROK_MODELS : FREE_MODELS
 }
-/** Models that look plausible but are paid-only; listed so the app can say why they fail. */
-export const PAID_ONLY_MODELS = [
-  'gemini-3.1-pro-preview',
-  'gemini-omni-1.1-flash',
-  'gemini-omni-flash-preview',
-  'gemini-3.1-flash-image',
-  'gemini-3.1-flash-lite-image',
-  'gemini-3-pro-image',
-  'gemini-2.5-flash-image',
-]
 export const FREE_TIER_NOTICE =
-  'روی حالت رایگان Google، محتوای درخواست‌ها (از جمله عکس باغ) ممکن است برای بهبود محصولات گوگل استفاده شود؛ روی حالت پرداختی این‌طور نیست. اگر این برای شما مهم است، عکس‌های حساس را نفرستید یا حساب پرداختی استفاده کنید.'
+  'سهمیه رایگان محدود و وابسته به حساب، مدل، منطقه و شرایط روز سرویس است. آزمون موفق اتصال، رایگان‌بودن یا دقت علمی را تأیید نمی‌کند؛ برنامه نمی‌تواند صورتحساب حساب را تشخیص دهد یا هزینه صفر را تضمین کند. روی حالت رایگان، محتوای درخواست‌ها از جمله عکس باغ ممکن است برای بهبود محصولات گوگل استفاده شود؛ شرایط حریم خصوصی را پیش از ارسال بررسی کنید.'
 
 const MAX_TEXT = 48000
 
@@ -843,15 +809,14 @@ export function providerError(
     return new DirectError(`xAI پاسخ ${status} داد (${detail})؛ نتیجه‌ای ساخته نشد.`, status)
   }
   const lower = detail.toLowerCase()
-  const paidOnly = PAID_ONLY_MODELS.includes(model)
   if (status === 429) {
-    if (lower.includes('limit: 0') || lower.includes('free_tier') || paidOnly)
+    if (/limit\s*:\s*0\b/.test(lower) && lower.includes('free_tier'))
       return new DirectError(
-        `مدل «${model}» روی سهمیهٔ رایگان Google سهمیه ندارد (پاسخ Google: ${detail}). یک مدل رایگان مثل gemini-2.5-flash یا gemini-3.6-flash انتخاب کنید یا در پنل Google صورت‌حساب را فعال کنید.`,
+        `این حساب برای مدل «${model}» سهمیهٔ رایگان Google سهمیه ندارد (پاسخ Google: ${detail}). فهرست مدل‌های مجاز و سهمیه حساب را بررسی کنید؛ وجود مدل یا موفقیت آزمون، رایگان بودن را ثابت نمی‌کند. فعال‌سازی پرداخت خودکار انجام نمی‌شود.`,
         429
       )
     return new DirectError(
-      `سهمیهٔ این مدل تمام شده است (پاسخ Google: ${detail}). سهمیهٔ روزانه نیمه‌شب وقت کالیفرنیا بازنشانی می‌شود؛ یا مدل سبک‌تر را امتحان کنید.`,
+      `درخواست با محدودیت سهمیه یا نرخ روبه‌رو شد (پاسخ Google: ${detail}). ممکن است محدودیت دقیقه‌ای یا روزانه باشد؛ فقط محدودیت روزانه معمولاً نیمه‌شب وقت کالیفرنیا بازنشانی می‌شود. سهمیه و زمان انتظار را در حساب بررسی کنید؛ تکرار بی‌وقفه درخواست کمکی نمی‌کند.`,
       429
     )
   }
@@ -869,7 +834,7 @@ export function providerError(
     )
   if (status === 403)
     return new DirectError(
-      `دسترسی رد شد (پاسخ Google: ${detail}). بررسی کنید «Generative Language API» در پروژهٔ همین کلید فعال باشد و کلید محدود به سرویس دیگری نباشد.`,
+      `دسترسی رد شد (پاسخ Google: ${detail}). بررسی کنید «Generative Language API» در پروژهٔ همین کلید فعال باشد، محدودیت کلید و منطقه مجاز حساب رعایت شود. پرداخت یا تغییر شبکه لزوماً این خطا را حل نمی‌کند.`,
       403
     )
   if (status === 404)
@@ -938,7 +903,6 @@ export async function listDirectModels(settings?: DirectSettings): Promise<FreeM
   } catch {
     throw new DirectError('فهرست مدل‌ها قابل خواندن نبود.', 502)
   }
-  const allowed = new Set(FREE_MODELS.map((m) => m.id))
   const rows = (parsed.models ?? [])
     .filter((m) => (m.supportedGenerationMethods ?? []).includes('generateContent'))
     .map((m) => (m.name ?? '').replace(/^models\//, ''))
@@ -950,7 +914,7 @@ export async function listDirectModels(settings?: DirectSettings): Promise<FreeM
         label: known?.label ?? id,
         note:
           known?.note ??
-          (allowed.has(id) ? '' : 'از فهرست این کلید؛ وضعیت رایگان بودنش را با آزمون زیر بسنجید.'),
+          'از فهرست مدل‌های حساب؛ آزمون فقط پاسخ‌گویی را می‌سنجد، نه رایگان‌بودن یا کیفیت عکس.',
       }
     })
   if (!rows.length) throw new DirectError('این کلید هیچ مدل متنی مجازی ندارد.', 404)
@@ -963,8 +927,8 @@ export interface ProbeResult {
   detail: string
 }
 /**
- * Small text-only call per candidate. This is the only honest way to know whether a
- * model actually works with the owner's key and free quota on this account.
+ * Small text-only call per candidate. Confirms response only; the API response
+ * does not establish free-tier billing or agricultural/image accuracy.
  */
 export async function probeDirectModels(
   models: string[],
@@ -995,7 +959,7 @@ export async function probeDirectModels(
         model: id,
         ok,
         detail: ok
-          ? 'پاسخ معتبر گرفت؛ این مدل با کلید شما کار می‌کند.'
+          ? 'پاسخ متنی معتبر گرفت؛ این آزمون رایگان‌بودن، قابلیت عکس یا دقت علمی را تأیید نمی‌کند.'
           : 'پاسخ بی‌ربط بود؛ این مدل تأیید نشد.',
       })
     } catch (e) {
@@ -1054,7 +1018,7 @@ export async function generateDirect(options: {
     })
   } catch {
     throw new DirectError(
-      'اتصال مستقیم از این دستگاه به Google برقرار نشد. اینترنت/فیلترشکن را بررسی کنید؛ اگر شبکه اجازه نمی‌دهد، تحلیل آنلاین از این دستگاه ممکن نیست و باید از سرور پستینو استفاده شود.',
+      'اتصال مستقیم از این دستگاه به Google برقرار نشد. وضعیت شبکه و دسترسی مجاز حساب و منطقه را بررسی کنید؛ پاسخ یا تشخیصی تولید نشده است.',
       0
     )
   }

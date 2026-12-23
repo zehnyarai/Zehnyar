@@ -131,7 +131,7 @@ export default function GeminiConfiguration({
         </p>
       )}
       <p className="section-description">
-        پیش‌فرض رایگان: <span dir="ltr">{DEFAULT_DIRECT_MODEL}</span> —{' '}
+        پیشنهاد اولیه، نه تضمین رایگان‌بودن: <span dir="ltr">{DEFAULT_DIRECT_MODEL}</span> —{' '}
         <span dir="ltr">{FREE_MODELS.map((m) => m.id).join(' · ')}</span>. {FREE_TIER_NOTICE}
       </p>
       <form

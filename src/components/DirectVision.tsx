@@ -1,3 +1,4 @@
+import ResearchConnectionInfo from './ResearchConnectionInfo'
 import { useEffect, useRef, useState } from 'react'
 import {
   Activity,
@@ -55,7 +56,7 @@ const PROVIDERS: { id: DirectProvider; name: string; hint: string; key_help: str
   {
     id: 'gemini',
     name: 'Gemini (Google)',
-    hint: 'کلید رایگان از Google AI Studio',
+    hint: 'کلید از Google AI Studio؛ سهمیه وابسته به حساب',
     key_help: 'کلید Google با AIza شروع می‌شود. کلید را کامل و بدون فاصله بچسبانید.',
   },
   {
@@ -306,6 +307,7 @@ export default function DirectVision({ ctx }: { ctx: AppContext }) {
         شد، برنامه خودکار سرویس دیگر را امتحان می‌کند. کلیدها فقط روی همین دستگاه می‌مانند و کاربران
         در هیچ صفحه‌ای نام سرویس یا مدل را نمی‌بینند.
       </p>
+      <ResearchConnectionInfo ctx={ctx} />
       <p className="key-persistence-note">
         کلید هر سرویس فقط یک‌بار ذخیره می‌شود. خالی بودن کادر رمز پس از ذخیره برای امنیت است و به
         معنی حذف کلید نیست. حذف برنامه/داده‌ها یا ابطال کلید در حساب سرویس استثناست؛ به وارد کردن
@@ -340,6 +342,25 @@ export default function DirectVision({ ctx }: { ctx: AppContext }) {
           </button>
         ))}
       </div>
+      {provider === 'gemini' && (
+        <InfoBanner tone="warning">
+          فهرست مدل‌ها و آزمون اتصال، وضعیت صورتحساب را نشان نمی‌دهند. برای استفاده بدون هزینه،
+          سهمیه و تنظیمات حساب را در کنسول بررسی کنید. آزمون نیز از سهمیه حساب مصرف می‌کند و ممکن
+          است در حساب پرداختی هزینه داشته باشد. برنامه حساب را به پرداختی ارتقا نمی‌دهد. دسترسی از
+          ایران تضمین نیست؛ محدودیت رسمی منطقه ممکن است مانع شود.{' '}
+          <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noreferrer">
+            تعرفه رسمی
+          </a>
+          {' · '}
+          <a
+            href="https://ai.google.dev/gemini-api/docs/available-regions"
+            target="_blank"
+            rel="noreferrer"
+          >
+            مناطق پشتیبانی‌شده
+          </a>
+        </InfoBanner>
+      )}
       <fieldset disabled={busy}>
         <label>
           نام مدل

@@ -1,3 +1,4 @@
+import ResearchConnectionInfo from './ResearchConnectionInfo'
 import { useRef, useState } from 'react'
 import { Brain, Upload } from 'lucide-react'
 import { api, checkImage, errorMessage } from '../api'
@@ -61,6 +62,7 @@ export default function VisionActivation({ ctx, allowed }: { ctx: AppContext; al
   }
   return (
     <>
+      <ResearchConnectionInfo ctx={ctx} />
       <GeminiConfiguration ctx={ctx} allowed={allowed} />
       <section className="reference-card vision-activation" aria-label="فعال‌سازی واقعی تحلیل عکس">
         <h2>
