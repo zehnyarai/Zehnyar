@@ -204,3 +204,21 @@ def test_fixture_runner_rejects_a_non_ci_device_before_any_install_or_cleanup(tm
     assert result.returncode == 1
     assert 'Refusing fixture' in result.stderr
     assert 'unsafe adb invocation' not in result.stderr
+
+
+def test_current_release_numbers_agree_without_overwriting_an_archived_installer():
+    package = json.loads((ROOT / 'package.json').read_text())
+    lock = json.loads((ROOT / 'package-lock.json').read_text())
+    import re
+    version = package['version']
+    gradle = (ROOT / 'android/app/build.gradle').read_text()
+    code = int(re.search(r'\bversionCode\s+(\d+)', gradle)[1])
+    assert version == lock['version'] == lock['packages']['']['version']
+    assert f'versionName "{version}"' in gradle and code > 21
+    assert f'version="{version}"' in (ROOT / 'server/api.py').read_text()
+    assert (ROOT / 'installers/Pestino-0.8.1.apk').is_file()
+    if (ROOT / f'installers/Pestino-{version}.apk').exists():
+        with pytest.raises(ValueError):
+            signing.release_metadata(ROOT)
+    else:
+        assert signing.release_metadata(ROOT) == (version, code)
