@@ -314,6 +314,9 @@ function evaluateGates(dataset, visa, profile, flags, totalPoints, salaryUsd, se
           messageEn = 'Enter the offered salary to evaluate this condition.';
         }
         break;
+      case 'program_closed':
+        passed = false;
+        break;
       case 'investment_gate':
         passed = (profile.investmentUsd || 0) >= toUsd(dataset, rule.minAmount, rule.currency);
         break;

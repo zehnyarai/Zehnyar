@@ -18,8 +18,11 @@ beforeEach(async () => {
 
 describe('mobile reference-data delivery', () => {
   it('distinguishes the monthly review due date from the stale threshold', () => {
-    expect(getDatasetFreshness(new Date('2026-11-24T12:00:00Z')).status).toBe('review_due');
-    expect(getDatasetFreshness(new Date('2026-12-10T12:00:00Z')).status).toBe('stale');
+    // Age is measured from the oldest record (all audits dated 2026-11-15): review due at 30 days, stale after 45.
+    expect(getDatasetFreshness(new Date('2026-12-14T12:00:00Z')).status).toBe('current');
+    expect(getDatasetFreshness(new Date('2026-12-15T12:00:00Z')).status).toBe('review_due');
+    expect(getDatasetFreshness(new Date('2026-12-30T12:00:00Z')).status).toBe('review_due');
+    expect(getDatasetFreshness(new Date('2026-12-31T12:00:00Z')).status).toBe('stale');
   });
 
   it('accepts the bundled schema and rejects unsupported or incomplete data', () => {
@@ -98,7 +101,7 @@ describe('mobile reference-data delivery', () => {
   it('downloads, validates and persists a changed dataset', async () => {
     const updated = {
       ...bundledDataset,
-      meta: { ...bundledDataset.meta, version: '2.0.4' },
+      meta: { ...bundledDataset.meta, version: '2.0.94' },
     };
     const fetchImpl = jest.fn().mockResolvedValue({
       ok: true,
@@ -113,26 +116,26 @@ describe('mobile reference-data delivery', () => {
       expect.objectContaining({ method: 'GET', headers: {} }),
     );
     expect(result.source).toBe('network');
-    expect(result.dataset.meta.version).toBe('2.0.4');
-    expect(getDataset().meta.version).toBe('2.0.4');
+    expect(result.dataset.meta.version).toBe('2.0.94');
+    expect(getDataset().meta.version).toBe('2.0.94');
 
     const cache = JSON.parse(await AsyncStorage.getItem('visayar.reference-data.v1'));
     expect(cache.etag).toBe('"revision-1"');
-    expect(cache.dataset.meta.version).toBe('2.0.4');
+    expect(cache.dataset.meta.version).toBe('2.0.94');
   });
 
   it('keeps the last valid cached dataset available without a network', async () => {
-    const saved = { ...bundledDataset, meta: { ...bundledDataset.meta, version: '2.0.4' } };
+    const saved = { ...bundledDataset, meta: { ...bundledDataset.meta, version: '2.0.94' } };
     await AsyncStorage.setItem('visayar.reference-data.v1', JSON.stringify({ etag: '"revision-2"', dataset: saved }));
     const result = await syncDataset({ apiBase: '', fetchImpl: jest.fn() });
 
     expect(result.source).toBe('cache');
-    expect(result.dataset.meta.version).toBe('2.0.4');
-    expect(getDataset().meta.version).toBe('2.0.4');
+    expect(result.dataset.meta.version).toBe('2.0.94');
+    expect(getDataset().meta.version).toBe('2.0.94');
   });
 
   it('never replaces a newer bundled dataset with an older saved cache or server response', async () => {
-    const newer = { ...bundledDataset, meta: { ...bundledDataset.meta, version: '2.0.4' } };
+    const newer = { ...bundledDataset, meta: { ...bundledDataset.meta, version: '2.0.95' } };
     const fetchNewer = jest.fn().mockResolvedValue({
       ok: true,
       status: 200,
@@ -144,10 +147,10 @@ describe('mobile reference-data delivery', () => {
 
     const offline = await syncDataset({ apiBase: '', fetchImpl: jest.fn() });
     expect(offline.source).toBe('bundle');
-    expect(offline.dataset.meta.version).toBe('2.0.4');
+    expect(offline.dataset.meta.version).toBe('2.0.95');
     expect(await AsyncStorage.getItem('visayar.reference-data.v1')).toBeNull();
 
-    const olderResponse = { ...bundledDataset, meta: { ...bundledDataset.meta, version: '2.0.3' } };
+    const olderResponse = { ...bundledDataset, meta: { ...bundledDataset.meta, version: '2.0.78' } };
     const rollback = await syncDataset({
       apiBase: 'https://api.example.test',
       fetchImpl: jest.fn().mockResolvedValue({
@@ -157,12 +160,12 @@ describe('mobile reference-data delivery', () => {
         json: async () => olderResponse,
       }),
     });
-    expect(rollback.dataset.meta.version).toBe('2.0.4');
+    expect(rollback.dataset.meta.version).toBe('2.0.95');
     expect(getDatasetSyncStatus().status).toBe('offline');
   });
 
   it('sends a conditional request and reuses cache on HTTP 304', async () => {
-    const cachedDataset = { ...bundledDataset, meta: { ...bundledDataset.meta, version: '2.0.4' } };
+    const cachedDataset = { ...bundledDataset, meta: { ...bundledDataset.meta, version: '2.0.95' } };
     await AsyncStorage.setItem('visayar.reference-data.v1', JSON.stringify({ etag: '"revision-3"', dataset: cachedDataset }));
     const fetchImpl = jest.fn().mockResolvedValue({ status: 304, ok: false });
     const result = await syncDataset({ apiBase: 'https://api.example.test', fetchImpl });

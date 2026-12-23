@@ -14,6 +14,7 @@ const GATE_KINDS = new Set([
   'age_gate', 'language_gate', 'experience_gate', 'points_gate', 'funds_gate',
   'education_gate', 'flag_gate', 'salary_gate', 'investment_gate', 'remote_income_gate',
   'custom_points',
+    'program_closed',
 ]);
 let syncStatus = {
   status: 'idle',

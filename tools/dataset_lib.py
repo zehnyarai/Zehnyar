@@ -7,8 +7,8 @@ described declaratively here, so the two engines stay in lock-step.
 
 from __future__ import annotations
 
-LAST_VERIFIED = "2026-10-25"
-DATASET_VERSION = "2.0.3"
+LAST_VERIFIED = "2026-11-15"
+DATASET_VERSION = "2.0.94"
 DATA_SCHEMA_VERSION = 1
 REVIEW_INTERVAL_DAYS = 30
 STALE_AFTER_DAYS = 45

@@ -1,0 +1,12 @@
+from pathlib import Path
+rows={
+ 'uk_hpi':('اگر متقاضی با ویزای دانشجویی در بریتانیاست، تغییر وضعیت به HPI عموماً مستلزم اتمام دوره مورد حمایت یا گذراندن دست‌کم ۲۴ ماه از دوره تمام‌وقت دکتری است؛ دارنده Visitor، Graduate و چند وضعیت دیگر مجاز به تغییر وضعیت داخلی نیست. درخواست از خارج و احراز دانشگاهِ فهرستِ سال دریافت مدرک جداگانه بررسی می‌شوند.','In-country switching from a Student visa generally requires completion of the sponsored course or at least 24 months of full-time PhD study. Visitors, Graduate visa holders and several other categories cannot switch in-country; applying from abroad and checking the university list for the award date are distinct questions.'),
+ 'nz_smc':('از ۲۴ اوت ۲۰۲۶ فهرست قرمز مشاغل را از دو شاخه جدید تجربه کاری و فنی/حرفه‌ای کنار می‌گذارد، ولی شاخه امتیازی موجود ممکن است برقرار باشد. مشاغل فهرست کهربایی در شاخه تجربه کاری شروط اضافه، از جمله پنج سال تجربه واجد در نیوزیلند و دو سال با حقوق دست‌کم ۱٫۲ برابر میانه مربوط دارند. اپ کد شغلی و فهرست را تشخیص نمی‌دهد.','From 24 August 2026, red-list occupations are excluded from the two new skilled-experience and trades/technician pathways, but the existing points pathway may remain available. Amber-list occupations have extra skilled-experience conditions including five relevant years in New Zealand and two years at 1.2 times the applicable SMC median wage. The app does not verify occupation codes or list status.'),
+ 'dk_pay_limit':('در چک‌لیست فعلی SIRI برای این طرح، قرارداد استخدام با جزئیات شروط و حقوق لازم است و پیشنهاد شغلی ساده به‌تنهایی سند کافی درخواست نیست؛ داشتن پیشنهاد واجد شرایط برای ارزیابی اولیه با مدارک کامل مرحله درخواست تفاوت دارد. سقف حقوق سال ۲۰۲۶ را به سال ۲۰۲۷ تعمیم ندهید.','SIRI’s current application checklist requires an employment contract documenting terms and pay; a bare job offer alone is not sufficient application evidence. A qualifying offer for initial screening differs from complete filing documentation. Do not carry the 2026 pay floor into 2027 without checking the January update.'),
+}
+files={'uk_hpi':'a','nz_smc':'a','dk_pay_limit':'b'}
+for vid,(fa,en) in rows.items():
+ p=Path(f'tools/countries_{files[vid]}.py');s=p.read_text();i=s.index('            "'+vid+'"');j=s.index('        ),',i);t=s[i:j]
+ t=t.replace('notes_fa=[','notes_fa=["'+fa+'", ',1).replace('notes_en=[','notes_en=["'+en+'", ',1)
+ assert t!=s[i:j];p.write_text(s[:i]+t+s[j:])
+p=Path('tools/dataset_lib.py');s=p.read_text();assert s.count('DATASET_VERSION = "2.0.85"')==1;p.write_text(s.replace('DATASET_VERSION = "2.0.85"','DATASET_VERSION = "2.0.86"'))

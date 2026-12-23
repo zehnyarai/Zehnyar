@@ -412,6 +412,8 @@ def evaluate_gates(dataset: dict, visa: dict, profile: Profile, flags: Dict[str,
             if profile.work.salaryAnnualLocal is None:
                 detail_fa = "حقوق پیشنهادی را وارد کنید تا این شرط بررسی شود."
                 detail_en = "Enter the offered salary to evaluate this condition."
+        elif kind == "program_closed":
+            passed = False
         elif kind == "investment_gate":
             required = to_usd(dataset, gate_rule["minAmount"], gate_rule["currency"])
             passed = profile.investmentUsd >= required

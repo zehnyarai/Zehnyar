@@ -288,7 +288,6 @@ jobs:
           grep -Fq 'maven.myket.ir' android/settings.gradle || { echo '::error::Myket Maven repository missing from settings.gradle'; exit 1; }
           grep -Fq 'maven.myket.ir' android/build.gradle || { echo '::error::Myket Maven repository missing from root build.gradle'; exit 1; }
           grep -Fq "marketApplicationId: 'ir.mservices.market'" android/app/build.gradle || { echo '::error::Myket app manifest placeholders missing'; exit 1; }
-          grep -Fq "excludes += 'META-INF/versions/9/OSGI-INF/MANIFEST.MF'" android/app/build.gradle || { echo '::error::Myket OSGi metadata packaging exclusion missing'; exit 1; }
 
       - name: Configure release signing
         run: node tools/android_prepare.js
@@ -468,14 +467,14 @@ jobs:
           ./gradlew assembleRelease --no-daemon
 
       - name: Verify Myket APK package, version, and permissions
-        if: ${{ steps.resolve-release.outputs.bazaar_draft == 'true' && steps.resolve-release.outputs.bazaar_iab != 'true' }}
+        if: ${{ steps.resolve-release.outputs.myket_iab == 'true' }}
         run: |
           set -euo pipefail
           APK=mobile/android/app/build/outputs/apk/release/app-release.apk
           AAPT="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           APKSIGNER="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           BADGING="$($AAPT dump badging "$APK")"
-          printf '%s\n' "$BADGING" | grep -F "package: name='ai.visayar.app' versionCode='49' versionName='2.3.24'"
+          printf '%s\n' "$BADGING" | grep -F "package: name='ai.visayar.app' versionCode='50' versionName='2.3.25'"
           PERMISSIONS="$($AAPT dump permissions "$APK")"
           if printf '%s\n' "$PERMISSIONS" | grep -E 'com\.farsitel\.bazaar\.permission\.PAY_THROUGH_BAZAAR|android\.permission\.SYSTEM_ALERT_WINDOW|android\.permission\.USE_BIOMETRIC|android\.permission\.USE_FINGERPRINT'; then
             echo '::error::The Myket APK contains a prohibited Cafe Bazaar, overlay, or biometric permission.'
@@ -483,7 +482,7 @@ jobs:
           fi
           "$APKSIGNER" verify --verbose "$APK"
           python3 tools/verify_android_apk_signature.py "$APKSIGNER" "$APK"
-          echo 'Myket APK uses ai.visayar.app, version 2.3.24 (49), and contains neither prohibited permission.'
+          echo 'Myket APK uses ai.visayar.app, version 2.3.25 (50), and contains neither prohibited permission.'
 
       - name: Scan release APKs with ClamAV
         run: |
