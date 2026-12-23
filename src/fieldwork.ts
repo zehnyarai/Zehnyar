@@ -13,6 +13,8 @@ export interface LabInput {
   notes: string
 }
 export interface ExperienceInput {
+  orchard_id?: string | null
+  use_in_analysis?: boolean
   title: string
   category: string
   body: string
@@ -48,6 +50,7 @@ export interface FieldPayloads {
 }
 export type FieldRecord<K extends FieldKind> = {
   id: string
+  own?: boolean
   created_at: string
   author: string
   visibility: 'private' | 'pending' | 'published'
@@ -106,7 +109,13 @@ export function validateField<K extends FieldKind>(kind: K, raw: unknown): Field
   } else if (kind === 'experiences') {
     if (!EXPERIENCE_CATEGORIES.includes(String(b.category)))
       throw new Error('دسته تجربه معتبر نیست.')
+    if (b.use_in_analysis !== undefined && typeof b.use_in_analysis !== 'boolean')
+      throw new Error('اجازه استفاده معتبر نیست.')
+    if (b.use_in_analysis === true && !b.orchard_id)
+      throw new Error('برای اتصال تجربه به تحلیل، باغ را انتخاب کنید.')
     result = {
+      orchard_id: b.orchard_id ? text(b.orchard_id, 'باغ', 80, 1) : null,
+      use_in_analysis: b.use_in_analysis === true,
       title: text(b.title, 'عنوان تجربه', 160, 3),
       category: String(b.category),
       body: text(b.body, 'متن تجربه', 4000, 20),

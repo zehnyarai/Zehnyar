@@ -1,3 +1,5 @@
+import OrchardContextDetails from './OrchardContextDetails'
+import { orchardContextText } from '../orchardContext'
 import StudyDetails from './StudyDetails'
 import { RESEARCH } from '../research'
 import ScientificBasis from './ScientificBasis'
@@ -160,6 +162,7 @@ export function ReportDetail({
       d.disclaimer,
       `نسخه دانشنامه: ${d.knowledge_version}`,
       scientificBasisText(d.scientific_basis),
+      orchardContextText(d.orchard_context),
     ].join('\n')
     try {
       const saved = await downloadText(
@@ -262,6 +265,7 @@ export function ReportDetail({
           </div>
         )}
         {!record && !report.is_sample && <ScientificBasis basis={d.scientific_basis} />}
+        {!record && !report.is_sample && <OrchardContextDetails value={d.orchard_context} />}
         <div className="tabs report-tabs">
           {[
             ['observations', record ? 'یادداشت و محدودیت' : 'مشاهدات و احتمال‌ها', FileSearch],

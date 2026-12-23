@@ -120,7 +120,8 @@ def initialize():
             CREATE INDEX IF NOT EXISTS idx_payments_user ON payments(user_id, created_at);
         """)
         # Small forward-only migrations for existing pilot databases.
-        for table, column, definition in [
+        from .orchard_context import PROFILE_KEYS
+        for table, column, definition in [("orchards", k, "TEXT NOT NULL DEFAULT ''") for k in PROFILE_KEYS] + [
             ("payments", "is_sandbox", "INTEGER NOT NULL DEFAULT 0"),
             ("users", "subscription_is_sandbox", "INTEGER NOT NULL DEFAULT 0"),
             ("reports", "report_kind", "TEXT NOT NULL DEFAULT 'photo'"),
@@ -140,7 +141,7 @@ def seed_demo(db, user_id):
         (orchard_two, "باغ آفتاب سیرجان", "سیرجان", "احمدآقایی", 3.8, 620, 11),
     ]:
         db.execute(
-            "INSERT INTO orchards VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO orchards (id,user_id,name,province,city,cultivar,area,trees,irrigation,age,is_sample,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
             (orchard_id, user_id, name, "کرمان", city, cultivar, area, trees, "قطره‌ای", age, 1, now),
         )
     for delta, title, kind in [

@@ -66,6 +66,9 @@ export const EVIDENCE_LABELS: Record<EvidenceKind, string> = {
   news: 'خبر آزمون سازگاری',
 }
 export const ACCESS_LABELS: Record<string, string> = {
+  'publisher-abstract-and-method-snippets': 'چکیده و قطعات روش/نتیجه ناشر؛ نه متن کامل',
+  'open-abstract-and-method-sections': 'چکیده و بخش‌های روش متن آزاد؛ نه مرور کامل جداول',
+  'publisher-abstract-methods-and-results': 'چکیده، روش و نتایج اولیه متن ناشر',
   'full-section': 'بخش‌های صفحه/متن در دسترس مرور شد',
   'publisher-abstract': 'چکیده ناشر مرور شد',
   'indexed-abstract': 'چکیده نمایه‌شده؛ نه متن کامل',

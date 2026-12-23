@@ -757,3 +757,53 @@ def test_guest_can_use_analysis_while_anonymous(client, monkeypatch, tmp_path):
     )
     assert response.status_code == 201, response.text
     assert response.json()["data"]["title"] == "برگ پسته"
+
+
+def test_iran_profile_persists_with_legacy_edits_and_validates_observation_dates(client):
+    register(client)
+    old = orchard_data()
+    result = client.post('/api/orchards',json={**old,'soil_texture':'لوم شنی؛ گزارش آزمایش','drainage':'ضعیف','rootstock':'نامشخص','phenology':'رشد مغز','phenology_date':'2026-07-10','management_notes':'آبیاری با تاریخ ثبت می‌شود'})
+    assert result.status_code == 201, result.text
+    oid = result.json()['id']
+    assert client.put(f'/api/orchards/{oid}',json={**old,'name':'ویرایش از نسخه قدیمی'}).status_code == 200
+    saved = guest(client)['orchards'][0]
+    assert saved['soil_texture'] == 'لوم شنی؛ گزارش آزمایش' and saved['phenology_date'] == '2026-07-10'
+    assert client.put(f'/api/orchards/{oid}',json={**old,'phenology_date':'2026-02-30'}).status_code == 422
+    assert client.put(f'/api/orchards/{oid}',json={**old,'phenology':'guess'}).status_code == 422
+    assert client.put(f'/api/orchards/{oid}',json={**old,'management_notes':'x'*1001}).status_code == 422
+    assert client.put(f'/api/orchards/{oid}',json={**old,'soil_texture':''}).status_code == 200
+    assert guest(client)['orchards'][0]['soil_texture'] == ''
+
+
+def test_photo_analysis_receives_only_consented_own_orchard_experiences_and_archives_context(client,monkeypatch):
+    register(client)
+    oid = client.post('/api/orchards',json={**orchard_data(),'soil_texture':'لوم','phenology':'رشد مغز','phenology_date':'2026-06-20'}).json()['id']
+    experience = dict(title='تجربه باغ آزمون',category='آبیاری',body='این متن فقط مشاهده باغدار است و اثبات علت و معلول نیست.',province='کرمان',cultivar='اکبری',season='۱۴۰۵')
+    assert client.post('/api/field-records/experiences',json={**experience,'use_in_analysis':True}).status_code == 422
+    consented = client.post('/api/field-records/experiences',json={**experience,'orchard_id':oid,'use_in_analysis':True})
+    assert consented.status_code == 201
+    assert client.post('/api/field-records/experiences',json={**experience,'orchard_id':oid,'title':'بدون اجازه'}).status_code == 201
+    other = TestClient(app)
+    register(other,'other-farmer@example.com')
+    assert other.post('/api/field-records/experiences',json={**experience,'orchard_id':oid,'use_in_analysis':True}).status_code == 404
+    enable_vision(monkeypatch)
+    async def checked(image,context):
+        pack = context['iran_orchard_context']
+        assert pack['stage_guide']['stage'] == 'گل‌دهی'
+        assert pack['reported_orchard']['soil_texture'] == 'لوم'
+        assert len(pack['unverified_farmer_observations']) == 1
+        assert pack['unverified_farmer_observations'][0]['title'] == experience['title']
+        assert 'author' not in pack['unverified_farmer_observations'][0]
+        return await mock_vision(image,context)
+    monkeypatch.setattr(service,'analyze_with_provider',checked)
+    result = send_image(client,orchard_id=oid,context=json.dumps({'stage':'گل‌دهی'}))
+    assert result.status_code == 201, result.text
+    pack = result.json()['data']['orchard_context']
+    assert pack['stage_source'] == 'reported_for_this_analysis'
+    assert pack['reported_orchard']['phenology'] == 'رشد مغز'
+    assert client.delete(f"/api/field-records/experiences/{consented.json()['id']}").status_code == 200
+    from server.orchard_context import context_from_db
+    with connect() as db:
+        user = db.execute("SELECT id FROM users WHERE email='farmer@example.com'").fetchone()
+        orchard = db.execute('SELECT * FROM orchards WHERE id=?',(oid,)).fetchone()
+        assert context_from_db(db,user['id'],orchard)['unverified_farmer_observations'] == []

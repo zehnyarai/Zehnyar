@@ -1,3 +1,4 @@
+import OrchardCare from '../components/OrchardCare'
 import { useState } from 'react'
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Plus, Trash2 } from 'lucide-react'
 import type { AppContext } from '../types'
@@ -55,6 +56,7 @@ export default function CalendarPage({ ctx }: { ctx: AppContext }) {
           </button>
         }
       />
+      <OrchardCare orchards={ctx.data.orchards} />
       <div className="card calendar-week">
         <header>
           <div>

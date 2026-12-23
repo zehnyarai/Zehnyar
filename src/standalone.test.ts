@@ -448,6 +448,53 @@ describe('device-direct analysis with the owner key (offline edition)', () => {
     await localApi(`/local/lab-analyses/${assessment.id}`, { method: 'DELETE' })
     expect(await localApi<unknown[]>('/local/lab-analyses')).toHaveLength(0)
   })
+  it('sends the dated orchard profile and consented farmer observations to actual lab transport', async () => {
+    const o = await localApi<Orchard>(
+      '/orchards',
+      post({ ...orchard, soil_texture: 'لوم', phenology: 'رشد مغز', phenology_date: '2026-06-20' })
+    )
+    const exp = {
+      title: 'مشاهده باغ من',
+      body: 'این یک مشاهده شخصی است نه اثبات علت و معلولی.',
+      category: 'آبیاری',
+      province: 'کرمان',
+      cultivar: 'اکبری',
+      season: '۱۴۰۵',
+      orchard_id: o.id,
+    }
+    await localApi('/field-records/experiences', post(exp))
+    const consented = await localApi<{ id: string }>(
+      '/field-records/experiences',
+      post({ ...exp, use_in_analysis: true, title: 'با اجازه صریح' })
+    )
+    await localApi('/local/vision', {
+      method: 'PUT',
+      body: JSON.stringify({ model: 'gemini-2.5-flash', key }),
+    })
+    const result = await localApi<{
+      result: {
+        orchard_context: {
+          stage_guide: { stage: string }
+          unverified_farmer_observations: unknown[]
+        }
+      }
+    }>(
+      '/local/lab-analyses',
+      post({
+        sample: { ...sample, orchard_id: o.id },
+        context: { ...EMPTY_CONTEXT, stage: 'گل‌دهی' },
+        consent: true,
+      })
+    )
+    expect(result.result.orchard_context.stage_guide.stage).toBe('گل‌دهی')
+    expect(result.result.orchard_context.unverified_farmer_observations).toHaveLength(1)
+    const payload = JSON.parse(String(calls[0].init.body))
+    const sent = JSON.stringify(payload.contents)
+    expect(sent).toContain('لوم')
+    expect(sent).toContain('با اجازه صریح')
+    expect(sent).not.toContain('مشاهده باغ من')
+    await localApi(`/field-records/experiences/${consented.id}`, { method: 'DELETE' })
+  })
   it('screens a saved orchard photo without losing the original file, and can drop the text', async () => {
     const pixels = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA=='
     const backup = JSON.stringify({
@@ -831,4 +878,51 @@ describe('owner card and manual receipt ledger in the offline panel', () => {
     expect(view.enabled).toBe(false)
     expect(view.receipts).toHaveLength(1)
   })
+})
+
+it('preserves Iranian orchard profiles, opt-in experience links and legacy backups without touching provider settings', async () => {
+  const o = await localApi<Orchard>(
+    '/orchards',
+    post({
+      ...orchard,
+      soil_texture: 'لوم شنی',
+      drainage: 'ضعیف',
+      phenology: 'رشد مغز',
+      phenology_date: '2026-07-10',
+      management_notes: 'تاریخ آبدهی و مصرف کود',
+    })
+  )
+  await localApi(`/orchards/${o.id}`, {
+    method: 'PUT',
+    body: JSON.stringify({ ...orchard, name: 'ویرایش از نسخه قدیم' }),
+  })
+  expect((await localApi<Bootstrap>('/bootstrap')).orchards[0]).toMatchObject({
+    soil_texture: 'لوم شنی',
+    phenology_date: '2026-07-10',
+  })
+  const exp = {
+    title: 'مشاهده آزمون باغ',
+    body: 'این یک مشاهده شخصی است نه اثبات علت و معلولی.',
+    category: 'آبیاری',
+    province: 'کرمان',
+    cultivar: 'اکبری',
+    season: '۱۴۰۵',
+    orchard_id: o.id,
+    use_in_analysis: true,
+  }
+  await localApi('/field-records/experiences', post(exp))
+  await expect(
+    localApi('/field-records/experiences', post({ ...exp, orchard_id: 'missing' }))
+  ).rejects.toThrow('باغ')
+  const saved = await exportBackup()
+  await restoreBackup(saved)
+  expect((await localApi<Bootstrap>('/bootstrap')).orchards[0].soil_texture).toBe('لوم شنی')
+  expect(
+    (await localApi<{ data: typeof exp }[]>('/field-records/experiences'))[0].data.use_in_analysis
+  ).toBe(true)
+  await localApi(`/orchards/${o.id}`, { method: 'DELETE' })
+  expect(
+    (await localApi<{ data: typeof exp }[]>('/field-records/experiences'))[0].data
+  ).toMatchObject({ orchard_id: null, use_in_analysis: false })
+  expect(validateBackup(await exportBackup()).orchards).toEqual([])
 })

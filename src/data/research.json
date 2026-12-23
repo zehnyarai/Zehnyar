@@ -1,5 +1,5 @@
 {
-  "version": "journal-evidence-1",
+  "version": "iran-orchard-evidence-1",
   "as_of": "2026-10-18",
   "scope": "مرور دامنه‌ای گزینشی منابع قابل دسترسی؛ نه جستجوی جامع همه پایگاه‌ها یا تأیید کارشناس محلی",
   "reviewed_by_local_expert": false,
@@ -890,10 +890,213 @@
           "حذف کامل آفلاتوکسین با سورت ظاهری"
         ]
       }
+    },
+    {
+      "id": "iran-seedling-irrigation-2020",
+      "title": "رفسنجان؛ روش و حجم آبیاری نهال، نه نسخه باغ بالغ",
+      "topic": "آب و خاک",
+      "year": 2020,
+      "published_label": "2020",
+      "kind": "field",
+      "region": "ایران؛ مرکز تحقیقات پسته رفسنجان؛ ۲۰۱۳–۲۰۱۶",
+      "access": "publisher-abstract-and-method-snippets",
+      "source_title": "Pistachio (Pistachia vera L.) seedling growth response to irrigation method and volume in Iran",
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/S037837741931635X",
+      "doi": "10.1016/j.agwat.2020.106287",
+      "authors": "Akbar Mohammadi Mohammadabadi و همکاران",
+      "search_id": null,
+      "finding": "رشد نهال با سطح آب بیشتر بهبود یافت و عملکرد سامانه‌ها و تجمع نمک در ناحیه ریشه متفاوت بود؛ قطره‌ای و کوزه‌ای در این آزمایش رشد بهتری داشتند.",
+      "application": "فقط با تطبیق منطقه، رقم، سن، مرحله رشد و روش نمونه‌برداری در بررسی احتمالات استفاده شود؛ نسخه خودکار نیست.",
+      "limitations": "چکیده، مقدمه و قطعات روش/نتیجه ناشر؛ نه متن کامل. حجم آب نهال و نتیجه یک ایستگاه به باغ بالغ یا خاک دیگر تعمیم مستقیم ندارد.",
+      "checked_at": "2026-10-09",
+      "expert_reviewed": false,
+      "tags": ["نهال", "رفسنجان", "آبیاری", "soil_texture", "seedling"],
+      "study": {
+        "journal": "Agricultural Water Management 240:106287",
+        "publication_type": "journal-article",
+        "design": "کرت خردشده؛ شش سامانه آبیاری و سه سطح آب بر مبنای تشت تبخیر",
+        "population": "نهال‌های یک‌ساله از زمان کاشت؛ نه درخت بارور",
+        "duration": "چهار سال، ۲۰۱۳ تا ۲۰۱۶",
+        "comparator": "آبیاری سطحی، قطره‌ای، لوله متخلخل زیرسطحی، بابلر، تیپ و کوزه‌ای",
+        "outcomes": ["رشد رویشی نهال", "توزیع ریشه نازک و شوری خاک"],
+        "review_scope": "چکیده، مقدمه و قطعات روش/نتیجه ناشر؛ نه متن کامل",
+        "required_context": [
+          "محل و رقم/پایه و سن باغ",
+          "مرحله رشد و تاریخ مشاهده",
+          "آزمایش معتبر با روش و زمان نمونه‌برداری"
+        ],
+        "not_established": [
+          "چکیده، مقدمه و قطعات روش/نتیجه ناشر؛ نه متن کامل. حجم آب نهال و نتیجه یک ایستگاه به باغ بالغ یا خاک دیگر تعمیم مستقیم ندارد.",
+          "دوز یا تقویم سراسری سم، کود یا آبیاری ایران"
+        ]
+      },
+      "sample_kinds": ["soil", "water"]
+    },
+    {
+      "id": "iran-qazvin-nutrition-2022",
+      "title": "قزوین؛ هنجار تغذیه برگ از ۲۰۰ باغ",
+      "topic": "تغذیه",
+      "year": 2022,
+      "published_label": "2022",
+      "kind": "observational",
+      "region": "ایران؛ دشت قزوین؛ ۲۰۱۷–۲۰۱۹",
+      "access": "publisher-abstract",
+      "source_title": "Nutritional Status Assessment of Pistachio Orchards in Qazvin Plain, Iran",
+      "url": "https://www.tandfonline.com/doi/abs/10.1080/00103624.2021.1984509",
+      "doi": "10.1080/00103624.2021.1984509",
+      "authors": "Mehrzad Mohasses Mostashari؛ Azam Khosravinejad؛ Seyed Majid Mousavi؛ Saeid Kashanizadeh",
+      "search_id": null,
+      "finding": "در این جامعه، Mn، Mg و P در هر دو روش از محدودیت‌های پرتکرار بودند؛ نویسندگان آن را در زمینه خاک آهکی، پتاسیم بالا و ماده آلی کم تفسیر کردند.",
+      "application": "فقط با تطبیق منطقه، رقم، سن، مرحله رشد و روش نمونه‌برداری در بررسی احتمالات استفاده شود؛ نسخه خودکار نیست.",
+      "limitations": "فقط چکیده ناشر؛ جدول عددی هنجارها و روش کامل نمونه‌گیری مرور نشده است. مشاهده محلی اثبات نیاز هر باغ یا پاسخ به کود نیست؛ از عکس نمی‌توان CND/DOP محاسبه کرد.",
+      "checked_at": "2026-10-09",
+      "expert_reviewed": false,
+      "tags": ["قزوین", "تغذیه", "زردی", "nutrition", "phosphorus", "magnesium", "manganese"],
+      "study": {
+        "journal": "Communications in Soil Science and Plant Analysis 53(1):104–113",
+        "publication_type": "journal-article",
+        "design": "پیمایش باغی و محاسبه هنجارهای CND و DOP؛ آزمایش تصادفی کوددهی نیست",
+        "population": "نمونه‌های مرکب برگ از ۲۰۰ باغ پسته همراه با ثبت عملکرد",
+        "duration": "سه سال، ۲۰۱۷ تا ۲۰۱۹؛ انتشار آنلاین ۲۰۲۱ و شماره مجله ۲۰۲۲",
+        "comparator": "مقایسه دو روش تشخیص توازن عناصر با عملکرد باغ‌ها",
+        "outcomes": ["ترکیب عناصر برگ", "اولویت محدودیت تغذیه‌ای طبق دو روش"],
+        "review_scope": "فقط چکیده ناشر؛ جدول عددی هنجارها و روش کامل نمونه‌گیری مرور نشده است",
+        "required_context": [
+          "محل و رقم/پایه و سن باغ",
+          "مرحله رشد و تاریخ مشاهده",
+          "آزمایش معتبر با روش و زمان نمونه‌برداری"
+        ],
+        "not_established": [
+          "فقط چکیده ناشر؛ جدول عددی هنجارها و روش کامل نمونه‌گیری مرور نشده است. مشاهده محلی اثبات نیاز هر باغ یا پاسخ به کود نیست؛ از عکس نمی‌توان CND/DOP محاسبه کرد.",
+          "دوز یا تقویم سراسری سم، کود یا آبیاری ایران"
+        ]
+      },
+      "sample_kinds": ["soil"]
+    },
+    {
+      "id": "iran-qom-cultivars-2025",
+      "title": "قم؛ تفاوت رقم‌ها در عناصر برگ و کیفیت میوه",
+      "topic": "تغذیه",
+      "year": 2025,
+      "published_label": "2025",
+      "kind": "observational",
+      "region": "ایران؛ جعفریه قم؛ باغ تجاری؛ ۲۰۲۲–۲۰۲۳",
+      "access": "open-abstract-and-method-sections",
+      "source_title": "Agronomic characteristics, mineral nutrient content, antioxidant capacity, biochemical composition, and fatty acid profile of Iranian pistachio (Pistacia vera L.) cultivars",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11740597/",
+      "doi": "10.1186/s12870-025-06094-9",
+      "authors": "Ali Khadivi؛ Mohammadali Nikoogoftar-Sedghi؛ Yazgan Tunç",
+      "search_id": null,
+      "finding": "اختلاف عناصر و صفات بین رقم‌ها و ارتباط برخی عناصر برگ با پوکی/خندانی گزارش شد؛ رقم و شرایط باغ در تفسیر برگ اهمیت دارد.",
+      "application": "فقط با تطبیق منطقه، رقم، سن، مرحله رشد و روش نمونه‌برداری در بررسی احتمالات استفاده شود؛ نسخه خودکار نیست.",
+      "limitations": "چکیده و بخش مواد گیاهی/صفات در متن آزاد مرور شد؛ جداول کامل و داده خام بازتحلیل نشده‌اند. همبستگی روی یا فسفر با کیفیت، اثبات اثر مصرف کود نیست؛ یک باغ نماینده همه ایران نیست.",
+      "checked_at": "2026-10-09",
+      "expert_reviewed": false,
+      "tags": ["قم", "جعفریه", "پوکی", "رقم", "zinc", "phosphorus"],
+      "study": {
+        "journal": "BMC Plant Biology 25:68",
+        "publication_type": "journal-article",
+        "design": "مقایسه ده رقم در یک باغ و تحلیل همبستگی و رگرسیون صفات؛ نه تیمار کود",
+        "population": "درختان سالم بارور با میانگین سن ۲۰ سال؛ ده رقم تحت مدیریت مشابه",
+        "duration": "دو فصل، ۲۰۲۲ و ۲۰۲۳",
+        "comparator": "رقم‌های ایرانی از جمله اکبری، احمدآقایی، فندقی و کله‌قوچی",
+        "outcomes": ["عناصر معدنی برگ و میوه", "پوکی، خندانی و صفات کیفی"],
+        "review_scope": "چکیده و بخش مواد گیاهی/صفات در متن آزاد مرور شد؛ جداول کامل و داده خام بازتحلیل نشده‌اند",
+        "required_context": [
+          "محل و رقم/پایه و سن باغ",
+          "مرحله رشد و تاریخ مشاهده",
+          "آزمایش معتبر با روش و زمان نمونه‌برداری"
+        ],
+        "not_established": [
+          "چکیده و بخش مواد گیاهی/صفات در متن آزاد مرور شد؛ جداول کامل و داده خام بازتحلیل نشده‌اند. همبستگی روی یا فسفر با کیفیت، اثبات اثر مصرف کود نیست؛ یک باغ نماینده همه ایران نیست.",
+          "دوز یا تقویم سراسری سم، کود یا آبیاری ایران"
+        ]
+      },
+      "sample_kinds": ["soil"]
+    },
+    {
+      "id": "iran-climate-projection-2021",
+      "title": "ایران؛ تغییر اقلیم و نیاز به ثبت واقعی فنولوژی",
+      "topic": "اقلیم و سازگاری",
+      "year": 2021,
+      "published_label": "2021",
+      "kind": "primary",
+      "region": "ایران؛ مناطق کشت پسته؛ مرجع اقلیمی ۱۹۸۰–۲۰۱۷",
+      "access": "publisher-abstract",
+      "source_title": "Climate change impacts on pistachio cultivation areas in Iran: a simulation analysis based on CORDEX-MENA multi-model ensembles",
+      "url": "https://link.springer.com/article/10.1007/s00704-021-03614-z",
+      "doi": "10.1007/s00704-021-03614-z",
+      "authors": "Hamzeh Ahmadi؛ Mohammad Baaghideh؛ Abbasali Dadashi-Roudbari",
+      "search_id": null,
+      "finding": "مدل‌ها گرم‌شدن، کاهش سرمای زمستانه و جابه‌جایی بالقوه گل‌دهی را نشان می‌دهند؛ تقویم ثابت ملی قابل اتکا نیست.",
+      "application": "فقط با تطبیق منطقه، رقم، سن، مرحله رشد و روش نمونه‌برداری در بررسی احتمالات استفاده شود؛ نسخه خودکار نیست.",
+      "limitations": "فقط چکیده ناشر؛ نه متن کامل یا اعتبارسنجی مدل در باغ کاربر. سناریوی بلندمدت، هواشناسی زنده یا تاریخ گل‌دهی همین سال نیست.",
+      "checked_at": "2026-10-09",
+      "expert_reviewed": false,
+      "tags": ["فنولوژی", "گل‌دهی", "سرما", "خواب زمستانی", "climate", "chill"],
+      "study": {
+        "journal": "Theoretical and Applied Climatology 145:109–120",
+        "publication_type": "journal-article",
+        "design": "شبیه‌سازی اقلیمی چندمدلی CORDEX-MENA تحت دو مسیر RCP؛ نه پیش‌بینی عملیاتی باغ",
+        "population": "مناطق کشت پسته ایران؛ داده مرجع دما و مدل‌های سرمای زمستانه",
+        "duration": "دوره مرجع ۱۹۸۰–۲۰۱۷ و سناریوهای آینده قرن",
+        "comparator": "مسیرهای RCP4.5 و RCP8.5 در برابر مرجع تاریخی",
+        "outcomes": ["سرمای تجمعی زمستان", "دما و جابه‌جایی مدل‌شده گل‌دهی"],
+        "review_scope": "فقط چکیده ناشر؛ نه متن کامل یا اعتبارسنجی مدل در باغ کاربر",
+        "required_context": [
+          "محل و رقم/پایه و سن باغ",
+          "مرحله رشد و تاریخ مشاهده",
+          "آزمایش معتبر با روش و زمان نمونه‌برداری"
+        ],
+        "not_established": [
+          "فقط چکیده ناشر؛ نه متن کامل یا اعتبارسنجی مدل در باغ کاربر. سناریوی بلندمدت، هواشناسی زنده یا تاریخ گل‌دهی همین سال نیست.",
+          "دوز یا تقویم سراسری سم، کود یا آبیاری ایران"
+        ]
+      }
+    },
+    {
+      "id": "iran-psylla-timing-2025",
+      "title": "اصفهان؛ پایش پسیل به‌جای سم‌پاشی تقویمی",
+      "topic": "آفات و بیماری‌ها",
+      "year": 2025,
+      "published_label": "2025",
+      "kind": "field",
+      "region": "ایران؛ رحیم‌آباد و حسین‌آباد اصفهان؛ ۲۰۲۲",
+      "access": "publisher-abstract-methods-and-results",
+      "source_title": "Influence of insecticide application timing on the field efficacy of chemical treatments against Agonoscena pistaciae (Hemiptera: Psyllidae)",
+      "url": "https://jcp.modares.ac.ir/article_27601.html",
+      "doi": "10.48311/jcp.2025.76292.0",
+      "authors": "Mehran Rezaei؛ Fatemeh Graily-Moradi؛ Mohammad Ali Mirhosseini",
+      "search_id": null,
+      "finding": "کارایی در اجرای زودتر بیشتر گزارش شد؛ برای اپ فقط اهمیت پایش مرحله آفت و پیگیری پس از اقدام قابل استفاده است، نه تعیین روز سم‌پاشی.",
+      "application": "فقط با تطبیق منطقه، رقم، سن، مرحله رشد و روش نمونه‌برداری در بررسی احتمالات استفاده شود؛ نسخه خودکار نیست.",
+      "limitations": "چکیده، روش و نتایج اولیه متن رسمی مرور شد. زمان با محل باغ مخدوش است؛ اثر مستقل تاریخ ثابت نشده. بعضی مواد مطالعه برای این آفت ثبت نشده بودند؛ مقاله مجوز مصرف، دوز یا اثبات ایمنی امروز نیست.",
+      "checked_at": "2026-10-09",
+      "expert_reviewed": false,
+      "tags": ["پسیل", "عسلک", "پوره", "psylla", "sticky"],
+      "study": {
+        "journal": "Journal of Crop Protection؛ Brief Communication",
+        "publication_type": "journal-article",
+        "design": "بلوک‌های کامل تصادفی با پنج تکرار برای ترکیبات؛ زمان زود و دیر در دو باغ متفاوت اجرا شد",
+        "population": "درختان احمدآقایی ۱۳ ساله در دو باغ",
+        "duration": "فصل ۲۰۲۲؛ شمارش پیش از تیمار و تا ۲۱ روز پس از آن",
+        "comparator": "تیمارهای شیمیایی با شاهد آب؛ زمان زود در رحیم‌آباد و دیر در حسین‌آباد",
+        "outcomes": ["شمار پوره زنده", "کارایی نسبی تیمار در بازدیدهای پس از اقدام"],
+        "review_scope": "چکیده، روش و نتایج اولیه متن رسمی مرور شد",
+        "required_context": [
+          "محل و رقم/پایه و سن باغ",
+          "مرحله رشد و تاریخ مشاهده",
+          "آزمایش معتبر با روش و زمان نمونه‌برداری"
+        ],
+        "not_established": [
+          "چکیده، روش و نتایج اولیه متن رسمی مرور شد. زمان با محل باغ مخدوش است؛ اثر مستقل تاریخ ثابت نشده. بعضی مواد مطالعه برای این آفت ثبت نشده بودند؛ مقاله مجوز مصرف، دوز یا اثبات ایمنی امروز نیست.",
+          "دوز یا تقویم سراسری سم، کود یا آبیاری ایران"
+        ]
+      }
     }
   ],
   "journal_audit": {
-    "version": "journal-evidence-1",
+    "version": "iran-orchard-evidence-1",
     "checked_at": "2026-10-09",
     "record_ids": [
       "potassium-mature-field-2001",
@@ -902,8 +1105,13 @@
       "rdi-four-year-2009",
       "soil-ec-method-texture-2022",
       "boron-rootstock-trials-2022",
-      "aflatoxin-orchards-1994"
+      "aflatoxin-orchards-1994",
+      "iran-seedling-irrigation-2020",
+      "iran-qazvin-nutrition-2022",
+      "iran-qom-cultivars-2025",
+      "iran-climate-projection-2021",
+      "iran-psylla-timing-2025"
     ],
-    "scope": "استخراج گزینشی هفت مقاله از صفحات رسمی ناشر؛ دامنه مرور هر مقاله جداست. تاریخ‌های قدیمی فهرست، بازبینی تازه محسوب نمی‌شوند."
+    "scope": "استخراج گزینشی هفت مقاله از صفحات رسمی ناشر؛ دامنه مرور هر مقاله جداست. تاریخ‌های قدیمی فهرست، بازبینی تازه محسوب نمی‌شوند. پنج مطالعه ایرانی افزوده شد؛ محدوده دسترسی و محدودیت تعمیم هرکدام جداست."
   }
 }

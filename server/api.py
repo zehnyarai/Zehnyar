@@ -1,3 +1,4 @@
+from .orchard_context import OrchardProfile, PROFILE_KEYS, MANAGEMENT, context_from_db
 """Pestino API: authenticated data, conservative vision and verified billing.
 
 This is a deployable single-node pilot, not a claim of validated diagnostic
@@ -424,7 +425,7 @@ def logout(request: Request, response: Response):
     return {"ok": True}
 
 
-class OrchardInput(StrictModel):
+class OrchardInput(StrictModel, OrchardProfile):
     name: str = Field(min_length=2, max_length=80)
     province: str = Field(min_length=2, max_length=40)
     city: str = Field(min_length=2, max_length=50)
@@ -445,6 +446,8 @@ def create_orchard(data: OrchardInput, request: Request):
         orchard_id = uid()
         db.execute("INSERT INTO orchards (id,user_id,name,province,city,cultivar,area,trees,irrigation,age,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                    (orchard_id, user["id"], data.name, data.province, data.city, data.cultivar, data.area, data.trees, data.irrigation, data.age, now_iso()))
+        for key in PROFILE_KEYS:
+            db.execute(f"UPDATE orchards SET {key}=? WHERE id=?", (getattr(data, key), orchard_id))
         return dict(db.execute("SELECT * FROM orchards WHERE id=?", (orchard_id,)).fetchone())
 
 
@@ -455,6 +458,9 @@ def edit_orchard(orchard_id: str, data: OrchardInput, request: Request):
         own_orchard(db, user["id"], orchard_id)
         db.execute("UPDATE orchards SET name=?,province=?,city=?,cultivar=?,area=?,trees=?,irrigation=?,age=? WHERE id=?",
                    (data.name, data.province, data.city, data.cultivar, data.area, data.trees, data.irrigation, data.age, orchard_id))
+        for key in PROFILE_KEYS:
+            if key in data.model_fields_set:
+                db.execute(f"UPDATE orchards SET {key}=? WHERE id=?", (getattr(data, key), orchard_id))
     return {"ok": True}
 
 
@@ -463,10 +469,11 @@ def remove_orchard(orchard_id: str, request: Request):
     with connect() as db:
         user = require_user(request, db)
         own_orchard(db, user["id"], orchard_id)
-        for row in db.execute("SELECT id,data FROM field_records WHERE user_id=? AND kind='labs'", (user['id'],)):
+        for row in db.execute("SELECT id,data FROM field_records WHERE user_id=? AND kind IN ('labs','experiences')", (user['id'],)):
             data = json.loads(row['data'])
             if data.get('orchard_id') == orchard_id:
                 data['orchard_id'] = None
+                if 'use_in_analysis' in data: data['use_in_analysis'] = False
                 db.execute('UPDATE field_records SET data=? WHERE id=?', (json.dumps(data, ensure_ascii=False), row['id']))
         db.execute("DELETE FROM orchards WHERE id=?", (orchard_id,))
         audit(db, user["id"], "delete_orchard", orchard_id)
@@ -611,7 +618,7 @@ or image is insufficient, return no disease hypothesis, say so, request better i
 Use provided educational guides conservatively; not locally certified prescriptions.
 Output only JSON matching the supplied schema, no markdown, no extra fields."""
     pack = evidence_pack(context)
-    system += "\n" + CONTRACT["instructions"]
+    system += "\n" + CONTRACT["instructions"] + "\nIran orchard policy: " + MANAGEMENT["policy"]
     system += "\nCurated research context (not a diagnostic training dataset, not locally reviewed; farmer-context selection, not image identification): " + json.dumps(evidence_prompt(pack), ensure_ascii=False)
     payload = {
         "model": model, "temperature": 0.1, "max_tokens": 8192,
@@ -753,6 +760,7 @@ async def create_analysis(request: Request, image: UploadFile = File(...), addit
         reported = read_context(context)
         orchard = own_orchard(db, user['id'], orchard_id)
         provider_context = {'tree_part': tree_part, 'notes': notes, 'reported_by_farmer': reported, 'orchard': {k: orchard[k] for k in ('city','province','cultivar','age','irrigation')} if orchard else None}
+        provider_context['iran_orchard_context'] = context_from_db(db, user['id'], orchard, reported.get('stage', ''))
         if orchard:
             # Only this user's linked reports, with explicit third-party consent.
             labs = [json.loads(row['data']) for row in db.execute("SELECT data FROM field_records WHERE user_id=? AND kind='labs' ORDER BY created_at DESC", (user['id'],))]
@@ -786,6 +794,7 @@ async def create_analysis(request: Request, image: UploadFile = File(...), addit
             path.write_bytes(photo)
         result = await analyze_with_provider(normalized[0] if len(normalized) == 1 else normalized, provider_context)
         result['context'] = reported
+        result['orchard_context'] = provider_context['iran_orchard_context']
         with connect() as db:
             db.execute("UPDATE reports SET data=?,status='complete' WHERE id=?", (json.dumps(result, ensure_ascii=False), report_id))
             return serialize_report(db.execute('SELECT r.*,o.name orchard_name FROM reports r LEFT JOIN orchards o ON o.id=r.orchard_id WHERE r.id=?', (report_id,)).fetchone(), db)

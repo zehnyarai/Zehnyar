@@ -1,0 +1,180 @@
+{
+  "version": "iran-management-1",
+  "scope": "راهنمای آموزشی گزینشی برای تطبیق با باغ‌های ایران؛ نه نقشه ملی خاک، تقویم مصوب، پیش‌بینی هوا یا نسخه درمان.",
+  "policy": "مرحله رشد فقط از مشاهده تاریخ‌دار باغدار، نه استان یا ماه انتخاب شود. داده خالی نامعلوم است. تجربه میدانی تأییدنشده و داده اقلیم منطقه‌ای با آزمایش و مشاهده این باغ یکی نیست. منابع محلی قابل تعمیم خودکار نیستند. هیچ دوز، فاصله ثابت آبیاری، آستانه سم‌پاشی یا روز قطعی کوددهی تولید نشود؛ آزمایش و کارشناس محلی لازم‌اند.",
+  "required_profile": [
+    "province",
+    "city",
+    "cultivar",
+    "rootstock",
+    "soil_texture",
+    "drainage",
+    "phenology",
+    "phenology_date"
+  ],
+  "profile_labels": {
+    "rootstock": "پایه",
+    "soil_texture": "بافت خاک طبق آزمایش",
+    "drainage": "وضعیت زهکشی مشاهده‌شده",
+    "phenology": "مرحله رشد مشاهده‌شده",
+    "phenology_date": "تاریخ مشاهده مرحله",
+    "climate_notes": "سابقه اقلیم محلی با تاریخ و منبع",
+    "management_notes": "سوابق آبدهی، کود و آفت‌کشی با تاریخ"
+  },
+  "research_ids": [
+    "iran-seedling-irrigation-2020",
+    "iran-qazvin-nutrition-2022",
+    "iran-qom-cultivars-2025",
+    "iran-climate-projection-2021",
+    "iran-psylla-timing-2025",
+    "nutrient-uptake-bearing-1996",
+    "rdi-four-year-2009",
+    "aflatoxin-orchards-1994"
+  ],
+  "stages": [
+    {
+      "stage": "خواب زمستانی",
+      "window": "زمستان؛ فقط پس از تأیید خواب در همین باغ",
+      "irrigation": "وضعیت زهکشی، نفوذ آب و شوری پروفیل را پیش از هر آبشویی بررسی کنید؛ آبیاری زمستانه دستور ثابت ملی ندارد.",
+      "nutrition": "نتایج خاک و آب، ماده آلی و برنامه تغذیه سال قبل را با کارشناس مرور کنید؛ مصرف کود را فقط با نام فصل تعیین نکنید.",
+      "pest_monitoring": "بازدید چوب، جوانه و بقایای آلوده؛ هرس و بهداشت با توجه به بیماری و شرایط خشک مناسب.",
+      "care": "سوابق سرمای زمستانه و باردهی سال قبل را ثبت کنید؛ سرما از یک کمینه روزانه قابل محاسبه نیست.",
+      "research_ids": [
+        "iran-seedling-irrigation-2020",
+        "iran-qazvin-nutrition-2022",
+        "iran-qom-cultivars-2025",
+        "iran-climate-projection-2021",
+        "iran-psylla-timing-2025",
+        "nutrient-uptake-bearing-1996",
+        "rdi-four-year-2009",
+        "aflatoxin-orchards-1994"
+      ]
+    },
+    {
+      "stage": "تورم جوانه",
+      "window": "پایان خواب و آغاز بیداری؛ تاریخ محلی",
+      "irrigation": "رطوبت ناحیه ریشه و وضعیت سامانه و خروجی‌ها را بررسی کنید؛ از تنش ناگهانی و ماندابی‌شدن پرهیز شود.",
+      "nutrition": "پیش از هر محلول‌پاشی، وضعیت جوانه، آزمایش و خطر گیاه‌سوزی و ناسازگاری بررسی شود؛ نسخه عمومی داده نمی‌شود.",
+      "pest_monitoring": "جوانه، شاخه و شروع فعالیت آفات را پایش کنید؛ سم‌پاشی پیشگیرانه صرفاً بر مبنای تقویم نباشد.",
+      "care": "تورم جوانه و پیش‌بینی معتبر محلی یخبندان را ثبت کنید؛ اپ هشدار زنده ندارد.",
+      "research_ids": [
+        "iran-seedling-irrigation-2020",
+        "iran-qazvin-nutrition-2022",
+        "iran-qom-cultivars-2025",
+        "iran-climate-projection-2021",
+        "iran-psylla-timing-2025",
+        "nutrient-uptake-bearing-1996",
+        "rdi-four-year-2009",
+        "aflatoxin-orchards-1994"
+      ]
+    },
+    {
+      "stage": "گل‌دهی",
+      "window": "بهار محلی؛ هم‌پوشانی گل نر و ماده",
+      "irrigation": "رطوبت و زهکشی را پایش کنید؛ الگوی آبیاری با خاک، آب موجود و شرایط واقعی هماهنگ شود.",
+      "nutrition": "اختلال گرده‌افشانی و سرما را با کمبود عنصر اشتباه نگیرید؛ عکس گل نیاز کودی را ثابت نمی‌کند.",
+      "pest_monitoring": "از اقدام شیمیایی بی‌هدف در گل‌دهی پرهیز شود؛ حفاظت از حشرات مفید و برچسب مصرف با کارشناس بررسی شود.",
+      "care": "زمان بازشدن گل نر و ماده، باد، باران و سرما با منبع و تاریخ ثبت شود.",
+      "research_ids": [
+        "iran-seedling-irrigation-2020",
+        "iran-qazvin-nutrition-2022",
+        "iran-qom-cultivars-2025",
+        "iran-climate-projection-2021",
+        "iran-psylla-timing-2025",
+        "nutrient-uptake-bearing-1996",
+        "rdi-four-year-2009",
+        "aflatoxin-orchards-1994"
+      ]
+    },
+    {
+      "stage": "تشکیل میوه",
+      "window": "پس از گل‌دهی و رشد اولیه میوه",
+      "irrigation": "رطوبت در عمق ریشه و یکنواختی آبیاری را رصد کنید؛ ریزش میوه به‌تنهایی اثبات کم‌آبی نیست.",
+      "nutrition": "بار میوه، رشد رویشی و نتایج معتبر را کنار هم ببینید؛ کود بیشتر لزوماً محصول بیشتر نیست.",
+      "pest_monitoring": "پشت برگ‌ها و میوه‌ها را برای تخم/پوره، سن و علائم خسارت نمونه‌برداری کنید؛ آستانه محلی لازم است.",
+      "care": "ریزش، دمای ثبت‌شده و پراکندگی خسارت را برای تفکیک سرما، گرده‌افشانی، آفت و تنش مستند کنید.",
+      "research_ids": [
+        "iran-seedling-irrigation-2020",
+        "iran-qazvin-nutrition-2022",
+        "iran-qom-cultivars-2025",
+        "iran-climate-projection-2021",
+        "iran-psylla-timing-2025",
+        "nutrient-uptake-bearing-1996",
+        "rdi-four-year-2009",
+        "aflatoxin-orchards-1994"
+      ]
+    },
+    {
+      "stage": "سخت‌شدن پوست",
+      "window": "بین رشد اولیه میوه و رشد مغز؛ با بازدید تأیید شود",
+      "irrigation": "مرحله را با مشاهده میوه تأیید کنید؛ آزمایش کم‌آبیاری خارجی مجوز قطع آب در خاک شور ایران نیست.",
+      "nutrition": "درباره زمان مناسب نمونه برگ با آزمایشگاه هماهنگ کنید؛ زمان، رقم و سابقه محلول‌پاشی ثبت شود.",
+      "pest_monitoring": "جمعیت آفت و دشمنان طبیعی و نتیجه اقدام قبلی را مقایسه کنید؛ تکرار بی‌هدف سم ممنوع.",
+      "care": "نیاز آبی بدون داده تبخیرتعرق، رطوبت خاک و کارایی سامانه عددگذاری نمی‌شود.",
+      "research_ids": [
+        "iran-seedling-irrigation-2020",
+        "iran-qazvin-nutrition-2022",
+        "iran-qom-cultivars-2025",
+        "iran-climate-projection-2021",
+        "iran-psylla-timing-2025",
+        "nutrient-uptake-bearing-1996",
+        "rdi-four-year-2009",
+        "aflatoxin-orchards-1994"
+      ]
+    },
+    {
+      "stage": "رشد مغز",
+      "window": "تابستان محلی؛ با بررسی میوه",
+      "irrigation": "رطوبت ریشه، شوری و عملکرد خروجی‌ها به‌ویژه در گرما پیگیری شود؛ قطع آب یا فاصله ثابت ملی توصیه نمی‌شود.",
+      "nutrition": "تفسیر برگ با رقم، زمان نمونه‌گیری و بار سال پرمحصول/کم‌محصول انجام شود؛ سوختگی برگ فقط کمبود پتاسیم نیست.",
+      "pest_monitoring": "پسیل، کنه و ریزش برگ با شمارش و عکس نزدیک پایش شود؛ حفاظت از سطح برگ سالم و دشمنان طبیعی مهم است.",
+      "care": "نشانه‌های گرما، شوری، کم‌آبی و آسیب آفت را تفکیک کنید؛ داده منطقه همسایه اندازه‌گیری این باغ نیست.",
+      "research_ids": [
+        "iran-seedling-irrigation-2020",
+        "iran-qazvin-nutrition-2022",
+        "iran-qom-cultivars-2025",
+        "iran-climate-projection-2021",
+        "iran-psylla-timing-2025",
+        "nutrient-uptake-bearing-1996",
+        "rdi-four-year-2009",
+        "aflatoxin-orchards-1994"
+      ]
+    },
+    {
+      "stage": "رسیدگی و برداشت",
+      "window": "بر مبنای رسیدگی رقم، نه ماه واحد",
+      "irrigation": "مدیریت آب را با رسیدگی و شرایط خاک تنظیم کنید؛ قطع آبیاری یکسان برای همه باغ‌ها معتبر نیست.",
+      "nutrition": "مصرف بی‌دلیل نزدیک برداشت را جایگزین تحلیل فصل نکنید؛ کیفیت و ایمنی محصول مقدم است.",
+      "pest_monitoring": "میوه زودخندان و آسیب‌دیده و سوابق کارنس بررسی شود؛ عکس نبود آفلاتوکسین را تأیید نمی‌کند.",
+      "care": "برداشت به‌موقع، جداسازی و فرآوری سریع را با امکانات محلی هماهنگ کنید؛ ایمنی محموله با آزمون معتبر است.",
+      "research_ids": [
+        "iran-seedling-irrigation-2020",
+        "iran-qazvin-nutrition-2022",
+        "iran-qom-cultivars-2025",
+        "iran-climate-projection-2021",
+        "iran-psylla-timing-2025",
+        "nutrient-uptake-bearing-1996",
+        "rdi-four-year-2009",
+        "aflatoxin-orchards-1994"
+      ]
+    },
+    {
+      "stage": "پس از برداشت",
+      "window": "تا پیش از ریزش طبیعی برگ و خواب",
+      "irrigation": "رطوبت و سلامت برگ‌های باقیمانده را پیگیری کنید؛ برداشت پایان نیاز مراقبت درخت نیست.",
+      "nutrition": "سوابق عملکرد، برگ و خاک را برای برنامه سال بعد جمع‌بندی کنید؛ محلول‌پاشی پس از برداشت نسخه خودکار ندارد.",
+      "pest_monitoring": "پایش برگ و آفات باقیمانده، بهداشت و ثبت پاسخ به مدیریت؛ تفاوت با قطعه شاهد اگر وجود دارد ثبت شود.",
+      "care": "تاریخ برداشت، ریزش برگ و باردهی ثبت شود؛ تجربه یک سال اثر علت‌ومعلولی را اثبات نمی‌کند.",
+      "research_ids": [
+        "iran-seedling-irrigation-2020",
+        "iran-qazvin-nutrition-2022",
+        "iran-qom-cultivars-2025",
+        "iran-climate-projection-2021",
+        "iran-psylla-timing-2025",
+        "nutrient-uptake-bearing-1996",
+        "rdi-four-year-2009",
+        "aflatoxin-orchards-1994"
+      ]
+    }
+  ]
+}

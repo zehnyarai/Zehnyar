@@ -1,3 +1,5 @@
+import OrchardCare from '../components/OrchardCare'
+import { PROFILE_KEYS, ORCHARD_PROFILE_LABELS } from '../orchardContext'
 import { IS_STANDALONE, assetUrl } from '../config'
 import { useState } from 'react'
 import {
@@ -156,6 +158,7 @@ export default function Orchards({ ctx }: { ctx: AppContext }) {
               ['تعداد درخت', fa(detail.trees)],
               ['مساحت', `${fa(detail.area)} هکتار`],
               ['آبیاری', detail.irrigation],
+              ...PROFILE_KEYS.map((k) => [ORCHARD_PROFILE_LABELS[k], detail[k] || 'نامشخص']),
             ].map(([a, b]) => (
               <div key={a}>
                 <span>{a}</span>
@@ -163,6 +166,7 @@ export default function Orchards({ ctx }: { ctx: AppContext }) {
               </div>
             ))}
           </div>
+          <OrchardCare orchards={ctx.data.orchards} orchardId={detail.id} />
           <h3 className="section-subtitle">تاریخچه بررسی این باغ</h3>
           {ctx.data.reports.filter((r) => r.orchard_id === detail.id).length ? (
             ctx.data.reports

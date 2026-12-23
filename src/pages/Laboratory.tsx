@@ -342,6 +342,7 @@ export default function Laboratory({ ctx }: { ctx: AppContext }) {
         </section>
       )}
       <LabAI
+        orchardId={orchard}
         ctx={ctx}
         busy={aiBusy || busy}
         setBusy={setAiBusy}

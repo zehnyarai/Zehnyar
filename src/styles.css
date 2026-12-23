@@ -4909,3 +4909,29 @@ td small {
     padding-top: max(12px, env(safe-area-inset-top));
   }
 }
+
+.orchard-care {
+  margin-block: 16px;
+  line-height: 1.95;
+  overflow-wrap: anywhere;
+}
+.orchard-care > summary {
+  cursor: pointer;
+  color: var(--primary, #187a75);
+  font-weight: 700;
+}
+.orchard-care label {
+  display: grid;
+  gap: 8px;
+  margin-block: 12px;
+}
+.orchard-care li {
+  margin-block: 10px;
+}
+.orchard-care ul {
+  padding-inline-start: 22px;
+}
+.detail-facts strong {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

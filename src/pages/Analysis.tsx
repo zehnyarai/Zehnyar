@@ -1,3 +1,5 @@
+import { ORCHARD_STAGES } from '../orchardContext'
+import OrchardCare from '../components/OrchardCare'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
@@ -29,15 +31,7 @@ import {
 import type { CapturedPhoto } from '../photoCapture'
 
 const PARTS = ['برگ', 'میوه', 'شاخه و تنه', 'کل درخت', 'ریشه و طوقه', 'گل و جوانه']
-const STAGES = [
-  'خواب زمستانی',
-  'تورم جوانه',
-  'گل‌دهی',
-  'تشکیل میوه',
-  'رشد مغز',
-  'رسیدگی و برداشت',
-  'پس از برداشت',
-]
+const STAGES = ORCHARD_STAGES
 export default function Analysis({
   ctx,
   initialFile,
@@ -137,14 +131,14 @@ export default function Analysis({
   function chooseOrchard(value: string) {
     setOrchard(value)
     const o = ctx.data.orchards.find((o) => o.id === value)
-    if (o)
-      setContext((old) => ({
-        ...old,
-        province: o.province,
-        cultivar: o.cultivar,
-        age: String(o.age),
-        irrigation: o.irrigation,
-      }))
+    setContext((old) => ({
+      ...old,
+      stage: '',
+      province: o?.province ?? '',
+      cultivar: o?.cultivar ?? '',
+      age: o ? String(o.age) : '',
+      irrigation: o?.irrigation ?? '',
+    }))
     setPlan(null)
   }
   async function submit(mode: 'analyze' | 'save') {
@@ -380,6 +374,7 @@ export default function Analysis({
             </select>
           </label>
         </div>
+        <OrchardCare orchards={ctx.data.orchards} orchardId={orchard} stage={context.stage} />
         <fieldset className="symptoms-fieldset" disabled={busy}>
           <legend>چه نشانه‌هایی خودتان مشاهده کرده‌اید؟</legend>
           <div className="symptom-options">
@@ -549,13 +544,16 @@ export default function Analysis({
             {IS_STANDALONE ? (
               <>
                 با تیک‌زدن این کادر اجازه می‌دهم تصویر بدون EXIF/GPS و اطلاعات باغ، برای بررسی به
-                سرویس تحلیل ارسال شود. نتیجه احتمالی است و باید با کارشناس باغ پسته یا آزمایش محلی
-                تأیید شود.
+                سرویس تحلیل ارسال شود. داده اقلیم دستی هم‌استان، آزمایش‌های مرتبط و تجربه‌های همین
+                باغ که اجازه استفاده داده‌ام نیز با برچسب تأییدنشده ارسال می‌شوند. نتیجه احتمالی است
+                و باید با کارشناس باغ پسته یا آزمایش محلی تأیید شود.
               </>
             ) : (
               <>
                 اجازه می‌دهم تصاویرِ بازتولیدشده بدون EXIF/GPS و اطلاعات باغ و آزمایش‌های مرتبط برای
-                بررسی به سرویس تحلیل ارسال شوند. نتیجه احتمالی است و باید با کارشناس تأیید شود.
+                بررسی به سرویس تحلیل ارسال شوند؛ شامل داده اقلیم دستی هم‌استان، آزمایش‌های مرتبط و
+                تجربه‌های همین باغ که اجازه استفاده داده‌ام، با برچسب تأییدنشده. نتیجه احتمالی است و
+                باید با کارشناس تأیید شود.
               </>
             )}
           </span>

@@ -1,3 +1,4 @@
+import { IRAN_MANAGEMENT } from './orchardContext'
 /**
  * Direct device-to-Gemini screening with the owner's own API key.
  *
@@ -1357,7 +1358,12 @@ export async function diagnoseProviders(): Promise<ProviderDiagnosis[]> {
 export async function analyzePhotosDirect(
   images: string[],
   context: DiagnosticContext,
-  details: { tree_part?: string; notes?: string; orchard?: unknown } = {}
+  details: {
+    tree_part?: string
+    notes?: string
+    orchard?: unknown
+    iran_orchard_context?: unknown
+  } = {}
 ): Promise<AnalysisData> {
   const caseContext = { reported_by_farmer: context, ...details }
   const pack = selectEvidence(caseContext)
@@ -1366,6 +1372,8 @@ export async function analyzePhotosDirect(
       PHOTO_SYSTEM +
       '\n' +
       DECISION_INSTRUCTIONS +
+      '\nIran orchard policy: ' +
+      IRAN_MANAGEMENT.policy +
       '\nEducational guides: ' +
       JSON.stringify(GUIDES) +
       '\nReported research summaries (context only): ' +
@@ -1413,13 +1421,18 @@ export function labUnits(sample: LabInput): Record<string, string> {
   return units
 }
 
-export async function interpretLabDirect(sample: LabInput, context: DiagnosticContext) {
+export async function interpretLabDirect(
+  sample: LabInput,
+  context: DiagnosticContext,
+  iranOrchardContext?: unknown
+) {
   const units = labUnits(sample)
   const calculations = labCalculations(sample)
   const payload = {
-    user_entered_laboratory: { ...sample, units },
+    user_entered_laboratory: { ...sample, orchard_id: undefined, units },
     server_calculations: calculations,
     reported_by_farmer: context,
+    iran_orchard_context: iranOrchardContext,
   }
   const pack = selectEvidence(payload)
   const answer = await generateWithFallback({
@@ -1427,6 +1440,8 @@ export async function interpretLabDirect(sample: LabInput, context: DiagnosticCo
       LAB_SYSTEM +
       '\n' +
       DECISION_INSTRUCTIONS +
+      '\nIran orchard policy: ' +
+      IRAN_MANAGEMENT.policy +
       '\nEducational guides: ' +
       JSON.stringify(GUIDES) +
       '\nReported research summaries (context only): ' +

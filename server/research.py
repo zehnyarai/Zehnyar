@@ -22,7 +22,7 @@ def values_text(value, depth=0):
         return ' '.join(values_text(v, depth + 1) for v in value[:100])
     if not isinstance(value, dict):
         return ''
-    return ' '.join(k if k in MEASURED and isinstance(v, (int, float)) and not isinstance(v, bool) else values_text(v, depth + 1) for k, v in list(value.items())[:100])
+    return ' '.join(k if k in MEASURED and isinstance(v, (int, float)) and not isinstance(v, bool) else values_text(v, depth + 1) for k, v in [(k,v) for k,v in value.items() if k not in RULES['retrieval_ignored_keys']][:100])
 
 
 def contains(text, word):

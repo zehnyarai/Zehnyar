@@ -92,7 +92,25 @@
   },
   "eligibility": {
     "excluded_kinds": ["news", "project", "prototype"],
-    "allowed_access": ["full-section", "publisher-abstract", "indexed-abstract"],
+    "allowed_access": [
+      "full-section",
+      "publisher-abstract",
+      "indexed-abstract",
+      "publisher-abstract-and-method-snippets",
+      "open-abstract-and-method-sections",
+      "publisher-abstract-methods-and-results"
+    ],
     "require_doi_except": ["extension"]
-  }
+  },
+  "retrieval_ignored_keys": [
+    "stage_guide",
+    "policy",
+    "scope",
+    "version",
+    "missing_profile",
+    "weather_status",
+    "stage_source",
+    "units_basis",
+    "research_ids"
+  ]
 }

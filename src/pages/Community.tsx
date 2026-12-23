@@ -23,7 +23,7 @@ export default function Community({ ctx }: { ctx: AppContext }) {
     cultivar: '',
     season: '',
   })
-  const update = (key: keyof ExperienceInput, value: string) =>
+  const update = (key: keyof ExperienceInput, value: string | boolean) =>
     setForm((old) => ({ ...old, [key]: value }))
   const filtered = records.records.filter(
     (r) =>
@@ -129,6 +129,9 @@ export default function Community({ ctx }: { ctx: AppContext }) {
                 <p className="experience-body">{r.data.body}</p>
                 <div className="experience-context">
                   <span>{r.data.province}</span>
+                  {r.data.use_in_analysis && (
+                    <span>با اجازه برای زمینه تحلیل همین باغ؛ تأییدنشده</span>
+                  )}
                   {r.data.cultivar && <span>{r.data.cultivar}</span>}
                   {r.data.season && <span>{r.data.season}</span>}
                 </div>
@@ -136,12 +139,16 @@ export default function Community({ ctx }: { ctx: AppContext }) {
                   <span>
                     {r.author} · {persianDate(r.created_at)}
                   </span>
-                  {r.visibility !== 'published' && (
+                  {(IS_STANDALONE || r.own) && (
                     <button
                       className="icon-button"
                       aria-label="حذف تجربه"
                       onClick={() => {
-                        if (confirm('این تجربه حذف شود؟'))
+                        if (
+                          confirm(
+                            'این تجربه حذف شود؟ حذف آن استفاده در تحلیل‌های بعدی را هم متوقف می‌کند.'
+                          )
+                        )
                           void records
                             .remove(r.id)
                             .catch((e) => ctx.notify(errorMessage(e), 'error'))
@@ -231,6 +238,39 @@ export default function Community({ ctx }: { ctx: AppContext }) {
                 />
               </label>
             </div>
+            <label>
+              باغ مرتبط (اختیاری)
+              <select
+                value={form.orchard_id ?? ''}
+                onChange={(e) =>
+                  setForm((old) => ({
+                    ...old,
+                    orchard_id: e.target.value || null,
+                    use_in_analysis: false,
+                  }))
+                }
+              >
+                <option value="">بدون اتصال به تحلیل</option>
+                {ctx.data.orchards.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="consent-check">
+              <input
+                type="checkbox"
+                checked={form.use_in_analysis === true}
+                disabled={!form.orchard_id}
+                onChange={(e) => update('use_in_analysis', e.target.checked)}
+              />
+              <span>
+                اجازه می‌دهم متن این تجربه در تحلیل‌های بعدی همین باغ، پس از رضایت ارسال تحلیل،
+                به‌عنوان مشاهده تأییدنشده استفاده شود. انتشار یا نظر مدیر اثبات علمی نیست. اطلاعات
+                شخصی ننویسید.
+              </span>
+            </label>
             <label className="full-label">
               شرح تجربه و نتیجه مشاهده‌شده *
               <textarea

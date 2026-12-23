@@ -1,3 +1,4 @@
+from .orchard_context import MANAGEMENT, context_from_db
 """Private Gemini laboratory interpretation; measured inputs are not image findings."""
 import json
 import logging
@@ -85,6 +86,7 @@ Soil nutrient values without extraction method, tissue analysis, phenology, cult
 Do not recommend a pesticide, chemical, acid/gypsum rate, fertilizer formulation or application dose. No numerical treatment rate, calibrated confidence, disease probability, guaranteed yield or crop-safety claim. Do not repeat numeric concentrations or percentages in prose: the UI shows the original input table. Never change the original numbers.
 Mention uncertainty and the need for local expert review. Guides are educational, not current Iranian approvals or local expert validation. Do not claim live weather, prices, source verification or expert approval. Return only the requested JSON schema with nonempty limitations."""
     payload = {"user_entered_laboratory": measured, "server_calculations": computed, "reported_by_farmer": context, "orchard": orchard}
+    system += "\nIran orchard policy: " + MANAGEMENT["policy"]
     pack = evidence_pack(payload)
     system += "\n" + CONTRACT["instructions"] + "\nDated scientific context: " + json.dumps(evidence_prompt(pack), ensure_ascii=False)
     try:
@@ -121,6 +123,8 @@ def register_laboratory_routes(app, require_user, own_orchard, services, setting
                 raise HTTPException(422, "ارسال نتایج آزمایش و زمینه باغ به Google به رضایت آگاهانه نیاز دارد.")
             orchard = own_orchard(db, user["id"], data.sample.orchard_id)
             orchard_context = {k: orchard[k] for k in ("city", "province", "cultivar", "age", "irrigation")} if orchard else None
+            iran = context_from_db(db, user["id"], orchard, data.context.stage)
+            orchard_context = {**(orchard_context or {}), "iran_orchard_context": iran}
             user_id = user["id"]
         rate_limit(f"analysis:{user_id}", 10, 600)
         record_id = uid()
@@ -137,6 +141,7 @@ def register_laboratory_routes(app, require_user, own_orchard, services, setting
                 db.execute("INSERT INTO credit_ledger VALUES (?,?,?,?,?,?)", (f"analysis-{record_id}", user_id, -1, "analysis", "تفسیر آزمایش آب یا خاک", now_iso()))
         try:
             result = await interpret_with_gemini(data.sample, data.context.model_dump(), orchard_context, settings)
+            result["result"]["orchard_context"] = iran
             with connect() as db:
                 db.execute("UPDATE reports SET data=?,status='complete' WHERE id=?", (json.dumps(result, ensure_ascii=False), record_id))
                 audit(db, user_id, "lab_analysis_completed", record_id)

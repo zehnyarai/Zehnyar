@@ -28,7 +28,7 @@ it('lets an owner find actual journal evidence by DOI and inspect the method off
   const user = userEvent.setup()
   const { container } = render(<ResearchHub ctx={{ notify: vi.fn() } as unknown as AppContext} />)
   await user.click(screen.getByRole('checkbox', { name: 'فقط مقاله‌های دارای شناسنامهٔ مطالعه' }))
-  expect(container.querySelectorAll('.research-card')).toHaveLength(7)
+  expect(container.querySelectorAll('.research-card')).toHaveLength(12)
   await user.type(
     screen.getByRole('textbox', { name: 'جستجوی پژوهش پسته' }),
     '10.1016/j.pedsph.2022.06.023'

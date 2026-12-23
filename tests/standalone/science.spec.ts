@@ -125,7 +125,7 @@ test('journal study methods and section-specific soil references remain usable o
   await page.goto('./#/knowledge')
   await page.getByRole('button', { name: 'پژوهش و نوآوری', exact: true }).click()
   await page.getByRole('checkbox', { name: 'فقط مقاله‌های دارای شناسنامهٔ مطالعه' }).check()
-  await expect(page.locator('.research-card')).toHaveCount(7)
+  await expect(page.locator('.research-card')).toHaveCount(12)
   await page.getByLabel('جستجوی پژوهش پسته').fill('10.1016/j.pedsph.2022.06.023')
   const card = page.locator('.research-card')
   await expect(card).toHaveCount(1)

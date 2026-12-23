@@ -1,3 +1,4 @@
+import { ORCHARD_PROFILE_LABELS, ORCHARD_STAGES, PROFILE_KEYS } from '../orchardContext'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import {
@@ -403,6 +404,48 @@ export function OrchardForm({
             />
           </label>
         </div>
+        <details className="advanced-fields">
+          <summary>خاک، اقلیم و سابقه مراقبت (اختیاری؛ متصل به تحلیل عکس و آزمایش)</summary>
+          <p className="muted">
+            نام استان جای آزمایش خاک یا داده هواشناسی نیست. موارد نامعلوم را خالی بگذارید. فقط
+            اطلاعات غیرهویتی باغ را بنویسید.
+          </p>
+          <div className="form-grid">
+            {PROFILE_KEYS.map((key) => (
+              <label key={key}>
+                {ORCHARD_PROFILE_LABELS[key]}
+                {key === 'phenology' ? (
+                  <select name={key} defaultValue={orchard?.[key] ?? ''} disabled={busy}>
+                    <option value="">نامشخص</option>
+                    {ORCHARD_STAGES.map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
+                  </select>
+                ) : key.endsWith('_notes') ? (
+                  <textarea
+                    name={key}
+                    defaultValue={orchard?.[key] ?? ''}
+                    maxLength={1000}
+                    disabled={busy}
+                    placeholder="مشاهده، تاریخ، منبع و محدودیت؛ بدون اطلاعات شخصی"
+                  />
+                ) : (
+                  <input
+                    name={key}
+                    type={key === 'phenology_date' ? 'date' : 'text'}
+                    defaultValue={orchard?.[key] ?? ''}
+                    maxLength={160}
+                    disabled={busy}
+                  />
+                )}
+              </label>
+            ))}
+          </div>
+          <p className="muted">
+            مرحله و تاریخ ثبت‌شده، مشاهده قبلی است نه تضمین مرحله امروز. برنامه آب، کود و سم بدون
+            اندازه‌گیری و تأیید کارشناس تولید نمی‌شود.
+          </p>
+        </details>
         <p className="form-helper">
           <MapPin size={14} />
           برای این مرحله، موقعیت دقیق یا اجازه GPS لازم نیست.

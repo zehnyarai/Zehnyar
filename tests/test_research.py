@@ -4,9 +4,9 @@ from server.research import DATA, evidence_pack
 
 
 def test_registry_has_traceable_dates_and_no_local_certification():
-    assert len(DATA['records']) == 34
+    assert len(DATA['records']) == 39
     assert DATA['reviewed_by_local_expert'] is False
-    assert len({r['id'] for r in DATA['records']}) == 34
+    assert len({r['id'] for r in DATA['records']}) == 39
     for r in DATA['records']:
         assert r['url'].startswith('https://')
         assert r['expert_reviewed'] is False
@@ -71,9 +71,9 @@ def test_selective_refresh_is_not_a_fake_full_recheck():
 def test_journal_studies_have_methods_outcomes_limits_and_real_identifiers():
     from server.research import is_decision_evidence
     audited = [r for r in DATA['records'] if r.get('study')]
-    assert len(audited) == 7
+    assert len(audited) == 12
     assert {r['id'] for r in audited} == set(DATA['journal_audit']['record_ids'])
-    assert len({r['doi'].lower() for r in audited}) == 7
+    assert len({r['doi'].lower() for r in audited}) == 12
     for r in audited:
         study = r['study']
         assert is_decision_evidence(r)
@@ -113,7 +113,7 @@ def test_online_and_offline_knowledge_are_one_dataset_with_section_level_links()
     assert len(ARTICLES) == 28 and data['reviewed'] is False
     registry = {r['id']: r for r in DATA['records']}
     linked = [a for a in ARTICLES if a.get('research_ids')]
-    assert len(linked) == 11
+    assert len(linked) == 12
     for article in linked:
         assert all(id_ in registry for id_ in article['research_ids'])
         sections = [s for s in article['sections'] if s.get('research_ids')]

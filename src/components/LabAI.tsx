@@ -1,3 +1,8 @@
+import OrchardContextDetails from './OrchardContextDetails'
+import { orchardContextText } from '../orchardContext'
+import OrchardCare from './OrchardCare'
+import { EMPTY_CONTEXT } from '../scientific'
+import { ORCHARD_STAGES } from '../orchardContext'
 import ScientificBasis from './ScientificBasis'
 import { scientificBasisText } from '../evidence'
 import type { ScientificBasis as ScientificBasisData } from '../evidence'
@@ -20,6 +25,7 @@ interface LabAssessment {
   units: Record<string, string>
   calculations: { key: string; label: string; value: number; formula: string }[]
   result: {
+    orchard_context?: unknown
     scientific_basis?: ScientificBasisData
     title: string
     summary: string
@@ -53,16 +59,22 @@ export default function LabAI({
   busy,
   setBusy,
   revision,
+  orchardId = '',
 }: {
   ctx: AppContext
   readSample: () => LabInput
   busy: boolean
   setBusy: (busy: boolean) => void
   revision: string
+  orchardId?: string
 }) {
   // Offline edition: the owner activates interpretation once from the admin panel.
   const enabled = !!ctx.data.services.lab_ai_configured
   const base = IS_STANDALONE ? '/local/lab-analyses' : '/lab-analyses'
+  const [stage, setStage] = useState('')
+  useEffect(() => {
+    setStage('')
+  }, [orchardId])
   const [consent, setConsent] = useState(false),
     [error, setError] = useState('')
   const [result, setResult] = useState<LabAssessment | null>(null)
@@ -128,7 +140,7 @@ export default function LabAI({
     try {
       const response = await api<LabAssessment>(base, {
         method: 'POST',
-        body: JSON.stringify({ sample, consent: true }),
+        body: JSON.stringify({ sample, context: { ...EMPTY_CONTEXT, stage }, consent: true }),
       })
       setResult(response)
       setHistory((rows) => [response, ...rows])
@@ -195,6 +207,23 @@ export default function LabAI({
         </p>
       )}
       {blocked && quota && <Paywall ctx={ctx} quota={quota} onUnlocked={loadQuota} />}
+      <label>
+        مرحله فعلی مشاهده‌شده (اختیاری)
+        <select
+          value={stage}
+          disabled={busy}
+          onChange={(e) => {
+            setStage(e.target.value)
+            setConsent(false)
+          }}
+        >
+          <option value="">نامشخص / پرونده تاریخ‌دار باغ</option>
+          {ORCHARD_STAGES.map((s) => (
+            <option key={s}>{s}</option>
+          ))}
+        </select>
+      </label>
+      <OrchardCare orchards={ctx.data.orchards} orchardId={orchardId} stage={stage} />
       <label className="consent-check">
         <input
           type="checkbox"
@@ -203,8 +232,9 @@ export default function LabAI({
           onChange={(e) => setConsent(e.target.checked)}
         />
         <span>
-          با ارسال مقادیر و یادداشت آزمایش و مشخصات مرتبط باغ، بدون اطلاعات هویتی، برای تفسیر
-          موافقم. نتیجه احتمالی است و باید با کارشناس باغ پسته یا آزمایش محلی تأیید شود.
+          با ارسال مقادیر و یادداشت آزمایش، مشخصات مرتبط باغ، داده اقلیم دستی هم‌استان، آزمایش‌های
+          قبلی و تجربه‌های همین باغ که اجازه استفاده داده‌ام با برچسب تأییدنشده، بدون اطلاعات هویتی،
+          برای تفسیر موافقم. نتیجه احتمالی است و باید با کارشناس باغ پسته یا آزمایش محلی تأیید شود.
         </span>
       </label>
       <button
@@ -286,6 +316,7 @@ export default function LabAI({
             </div>
           )}
           <ScientificBasis basis={result.result.scientific_basis} />
+          <OrchardContextDetails value={result.result.orchard_context} />
           <div className="care-columns">
             {SECTIONS.map(
               ([key, title]) =>
@@ -325,6 +356,7 @@ export default function LabAI({
                   ...result.calculations.map((c) => `${c.label}: ${c.value}؛ ${c.formula}`),
                   ...SECTIONS.flatMap(([key, title]) => [title, ...result.result[key]]),
                   scientificBasisText(result.result.scientific_basis),
+                  orchardContextText(result.result.orchard_context),
                   EXPERT_CONSULT_NOTE,
                 ].join('\n\n')
               ).catch((e) => ctx.notify(errorMessage(e), 'error'))

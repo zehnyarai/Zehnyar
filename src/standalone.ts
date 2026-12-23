@@ -1,3 +1,4 @@
+import { orchardContext, validateOrchardProfile } from './orchardContext'
 /**
  * Local-only edition. No account, server, hosted payment or fabricated diagnosis.
  * Photo/soil/water interpretation is optional: it needs the owner's own Google key,
@@ -292,6 +293,7 @@ function number(value: unknown, label: string, min: number, max: number, integer
 }
 function orchardInput(body: Record<string, unknown>): Omit<Orchard, 'id' | 'is_sample'> {
   return {
+    ...validateOrchardProfile(body),
     name: text(body.name, 'نام باغ', 80, 2),
     province: text(body.province, 'استان', 40, 2),
     city: text(body.city, 'شهر', 50, 2),
@@ -495,7 +497,8 @@ export async function localApi<T>(path: string, options: RequestInit = {}): Prom
       const id = path.slice('/orchards/'.length)
       const i = state.orchards.findIndex((o) => o.id === id)
       if (i < 0) throw new LocalError('باغ پیدا نشد.')
-      if (method === 'PUT') state.orchards[i] = { ...orchardInput(body), id, is_sample: 0 }
+      if (method === 'PUT')
+        state.orchards[i] = { ...orchardInput({ ...state.orchards[i], ...body }), id, is_sample: 0 }
       else {
         state.orchards.splice(i, 1)
         state.tasks = state.tasks.filter((t) => t.orchard_id !== id)
@@ -503,6 +506,11 @@ export async function localApi<T>(path: string, options: RequestInit = {}): Prom
           const d = r.data as import('./fieldwork').LabInput
           return d.orchard_id === id ? { ...r, data: { ...d, orchard_id: null } } : r
         })
+        state.fields.experiences = state.fields.experiences.map((r) =>
+          'orchard_id' in r.data && r.data.orchard_id === id
+            ? { ...r, data: { ...r.data, orchard_id: null, use_in_analysis: false } }
+            : r
+        )
         state.reports = state.reports.map((r) =>
           r.orchard_id === id ? { ...r, orchard_id: null, orchard_name: null } : r
         )
@@ -640,6 +648,7 @@ export async function localApi<T>(path: string, options: RequestInit = {}): Prom
           report.image_urls?.length ? report.image_urls : [report.image_url ?? ''],
           report.context ?? { ...EMPTY_CONTEXT },
           {
+            iran_orchard_context: orchardContext(orchard, state.fields, report.context?.stage),
             tree_part: report.tree_part,
             notes: report.notes,
             orchard: orchard
@@ -661,6 +670,11 @@ export async function localApi<T>(path: string, options: RequestInit = {}): Prom
         const neutral = directFailureMessage(error)
         throw neutral ? new LocalError(neutral) : error
       }
+      analysis.orchard_context = orchardContext(
+        state.orchards.find((o) => o.id === report.orchard_id),
+        state.fields,
+        report.context?.stage
+      )
       report.data = analysis
       result = report
       modified = true
@@ -683,7 +697,7 @@ export async function localApi<T>(path: string, options: RequestInit = {}): Prom
       orchardId(state, sample.orchard_id)
       const linked = state.orchards.find((o) => o.id === sample.orchard_id)
       const context: DiagnosticContext = {
-        ...EMPTY_CONTEXT,
+        ...validateContext(body.context ?? EMPTY_CONTEXT),
         province: linked?.province ?? '',
         cultivar: linked?.cultivar ?? '',
         age: linked ? String(linked.age) : '',
@@ -696,7 +710,11 @@ export async function localApi<T>(path: string, options: RequestInit = {}): Prom
       modified = true
       let direct
       try {
-        direct = await interpretLabDirect(sample, context)
+        direct = await interpretLabDirect(
+          sample,
+          context,
+          orchardContext(linked, state.fields, context.stage)
+        )
       } catch (error) {
         state.quota = refundQuota(state.quota, decision.free)
         mirrorQuota(state.quota)
@@ -711,7 +729,10 @@ export async function localApi<T>(path: string, options: RequestInit = {}): Prom
         input: sample,
         units,
         calculations,
-        result: assessment as LabAssessment['result'],
+        result: {
+          ...assessment,
+          orchard_context: orchardContext(linked, state.fields, context.stage),
+        } as LabAssessment['result'],
       }
       state.assessments.unshift(record)
       result = record
@@ -934,7 +955,8 @@ export async function localApi<T>(path: string, options: RequestInit = {}): Prom
         if (records.length >= 500)
           throw new LocalError('سقف ایمن ۵۰۰ پرونده برای این بخش تکمیل شده است.')
         const data = validateField(kind, body)
-        if (kind === 'labs') orchardId(state, (data as import('./fieldwork').LabInput).orchard_id)
+        if (kind === 'labs' || kind === 'experiences')
+          orchardId(state, (data as import('./fieldwork').LabInput).orchard_id)
         const record = {
           id: uid(),
           data,
@@ -1142,7 +1164,8 @@ export function validateBackup(content: string): State {
       state.fields[kind] = records.map((value) => {
         const r = object(value),
           data = validateField(kind, r.data)
-        if (kind === 'labs') orchardId(state, (data as import('./fieldwork').LabInput).orchard_id)
+        if (kind === 'labs' || kind === 'experiences')
+          orchardId(state, (data as import('./fieldwork').LabInput).orchard_id)
         const created = text(r.created_at, 'زمان ثبت', 40, 1)
         if (Number.isNaN(Date.parse(created))) throw new LocalError('زمان ثبت معتبر نیست.')
         return {

@@ -44,6 +44,15 @@ class LabInput(StrictInput):
         return self
 
 class ExperienceInput(StrictInput):
+    orchard_id: str | None = Field(default=None, max_length=80)
+    use_in_analysis: bool = Field(default=False, strict=True)
+
+    @model_validator(mode="after")
+    def valid_link(self):
+        if self.use_in_analysis and not self.orchard_id:
+            raise ValueError("Orchard required for analysis consent")
+        return self
+
     title: str = Field(min_length=3, max_length=160)
     category: str
     body: str = Field(min_length=20, max_length=4000)
@@ -96,7 +105,14 @@ def register_field_routes(app, require_user, require_admin, own_orchard, audit):
         with connect() as db:
             user = require_user(request, db)
             rows = db.execute("SELECT f.*,u.name author FROM field_records f JOIN users u ON u.id=f.user_id WHERE f.kind=? AND (f.user_id=? OR (f.kind='experiences' AND f.visibility='published')) ORDER BY f.created_at DESC LIMIT 500", (kind, user['id']))
-            return [serialize(r) for r in rows]
+            result = []
+            for r in rows:
+                record = {**serialize(r), "own": r["user_id"] == user["id"]}
+                if kind == 'experiences' and not record['own']:
+                    record['data'].pop('orchard_id', None)
+                    record['data'].pop('use_in_analysis', None)
+                result.append(record)
+            return result
 
     @app.post('/api/field-records/{kind}', status_code=201)
     async def create_record(kind: str, request: Request):
@@ -108,7 +124,7 @@ def register_field_routes(app, require_user, require_admin, own_orchard, audit):
             raise HTTPException(422, 'فیلدها، مقادیر یا واحدهای فرم معتبر نیستند.')
         with connect() as db:
             user = require_user(request, db)
-            if kind == 'labs':
+            if kind in {'labs', 'experiences'}:
                 own_orchard(db, user['id'], model.orchard_id)
             db.execute('BEGIN IMMEDIATE')
             if db.execute('SELECT COUNT(*) FROM field_records WHERE kind=? AND user_id=?', (kind, user['id'])).fetchone()[0] >= 500:
@@ -117,7 +133,7 @@ def register_field_routes(app, require_user, require_admin, own_orchard, audit):
             visibility = 'pending' if kind == 'experiences' and not user['is_demo'] else 'private'
             db.execute('INSERT INTO field_records (id,user_id,kind,data,visibility,created_at) VALUES (?,?,?,?,?,?)', (record_id, user['id'], kind, model.model_dump_json(), visibility, now_iso()))
             audit(db, user['id'], 'field_record_created', record_id)
-            return serialize(db.execute('SELECT f.*,u.name author FROM field_records f JOIN users u ON u.id=f.user_id WHERE f.id=?', (record_id,)).fetchone())
+            return {**serialize(db.execute('SELECT f.*,u.name author FROM field_records f JOIN users u ON u.id=f.user_id WHERE f.id=?', (record_id,)).fetchone()), 'own': True}
 
     @app.delete('/api/field-records/{kind}/{record_id}')
     def delete_record(kind: str, record_id: str, request: Request):

@@ -141,7 +141,7 @@ def test_blocked_truncated_or_invalid_result_never_spends_internal_credit(client
 
 def test_lab_interpretation_has_owned_inputs_units_and_server_calculations(client, monkeypatch):
     register(client);enable(monkeypatch)
-    orchard=client.post('/api/orchards',json={'name':'باغ خصوصی','province':'کرمان','city':'رفسنجان','cultivar':'اکبری','area':2,'trees':200,'irrigation':'قطره‌ای','age':10}).json()['id']
+    orchard=client.post('/api/orchards',json={'name':'باغ خصوصی','province':'کرمان','city':'رفسنجان','cultivar':'اکبری','area':2,'trees':200,'irrigation':'قطره‌ای','age':10,'soil_texture':'لوم شنی','phenology':'رشد مغز','phenology_date':'2026-06-20'}).json()['id']
     sample=lab_input();sample['orchard_id']=orchard
     sample['values']={'sodium':229.898,'calcium':40.078,'magnesium':24.305,'bicarbonate':122.0336,'carbonate':0,'ec':2}
     def inspect(payload):
@@ -149,6 +149,10 @@ def test_lab_interpretation_has_owned_inputs_units_and_server_calculations(clien
         text=payload['contents'][0]['parts'][0]['text']
         assert orchard not in text and 'باغ خصوصی' not in text
         data=json.loads(text.split(': ',1)[1])
+        iran = data['orchard']['iran_orchard_context']
+        assert iran['reported_orchard']['soil_texture'] == 'لوم شنی'
+        assert iran['stage_guide']['stage'] == 'رشد مغز'
+        assert iran['stage_source'] == 'dated_orchard_profile_not_verified_current'
         assert data['user_entered_laboratory']['units']['calcium']=='mg/L'
         assert data['user_entered_laboratory']['units']['ec']=='dS/m'
         assert data['server_calculations'][0]['value']==pytest.approx(10/math.sqrt(2))
@@ -157,6 +161,7 @@ def test_lab_interpretation_has_owned_inputs_units_and_server_calculations(clien
     r=client.post('/api/lab-analyses',json={'sample':sample,'consent':True})
     assert r.status_code==201,r.text
     data=r.json();assert data['result']['provider']=='gemini' and data['result']['basis']=='user-entered-laboratory'
+    assert data['result']['orchard_context']['reported_orchard']['soil_texture'] == 'لوم شنی'
     assert data['calculations'][1]['value']==pytest.approx(-2)
     assert data['input']['values']==sample['values'] and len(calls)==1
     boot=client.get('/api/bootstrap').json()

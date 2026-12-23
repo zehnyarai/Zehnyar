@@ -43,6 +43,7 @@ function valuesText(value: unknown, depth = 0): string {
   if (!value || typeof value !== 'object') return ''
   // Structural keys ("water_ec": "") must not manufacture a topic match.
   return Object.entries(value)
+    .filter(([key]) => !rules.retrieval_ignored_keys.includes(key))
     .slice(0, 100)
     .map(([key, item]) =>
       typeof item === 'number' &&

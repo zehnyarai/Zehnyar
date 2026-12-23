@@ -2,10 +2,10 @@ import { expect, it } from 'vitest'
 import { RESEARCH, searchResearch, EVIDENCE_LABELS, ACCESS_LABELS } from './research'
 
 it('keeps a dated non-exhaustive evidence map separate from validated diagnosis', () => {
-  expect(RESEARCH.records).toHaveLength(34)
+  expect(RESEARCH.records).toHaveLength(39)
   expect(RESEARCH.reviewed_by_local_expert).toBe(false)
   expect(RESEARCH.scope).toContain('نه جستجوی جامع')
-  expect(new Set(RESEARCH.records.map((r) => r.id)).size).toBe(34)
+  expect(new Set(RESEARCH.records.map((r) => r.id)).size).toBe(39)
   for (const r of RESEARCH.records) {
     expect(r.expert_reviewed).toBe(false)
     expect(new URL(r.url).protocol).toBe('https:')

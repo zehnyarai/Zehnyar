@@ -34,21 +34,29 @@
       "tree_part": "برگ",
       "notes": "لکه روشن روی برگ"
     },
-    "ids": ["ucipm-monitoring"]
+    "ids": [
+      "ucipm-monitoring"
+    ]
   },
   {
     "name": "trunk",
     "context": {
       "notes": "خشکیدگی تنه درخت جوان"
     },
-    "ids": ["iran-trunk-pathogens-2026", "ucipm-monitoring"]
+    "ids": [
+      "iran-trunk-pathogens-2026",
+      "ucipm-monitoring"
+    ]
   },
   {
     "name": "psylla",
     "context": {
       "notes": "پسیل و عسلک"
     },
-    "ids": ["ucipm-monitoring", "psylla-overwintering-2025"]
+    "ids": [
+      "ucipm-monitoring",
+      "psylla-overwintering-2025"
+    ]
   },
   {
     "name": "salinity-rootstock",
@@ -58,7 +66,7 @@
     "ids": [
       "rootstock-review",
       "iran-water-quality",
-      "salinity-duration-field-2017",
+      "iran-seedling-irrigation-2020",
       "pgpr-salinity-2026"
     ]
   },
@@ -69,7 +77,10 @@
         "ec": 0
       }
     },
-    "ids": ["soil-ec-method-texture-2022", "iran-water-quality"]
+    "ids": [
+      "soil-ec-method-texture-2022",
+      "iran-water-quality"
+    ]
   },
   {
     "name": "nutrition",
@@ -79,41 +90,92 @@
         "zinc": 10
       }
     },
-    "ids": ["nutrient-uptake-bearing-1996"]
+    "ids": [
+      "nutrient-uptake-bearing-1996",
+      "iran-qom-cultivars-2025"
+    ]
   },
   {
     "name": "arabic-normalization",
     "context": {
       "notes": "آبياری قطره‌ای"
     },
-    "ids": ["spain-water-five-year", "rdi-four-year-2009"]
+    "ids": [
+      "spain-water-five-year",
+      "iran-seedling-irrigation-2020"
+    ]
   },
   {
     "name": "potassium-tissue-method",
     "context": {
       "notes": "پتاسیم آزمایش برگ"
     },
-    "ids": ["potassium-mature-field-2001", "ucipm-monitoring"]
+    "ids": [
+      "potassium-mature-field-2001",
+      "ucipm-monitoring"
+    ]
   },
   {
     "name": "soil-method-not-crop-tolerance",
     "context": {
       "notes": "خاک بافت استخراج EC1:5"
     },
-    "ids": ["soil-ec-method-texture-2022"]
+    "ids": [
+      "soil-ec-method-texture-2022"
+    ]
   },
   {
     "name": "aflatoxin-observation-not-safety",
     "context": {
       "notes": "آفلاتوکسین در محموله"
     },
-    "ids": ["aflatoxin-orchards-1994", "food-ai-readiness"]
+    "ids": [
+      "aflatoxin-orchards-1994",
+      "food-ai-readiness"
+    ]
   },
   {
     "name": "boron-rootstock-not-deficiency",
     "context": {
       "notes": "بُر و پایه"
     },
-    "ids": ["rootstock-breeding", "boron-rootstock-trials-2022"]
+    "ids": [
+      "rootstock-breeding",
+      "boron-rootstock-trials-2022"
+    ]
+  },
+  {
+    "name": "iran-qazvin-local",
+    "context": {
+      "notes": "قزوین زردی تغذیه"
+    },
+    "ids": [
+      "iran-qazvin-nutrition-2022",
+      "nutrient-uptake-bearing-1996"
+    ]
+  },
+  {
+    "name": "iran-psylla-timing",
+    "context": {
+      "notes": "اصفهان پوره پسیل عسلک"
+    },
+    "ids": [
+      "iran-psylla-timing-2025",
+      "ucipm-monitoring"
+    ]
+  },
+  {
+    "name": "guide-is-not-farmer-data",
+    "context": {
+      "iran_orchard_context": {
+        "stage_guide": {
+          "nutrition": "زردی پتاسیم",
+          "pest_monitoring": "پسیل"
+        },
+        "policy": "آبیاری شوری",
+        "scope": "soil nutrition"
+      }
+    },
+    "ids": []
   }
 ]

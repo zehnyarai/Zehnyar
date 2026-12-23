@@ -31,6 +31,13 @@ export interface Orchard {
   irrigation: string
   age: number
   is_sample: number
+  rootstock?: string
+  soil_texture?: string
+  drainage?: string
+  phenology?: string
+  phenology_date?: string
+  climate_notes?: string
+  management_notes?: string
 }
 export interface Task {
   id: string
@@ -49,6 +56,7 @@ export interface Hypothesis {
   next_step: string
 }
 export interface AnalysisData {
+  orchard_context?: unknown
   title: string
   summary: string
   quality: string
