@@ -157,13 +157,7 @@ jobs:
           emulator-boot-timeout: 300
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
           disable-animations: true
-          script: |
-            set +e
-            bash -x tools/check-next-install.sh > native-next-test.log 2>&1
-            result=$?
-            cat native-next-test.log
-            if [ "$result" -ne 0 ]; then python3 -c "from pathlib import Path; t=Path('native-next-test.log').read_text()[-10000:]; print('::error title=Separate-package install diagnostics::'+t.replace('%','%25').replace(chr(13),'%0D').replace(chr(10),'%0A'))"; fi
-            exit "$result"
+          script: bash tools/run-next-install-test.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -172,3 +166,45 @@ jobs:
             native-next-output/
             native-next-test.log
           retention-days: 14
+
+  retain-test-records:
+    needs: [plan, verify-install]
+    if: always() && needs.plan.outputs.signed == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pestino-next-install-api-*
+          path: next-test-records
+      - name: Preserve synthetic emulator diagnostics on the same session branch
+        env:
+          TEST_CONCLUSION: ${{ needs.verify-install.result }}
+        run: |
+          mkdir -p installers/next/verification
+          python3 - <<'PY'
+          import json, os, shutil
+          from pathlib import Path
+          root=Path('next-test-records')
+          for folder in root.glob('pestino-next-install-api-*'):
+              api=folder.name.rsplit('-',1)[-1]
+              log=folder/'native-next-test.log'
+              if log.exists():
+                  text=log.read_text()[-18000:]
+                  Path(f'installers/next/verification/api-{api}.log.txt').write_text(text)
+                  if os.environ['TEST_CONCLUSION'] != 'success':
+                      print('::notice title=Native '+api+' diagnostics::'+text.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+              for name in ['result.txt','launch.png','launch-ui.xml']:
+                  source=folder/'native-next-output'/name
+                  if source.exists(): shutil.copyfile(source, f'installers/next/verification/api-{api}-{name}')
+          Path('installers/next/verification/RESULT.json').write_text(json.dumps({'run_id':os.environ['GITHUB_RUN_ID'],'commit':os.environ['GITHUB_SHA'],'emulator_matrix_result':os.environ['TEST_CONCLUSION'],'real_phone_tested':False},indent=2)+'\n')
+          PY
+          test "$(git ls-remote origin refs/heads/arena/e819b607-zehnyar | cut -f1)" = "$GITHUB_SHA"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add installers/next/verification
+          git commit -m 'Record synthetic emulator verification for separate installer [skip ci]'
+          git push origin arena/e819b607-zehnyar

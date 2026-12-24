@@ -49,3 +49,29 @@ def test_side_by_side_build_and_emulator_checks_do_not_clear_or_uninstall_owner_
     assert 'secrets.PESTINO_ANDROID' not in workflow
     assert 'apksigner.jar' in workflow and 'source_digest' in workflow
     assert 'store-password' not in workflow and 'release.p12' not in workflow
+
+
+def test_test_harness_changes_do_not_relabel_or_rebuild_unchanged_compiled_inputs(monkeypatch):
+    from types import SimpleNamespace
+    calls = []
+    def success(args, **kwargs):
+        calls.append(args)
+        return SimpleNamespace(returncode=0)
+    monkeypatch.setattr(signing.subprocess, 'run', success)
+    assert signing.build_inputs_unchanged({'source_commit': 'a'*40})
+    diff = calls[-1]
+    assert diff[:3] == ['git', 'diff', '--quiet']
+    assert 'src' in diff and 'public' in diff and 'android' in diff
+    assert 'package-lock.json' in diff and 'tools/build-standalone.mjs' in diff
+    assert '.github' not in diff
+    assert not signing.build_inputs_unchanged({'source_commit': '--unsafe-ref'})
+
+
+def test_changed_runtime_input_or_unrelated_source_revision_blocks_reuse(monkeypatch):
+    from types import SimpleNamespace
+    def changed(args, **kwargs):
+        return SimpleNamespace(returncode=1 if args[1]=='diff' else 0)
+    monkeypatch.setattr(signing.subprocess, 'run', changed)
+    assert not signing.build_inputs_unchanged({'source_commit':'a'*40})
+    monkeypatch.setattr(signing.subprocess, 'run', lambda *a, **kw: SimpleNamespace(returncode=1))
+    assert not signing.build_inputs_unchanged({'source_commit':'a'*40})
