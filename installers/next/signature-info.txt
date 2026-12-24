@@ -1,0 +1,17 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: C=IR, O=Pestino, CN=Pestino Next
+Signer #1 certificate SHA-256 digest: 7b1b951af31cad20b4c0577902863d2773d395cd52c684b34005792c684543da
+Signer #1 certificate SHA-1 digest: e427035765059cf5ce9ffb47fb58b8d02d3a8985
+Signer #1 certificate MD5 digest: cc67e4c71b31e68fe4926fa38bc1f966
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 3072
+Signer #1 public key SHA-256 digest: d71eec7cac178d31d0c97ca50c4c2638d9dc6d539d7c7aca05d9264075d686fc
+Signer #1 public key SHA-1 digest: b3a3ab56aca08a0562190f699eb7d97945b131d7
+Signer #1 public key MD5 digest: 91c03d987b97974a0b50924f18b8c5f4

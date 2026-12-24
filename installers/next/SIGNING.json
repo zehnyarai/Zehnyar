@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "status": "configured",
+  "package_id": "ir.pestino.app.next",
+  "key_alias": "pestino-next-release",
+  "certificate_sha256": "7b1b951af31cad20b4c0577902863d2773d395cd52c684b34005792c684543da",
+  "mode": "owner-local-signing",
+  "legacy_install_upgrade_compatible": false,
+  "version": "0.9.0",
+  "version_code": 23,
+  "apk_name": "Pestino-Next-0.9.0.apk",
+  "apk_sha256": "decfb8b807f617b1dc17254179e023a1fb2e7c48433d56bc8e0c4e0de42ca9c5",
+  "source_commit": "10fb0af4c76c5eb6a3c93e2d149caeb971a1c88b",
+  "source_digest": "9f390b6d061517b1f978434449a5d93460495d63202bbaec74cf2d56b889b60c",
+  "contains_owner_api_keys": false,
+  "real_phone_tested": false
+}

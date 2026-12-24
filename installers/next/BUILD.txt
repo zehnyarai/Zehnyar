@@ -1,0 +1,7 @@
+Pestino Next 0.9.0 (23), separate standalone Android application: ir.pestino.app.next
+Built source commit: 10fb0af4c76c5eb6a3c93e2d149caeb971a1c88b
+Compiled/aligned by GitHub Actions run 51652300987; signed locally with the pinned encrypted owner key.
+This is NOT an in-place update for ir.pestino.app. Keep the old installation and its data.
+Owner API keys, prior phone data and credit balances are not bundled or automatically transferred.
+Native emulator installation checks are recorded separately; no real-phone or agronomic accuracy certification.
+Private signing backups are owner-local and must be retained securely outside Git.
