@@ -1,8 +1,11 @@
 + set -euo pipefail
 + [[ true == \t\r\u\e ]]
-++ tr -d '\r'
 ++ adb shell getprop ro.kernel.qemu
+++ tr -d '\r'
 + [[ 1 == \1 ]]
+++ adb shell am get-current-user
+++ tr -d '\r'
++ [[ 0 == \0 ]]
 ++ python3 -c 'import json; print(json.load(open("package.json"))["version"])'
 + version=0.9.0
 + apk=installers/next/Pestino-Next-0.9.0.apk
@@ -10,17 +13,15 @@
 + activity=ir.pestino.app.MainActivity
 + mkdir -p native-next-output
 + adb install --no-streaming installers/Pestino-0.8.1.apk
-installers/Pestino-0.8.1.apk: 1 file pushed, 0 skipped. 356.4 MB/s (8470602 bytes in 0.023s)
+installers/Pestino-0.8.1.apk: 1 file pushed, 0 skipped. 291.9 MB/s (8470602 bytes in 0.028s)
 Performing Push Install
 Success
 ++ adb shell dumpsys package ir.pestino.app
-++ sed -n 's/.*userId=\([0-9]*\).*/\1/p'
-++ tr -d '\r'
-++ head -1
+++ python3 tools/next_package_uid.py
 + old_uid=10078
 + test -n 10078
 + adb install --no-streaming installers/next/Pestino-Next-0.9.0.apk
-installers/next/Pestino-Next-0.9.0.apk: 1 file pushed, 0 skipped. 410.4 MB/s (8552522 bytes in 0.020s)
+installers/next/Pestino-Next-0.9.0.apk: 1 file pushed, 0 skipped. 253.5 MB/s (8552522 bytes in 0.032s)
 Performing Push Install
 Success
 + adb shell pm path ir.pestino.app
@@ -28,9 +29,7 @@ Success
 + adb shell pm path ir.pestino.app.next
 + grep -q package:
 ++ adb shell dumpsys package ir.pestino.app.next
-++ sed -n 's/.*userId=\([0-9]*\).*/\1/p'
-++ head -1
-++ tr -d '\r'
+++ python3 tools/next_package_uid.py
 + new_uid=10079
 + test -n 10079
 + test 10078 '!=' 10079
@@ -40,9 +39,9 @@ Success
 Starting: Intent { cmp=ir.pestino.app.next/ir.pestino.app.MainActivity }
 Status: ok
 Activity: ir.pestino.app.next/ir.pestino.app.MainActivity
-ThisTime: 801
-TotalTime: 801
-WaitTime: 873
+ThisTime: 1035
+TotalTime: 1035
+WaitTime: 1145
 Complete
 + grep -q 'Status: ok' native-next-output/launch.txt
 + rendered=0
@@ -63,18 +62,14 @@ Complete
 + grep -q 'Process: ir.pestino.app.next'
 + adb shell am force-stop ir.pestino.app.next
 + adb install --no-streaming -r installers/next/Pestino-Next-0.9.0.apk
-installers/next/Pestino-Next-0.9.0.apk: 1 file pushed, 0 skipped. 347.9 MB/s (8552522 bytes in 0.023s)
+installers/next/Pestino-Next-0.9.0.apk: 1 file pushed, 0 skipped. 232.2 MB/s (8552522 bytes in 0.035s)
 Performing Push Install
 Success
 ++ adb shell dumpsys package ir.pestino.app.next
-++ sed -n 's/.*userId=\([0-9]*\).*/\1/p'
-++ head -1
-++ tr -d '\r'
+++ python3 tools/next_package_uid.py
 + test 10079 = 10079
 ++ adb shell dumpsys package ir.pestino.app
-++ sed -n 's/.*userId=\([0-9]*\).*/\1/p'
-++ head -1
-++ tr -d '\r'
+++ python3 tools/next_package_uid.py
 + test 10078 = 10078
 + adb shell am start -W -n ir.pestino.app.next/ir.pestino.app.MainActivity
 + grep -q 'Status: ok'

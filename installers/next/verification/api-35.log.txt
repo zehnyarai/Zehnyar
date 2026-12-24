@@ -3,6 +3,9 @@
 ++ tr -d '\r'
 ++ adb shell getprop ro.kernel.qemu
 + [[ 1 == \1 ]]
+++ adb shell am get-current-user
+++ tr -d '\r'
++ [[ 0 == \0 ]]
 ++ python3 -c 'import json; print(json.load(open("package.json"))["version"])'
 + version=0.9.0
 + apk=installers/next/Pestino-Next-0.9.0.apk
@@ -10,12 +13,73 @@
 + activity=ir.pestino.app.MainActivity
 + mkdir -p native-next-output
 + adb install --no-streaming installers/Pestino-0.8.1.apk
-installers/Pestino-0.8.1.apk: 1 file pushed, 0 skipped. 150.9 MB/s (8470602 bytes in 0.054s)
+installers/Pestino-0.8.1.apk: 1 file pushed, 0 skipped. 182.3 MB/s (8470602 bytes in 0.044s)
 Performing Push Install
 Success
 ++ adb shell dumpsys package ir.pestino.app
-++ sed -n 's/.*userId=\([0-9]*\).*/\1/p'
-++ head -1
-++ tr -d '\r'
-+ old_uid=
-+ test -n ''
+++ python3 tools/next_package_uid.py
++ old_uid=10209
++ test -n 10209
++ adb install --no-streaming installers/next/Pestino-Next-0.9.0.apk
+installers/next/Pestino-Next-0.9.0.apk: 1 file pushed, 0 skipped. 419.6 MB/s (8552522 bytes in 0.019s)
+Performing Push Install
+Success
++ adb shell pm path ir.pestino.app
++ grep -q package:
++ adb shell pm path ir.pestino.app.next
++ grep -q package:
+++ adb shell dumpsys package ir.pestino.app.next
+++ python3 tools/next_package_uid.py
++ new_uid=10210
++ test -n 10210
++ test 10209 '!=' 10210
++ adb logcat -c
++ adb shell am start -W -n ir.pestino.app.next/ir.pestino.app.MainActivity
++ tee native-next-output/launch.txt
+Starting: Intent { cmp=ir.pestino.app.next/ir.pestino.app.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: ir.pestino.app.next/ir.pestino.app.MainActivity
+TotalTime: 1600
+WaitTime: 1727
+Complete
++ grep -q 'Status: ok' native-next-output/launch.txt
++ rendered=0
++ for attempt in {1..30}
++ adb shell uiautomator dump /sdcard/pestino-next-launch.xml
++ adb pull /sdcard/pestino-next-launch.xml native-next-output/launch-ui.xml
++ true
++ python3 -
++ sleep 3
++ for attempt in {1..30}
++ adb shell uiautomator dump /sdcard/pestino-next-launch.xml
++ adb pull /sdcard/pestino-next-launch.xml native-next-output/launch-ui.xml
++ true
++ python3 -
++ sleep 3
++ for attempt in {1..30}
++ adb shell uiautomator dump /sdcard/pestino-next-launch.xml
++ adb pull /sdcard/pestino-next-launch.xml native-next-output/launch-ui.xml
++ python3 -
++ rendered=1
++ break
++ adb exec-out screencap -p
++ [[ 1 != \1 ]]
++ grep -q 'Process: ir.pestino.app.next'
++ adb logcat -d -b crash
++ adb shell am force-stop ir.pestino.app.next
++ adb install --no-streaming -r installers/next/Pestino-Next-0.9.0.apk
+installers/next/Pestino-Next-0.9.0.apk: 1 file pushed, 0 skipped. 254.2 MB/s (8552522 bytes in 0.032s)
+Performing Push Install
+Success
+++ python3 tools/next_package_uid.py
+++ adb shell dumpsys package ir.pestino.app.next
++ test 10210 = 10210
+++ adb shell dumpsys package ir.pestino.app
+++ python3 tools/next_package_uid.py
++ test 10209 = 10209
++ adb shell am start -W -n ir.pestino.app.next/ir.pestino.app.MainActivity
++ grep -q 'Status: ok'
++ echo 'Old and new packages coexist with distinct UIDs; new UI rendered; same-APK replacement retained UID. No real phone/data/key migration test.'
++ tee native-next-output/result.txt
+Old and new packages coexist with distinct UIDs; new UI rendered; same-APK replacement retained UID. No real phone/data/key migration test.

@@ -1,6 +1,6 @@
 {
-  "run_id": "51654685655",
-  "commit": "62e7f737946d150313d7f069c331fa48bc41c8e4",
-  "emulator_matrix_result": "failure",
+  "run_id": "51655548867",
+  "commit": "8d7b9b0247bbb910a8f6d3d8defba98b77e6cb69",
+  "emulator_matrix_result": "success",
   "real_phone_tested": false
 }
