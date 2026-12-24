@@ -58,7 +58,19 @@ jobs:
       - run: bash tools/prepare-android-sdk.sh
       - name: Compile unsigned APK (no signing key in CI)
         working-directory: android
-        run: ./gradlew :app:assembleRelease -PpestinoNext=true --no-daemon --stacktrace
+        run: |
+          set +e
+          ./gradlew :app:assembleRelease -PpestinoNext=true --no-daemon --stacktrace > next-build.log 2>&1
+          result=$?
+          cat next-build.log
+          if [ "$result" -ne 0 ]; then
+            python3 - <<'PYLOG'
+          from pathlib import Path
+          message = '\n'.join(Path('next-build.log').read_text().splitlines()[-120:])
+          print('::error title=Next Android compiler diagnostics::' + message.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+          PYLOG
+          fi
+          exit "$result"
       - name: Align and stage unsigned compiler output for owner-local signing
         run: |
           mkdir -p installers/.next-build

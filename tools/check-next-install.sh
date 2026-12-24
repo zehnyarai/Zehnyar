@@ -32,7 +32,7 @@ import xml.etree.ElementTree as ET
 try:
     root = ET.fromstring(Path('native-next-output/launch-ui.xml').read_text())
     text = ' '.join(n.get('text', '') + ' ' + n.get('content-desc', '') for n in root.iter())
-    sys.exit(0 if 'میز کار باغ شما' in text and 'بررسی عکس درخت' in text else 1)
+    sys.exit(0 if 'دستیار هوشمند باغداران پسته' in text and 'ثبت و بررسی عکس' in text else 1)
 except (OSError, ET.ParseError):
     sys.exit(1)
 PY
