@@ -1,0 +1,21 @@
++ set -euo pipefail
++ [[ true == \t\r\u\e ]]
+++ tr -d '\r'
+++ adb shell getprop ro.kernel.qemu
++ [[ 1 == \1 ]]
+++ python3 -c 'import json; print(json.load(open("package.json"))["version"])'
++ version=0.9.0
++ apk=installers/next/Pestino-Next-0.9.0.apk
++ package=ir.pestino.app.next
++ activity=ir.pestino.app.MainActivity
++ mkdir -p native-next-output
++ adb install --no-streaming installers/Pestino-0.8.1.apk
+installers/Pestino-0.8.1.apk: 1 file pushed, 0 skipped. 150.9 MB/s (8470602 bytes in 0.054s)
+Performing Push Install
+Success
+++ adb shell dumpsys package ir.pestino.app
+++ sed -n 's/.*userId=\([0-9]*\).*/\1/p'
+++ head -1
+++ tr -d '\r'
++ old_uid=
++ test -n ''

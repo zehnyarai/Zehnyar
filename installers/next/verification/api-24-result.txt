@@ -1,0 +1,1 @@
+Old and new packages coexist with distinct UIDs; new UI rendered; same-APK replacement retained UID. No real phone/data/key migration test.
