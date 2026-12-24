@@ -75,3 +75,15 @@ def test_changed_runtime_input_or_unrelated_source_revision_blocks_reuse(monkeyp
     assert not signing.build_inputs_unchanged({'source_commit':'a'*40})
     monkeypatch.setattr(signing.subprocess, 'run', lambda *a, **kw: SimpleNamespace(returncode=1))
     assert not signing.build_inputs_unchanged({'source_commit':'a'*40})
+
+
+@pytest.mark.parametrize('text', ['  userId=10079 gids=[3003]\n', '  appId=10079\n', '\r\n    appId=10079\r\n'])
+def test_application_id_field_changed_between_android_7_and_android_15(text):
+    from tools.next_package_uid import package_uid
+    assert package_uid(text) == '10079'
+
+
+def test_missing_package_identity_is_not_a_passing_installation_check():
+    from tools.next_package_uid import package_uid
+    with pytest.raises(ValueError):
+        package_uid('Unable to find package: ir.pestino.app.next')

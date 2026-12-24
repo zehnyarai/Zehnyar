@@ -3,6 +3,7 @@
 set -euo pipefail
 [[ "${GITHUB_ACTIONS:-}" == "true" ]] || { echo 'Emulator-only test'; exit 1; }
 [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == "1" ]] || { echo 'Refusing a real phone'; exit 1; }
+[[ "$(adb shell am get-current-user | tr -d '\r')" == "0" ]] || { echo 'Single-user CI emulator required'; exit 1; }
 version="$(python3 -c 'import json; print(json.load(open("package.json"))["version"])')"
 apk="installers/next/Pestino-Next-$version.apk"
 package=ir.pestino.app.next
@@ -10,12 +11,12 @@ activity=ir.pestino.app.MainActivity
 mkdir -p native-next-output
 # Install the archived package only into this empty disposable emulator.
 adb install --no-streaming installers/Pestino-0.8.1.apk
-old_uid="$(adb shell dumpsys package ir.pestino.app | sed -n 's/.*userId=\([0-9]*\).*/\1/p' | head -1 | tr -d '\r')"
+old_uid="$(adb shell dumpsys package ir.pestino.app | python3 tools/next_package_uid.py)"
 test -n "$old_uid"
 adb install --no-streaming "$apk"
 adb shell pm path ir.pestino.app | grep -q package:
 adb shell pm path "$package" | grep -q package:
-new_uid="$(adb shell dumpsys package "$package" | sed -n 's/.*userId=\([0-9]*\).*/\1/p' | head -1 | tr -d '\r')"
+new_uid="$(adb shell dumpsys package "$package" | python3 tools/next_package_uid.py)"
 test -n "$new_uid"
 test "$old_uid" != "$new_uid"
 adb logcat -c
@@ -49,7 +50,7 @@ if adb logcat -d -b crash | grep -q "Process: $package"; then exit 1; fi
 # Verify a same-certificate package replacement, without claiming actual owner-key migration.
 adb shell am force-stop "$package"
 adb install --no-streaming -r "$apk"
-test "$new_uid" = "$(adb shell dumpsys package "$package" | sed -n 's/.*userId=\([0-9]*\).*/\1/p' | head -1 | tr -d '\r')"
-test "$old_uid" = "$(adb shell dumpsys package ir.pestino.app | sed -n 's/.*userId=\([0-9]*\).*/\1/p' | head -1 | tr -d '\r')"
+test "$new_uid" = "$(adb shell dumpsys package "$package" | python3 tools/next_package_uid.py)"
+test "$old_uid" = "$(adb shell dumpsys package ir.pestino.app | python3 tools/next_package_uid.py)"
 adb shell am start -W -n "$package/$activity" | grep -q 'Status: ok'
 echo 'Old and new packages coexist with distinct UIDs; new UI rendered; same-APK replacement retained UID. No real phone/data/key migration test.' | tee native-next-output/result.txt
