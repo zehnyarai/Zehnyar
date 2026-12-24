@@ -38,6 +38,25 @@ def source_digest():
     return digest.hexdigest()
 
 
+# Test/workflow-only edits do not change an already compiled APK. Compare the
+# actual build inputs to the recorded source revision, not to test harness code.
+APK_INPUTS = ['src', 'public', 'android', 'package.json', 'package-lock.json',
+              'index.html', 'capacitor.config.ts', 'vite.config.ts', 'tsconfig.json',
+              'tsconfig.node.json', 'tools/build-standalone.mjs']
+
+
+def build_inputs_unchanged(record):
+    ref = record.get('source_commit', '')
+    if len(ref) != 40 or any(c not in '0123456789abcdef' for c in ref):
+        return False
+    ancestor = subprocess.run(['git', 'merge-base', '--is-ancestor', ref, 'HEAD'], cwd=ROOT,
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if ancestor.returncode:
+        return False
+    return subprocess.run(['git', 'diff', '--quiet', ref, '--', *APK_INPUTS], cwd=ROOT,
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+
+
 def initialize(material):
     if PUBLIC.exists() or material.exists():
         raise RuntimeError('An identity or material directory already exists. Restore it; never rotate automatically.')

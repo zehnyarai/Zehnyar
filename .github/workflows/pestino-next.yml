@@ -14,20 +14,22 @@ jobs:
       signed: ${{ steps.plan.outputs.signed }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - id: plan
         name: Distinguish unsigned compilation from a signed delivery
         run: |
           python3 - <<'PY'
           import json, os
           from pathlib import Path
-          from tools.next_signing import source_digest
+          from tools.next_signing import build_inputs_unchanged
           identity = json.loads(Path('android/next-signing-identity.json').read_text())
           assert identity['package_id'] == 'ir.pestino.app.next'
           record = Path('installers/next/SIGNING.json')
           signed = False
           if record.exists():
               data = json.loads(record.read_text())
-              signed = data['source_digest'] == source_digest() and data['certificate_sha256'] == identity['certificate_sha256']
+              signed = build_inputs_unchanged(data) and data['certificate_sha256'] == identity['certificate_sha256']
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
               f.write('signed=' + str(signed).lower() + '\n')
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
@@ -42,6 +44,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -109,6 +113,8 @@ jobs:
         api: [24, 35]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -119,11 +125,11 @@ jobs:
           python3 - <<'PY'
           import hashlib, json, os, subprocess, zipfile
           from pathlib import Path
-          from tools.next_signing import source_digest
+          from tools.next_signing import build_inputs_unchanged
           identity = json.loads(Path('android/next-signing-identity.json').read_text())
           record = json.loads(Path('installers/next/SIGNING.json').read_text())
           assert identity['package_id'] == record['package_id'] == 'ir.pestino.app.next'
-          assert record['source_digest'] == source_digest()
+          assert build_inputs_unchanged(record), 'Actual APK inputs changed after compilation'
           apk = Path('installers/next') / record['apk_name']
           assert hashlib.sha256(apk.read_bytes()).hexdigest() == record['apk_sha256']
           tools = Path(os.environ['ANDROID_HOME']) / 'build-tools/36.0.0'
@@ -138,8 +144,10 @@ jobs:
               assert cfg['appId'] == 'ir.pestino.app.next' and not cfg.get('server', {}).get('url')
               assert 'classes.dex' in z.namelist()
           PY
-      - name: Allow emulator acceleration
-        run: sudo chmod 666 /dev/kvm
+      - name: Allow emulator acceleration and expose SDK command-line tools
+        run: |
+          sudo chmod 666 /dev/kvm
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
       - name: Install next to archived 0.8.1 and verify rendered current UI
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -149,10 +157,18 @@ jobs:
           emulator-boot-timeout: 300
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
           disable-animations: true
-          script: bash tools/check-next-install.sh
+          script: |
+            set +e
+            bash -x tools/check-next-install.sh > native-next-test.log 2>&1
+            result=$?
+            cat native-next-test.log
+            if [ "$result" -ne 0 ]; then python3 -c "from pathlib import Path; t=Path('native-next-test.log').read_text()[-10000:]; print('::error title=Separate-package install diagnostics::'+t.replace('%','%25').replace(chr(13),'%0D').replace(chr(10),'%0A'))"; fi
+            exit "$result"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: pestino-next-install-api-${{ matrix.api }}
-          path: native-next-output/
+          path: |
+            native-next-output/
+            native-next-test.log
           retention-days: 14
