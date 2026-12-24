@@ -1,3 +1,5 @@
+import IranAssessment from './IranAssessment'
+import type { AssessmentContext } from '../iranAssessment'
 import { useState } from 'react'
 import { IRAN_MANAGEMENT, ORCHARD_STAGES, orchardContext } from '../orchardContext'
 import type { Orchard } from '../types'
@@ -8,10 +10,14 @@ export default function OrchardCare({
   orchards,
   orchardId,
   stage,
+  assessment,
+  showAssessment = true,
 }: {
   orchards: Orchard[]
   orchardId?: string
   stage?: string
+  showAssessment?: boolean
+  assessment?: AssessmentContext
 }) {
   const [selected, setSelected] = useState('')
   const [observedStage, setObservedStage] = useState('')
@@ -108,6 +114,9 @@ export default function OrchardCare({
         عکس برگ، اندازه‌گیری عناصر نیست. برای نتیجه علمی، روش و تاریخ آزمایش خاک/آب، نمونه برگ و
         سوابق آبدهی و مصرف نهاده‌ها لازم‌اند. اپ هواشناسی زنده و تأیید کارشناس محلی ندارد.
       </p>
+      {showAssessment && (
+        <IranAssessment context={{ ...assessment, stage: stage ?? observedStage }} />
+      )}
       <details>
         <summary>پژوهش‌های پایه و محدودیت تعمیم</summary>
         <p>

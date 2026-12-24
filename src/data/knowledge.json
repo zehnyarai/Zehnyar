@@ -26,6 +26,11 @@
           "heading": "شاهد ایرانی برای اهمیت پایش، نه تاریخ سم‌پاشی",
           "body": "در آزمون اصفهان، اجرای زود و دیر در دو باغ متفاوت بود؛ بنابراین نمی‌توان اختلاف را فقط به تاریخ نسبت داد. شمارش پوره، تخم، عسلک و دشمنان طبیعی و سابقه اقدام را ثبت کنید. نام یا غلظت مواد مقاله، مجوز مصرف فعلی نیست. انتخاب ماده، آستانه اقدام، کارنس و حفاظت از گرده‌افشان/شکارگر با کارشناس محلی و برچسب ثبت‌شده بررسی شود.",
           "research_ids": ["iran-psylla-timing-2025"]
+        },
+        {
+          "heading": "پژوهش باغی ایران؛ جایگاه ارزیابی پس از اقدام",
+          "body": "برای گفت‌وگو با کارشناس، مشاهده پوره و دشمنان طبیعی، تاریخ اقدام و وضعیت قبل و بعد را ثبت کنید. وجود مطالعه کائولین، توصیه خودکار مصرف یا جانشینی کامل کنترل تلفیقی نیست.",
+          "research_ids": ["iran-kaolin-psylla-field-2015"]
         }
       ],
       "sources": [
@@ -33,13 +38,18 @@
           "title": "UC IPM · مدیریت تلفیقی آفات پسته",
           "url": "https://ipm.ucanr.edu/agriculture/pistachio/",
           "scope": "مرجع آموزشی کالیفرنیا؛ توصیه‌های شیمیایی آن برای ایران قابل تعمیم نیست."
+        },
+        {
+          "title": "Effect of Kaolin clay on pistachio psylla nymph, Agonoscena pistaciae",
+          "url": "https://jaenph.areeo.ac.ir/article_100700_en.html",
+          "scope": "چکیده رسمی و چکیده انگلیسی PDF قابل خواندن بود؛ متن فارسی PDF به‌درستی استخراج نشد، پس روش و جداول ممیزی کامل نشده‌اند. کارایی همان آزمایش، مجوز و دوز امروز، ایمنی همه فرآورده‌ها یا تضمین کنترل در باغ شما نیست."
         }
       ],
-      "version": "2026-10-11.1",
+      "version": "iran-orchard-assessment-2",
       "updated_at": "2026-10-11",
       "review_status": "نیازمند بازبینی کارشناس محلی پیش از انتشار عمومی",
       "disclaimer": "راهنمای آموزشی، نه نسخه درمان. دوز سم یا کود و حضور قطعی آفت از روی عکس تعیین نمی‌شود.",
-      "research_ids": ["iran-psylla-timing-2025"]
+      "research_ids": ["iran-psylla-timing-2025", "iran-kaolin-psylla-field-2015"]
     },
     {
       "id": "irrigation",
@@ -72,6 +82,11 @@
           "heading": "آبیاری در شرایط ایران: نهال با باغ بارور فرق دارد",
           "body": "مطالعه چهار‌ساله رفسنجان نشان داد سامانه آبیاری، مقدار آب و جای تجمع نمک در خاک نهال مهم‌اند. حجم آب این مطالعه برای باغ بالغ نسخه نیست. بافت و عمق خاک، زهکشی، کیفیت آب، رطوبت ناحیه ریشه، مرحله رشد و یکنواختی خروجی‌ها را ثبت کنید؛ فاصله آبیاری را از روی ماه یا نام استان تعیین نکنید.",
           "research_ids": ["iran-seedling-irrigation-2020"]
+        },
+        {
+          "heading": "افت عملکرد؛ آب و مدیریت را کنار هم ثبت کنید",
+          "body": "کنار عملکرد سالانه، کیفیت و مقدار آب، وضعیت خاک، روش آبیاری و مدیریت همان باغ را ثبت و با کارشناس مرور کنید؛ علت افت محصول از یک عکس یا یک عدد مشخص نمی‌شود.",
+          "research_ids": ["iran-rafsanjan-mature-orchards-2019"]
         }
       ],
       "sources": [
@@ -84,16 +99,22 @@
           "title": "UC Davis · مرکز پژوهش میوه‌ها و خشکبار، پسته",
           "url": "https://fruitsandnuts.ucdavis.edu/pistachio",
           "scope": "مبانی باغبانی؛ نیازمند تطبیق با رقم، اقلیم و خاک باغ در ایران."
+        },
+        {
+          "title": "Effects of soil properties, water quality and management practices on pistachio yield in Rafsanjan region, southeast of Iran",
+          "url": "https://www.sciencedirect.com/science/article/abs/pii/S0378377418305973",
+          "scope": "مطالعه مشاهده‌ای و مدل‌سازی منطقه‌ای است، نه آزمایش تصادفی تغییر آبیاری. عدد دقت مدل مقاله، دقت پستینو یا تضمین پیش‌بینی باغ دیگر نیست؛ داده خام، اعتبارسنجی مستقل و متن کامل این دور بررسی نشده‌اند."
         }
       ],
-      "version": "journal-guides-1",
+      "version": "iran-orchard-assessment-2",
       "updated_at": "2026-10-09",
       "review_status": "نیازمند بازبینی کارشناس محلی پیش از انتشار عمومی",
       "disclaimer": "راهنمای آموزشی، نه نسخه درمان. دوز سم یا کود و حضور قطعی آفت از روی عکس تعیین نمی‌شود.",
       "research_ids": [
         "rdi-four-year-2009",
         "salinity-duration-field-2017",
-        "iran-seedling-irrigation-2020"
+        "iran-seedling-irrigation-2020",
+        "iran-rafsanjan-mature-orchards-2019"
       ]
     },
     {
@@ -122,6 +143,11 @@
           "heading": "ایمنی محموله نیاز به نمونه‌برداری دارد",
           "body": "زودخندانی، آسیب پوسته و برخی خسارت‌های حشره‌ای در پژوهش باغی با آلودگی همراه بودند. میوه‌های مشکوک را در ثبت و جداسازی محموله مشخص کنید؛ این کار به معنی حذف کامل سم نیست. ایمنی محصول را با روش آزمایش و نمونه‌برداری مورد قبول مرجع ذی‌صلاح بسنجید، نه دوربین گوشی.",
           "research_ids": ["aflatoxin-orchards-1994"]
+        },
+        {
+          "heading": "از برداشت تا پوست‌گیری؛ زمان‌ها را ثبت کنید",
+          "body": "رسیدگی واقعی رقم، زمان برداشت، تحویل، پوست‌گیری و خشک‌کردن را ثبت و فرآوری سریع را هماهنگ کنید؛ سلامت محموله به نمونه‌برداری و آزمون معتبر نیاز دارد.",
+          "research_ids": ["iran-ohadi-hulling-2022"]
         }
       ],
       "sources": [
@@ -134,13 +160,18 @@
           "title": "UC Davis · مرکز پژوهش میوه‌ها و خشکبار، پسته",
           "url": "https://fruitsandnuts.ucdavis.edu/pistachio",
           "scope": "مبانی باغبانی؛ نیازمند تطبیق با رقم، اقلیم و خاک باغ در ایران."
+        },
+        {
+          "title": "Effect of Harvesting Time and Delay in the Hulling Process on the Aflatoxin Content of Pistachio Nuts",
+          "url": "https://onlinelibrary.wiley.com/doi/10.1155/2022/7831016",
+          "scope": "یک ایستگاه و یک رقم؛ تاریخ برداشت بهینه مقاله تقویم کشوری نیست. متن درباره تأخیرها عدد دارد اما از آن مهلت امن یا اجازه تأخیر نمی‌سازیم. متن چکیده/روش و بخشی از نتایج مرور شد، نه بازتحلیل داده یا ممیزی کامل کیفیت مطالعه."
         }
       ],
-      "version": "journal-guides-1",
+      "version": "iran-orchard-assessment-2",
       "updated_at": "2026-10-09",
       "review_status": "نیازمند بازبینی کارشناس محلی پیش از انتشار عمومی",
       "disclaimer": "راهنمای آموزشی، نه نسخه درمان. دوز سم یا کود و حضور قطعی آفت از روی عکس تعیین نمی‌شود.",
-      "research_ids": ["aflatoxin-orchards-1994"]
+      "research_ids": ["aflatoxin-orchards-1994", "iran-ohadi-hulling-2022"]
     },
     {
       "id": "nutrition",
@@ -229,6 +260,11 @@
           "heading": "بافت و زهکشی را کنار عدد شوری ببینید",
           "body": "خاک سبک آب و عناصر را مانند خاک سنگین نگه نمی‌دارد؛ در خاک سنگین یا زهکش ضعیف، ماندابی‌شدن و تجمع نمک باید جدا بررسی شوند. این اصول جای نقشه خاک و آزمایش باغ نیستند. EC آب با EC عصاره اشباع یا عصاره رقیق خاک یکی نیست؛ بدون روش، عمق، تاریخ و کیفیت آب، آبشویی یا اصلاح‌گر تجویز نکنید.",
           "research_ids": ["iran-seedling-irrigation-2020", "soil-ec-method-texture-2022"]
+        },
+        {
+          "heading": "آب چاه و خاک یک سنجش نیستند",
+          "body": "گزارش آب چاه را همراه تاریخ، EC، یون‌ها و SAR، و خاک را همراه بافت، روش و عمق نمونه نگه دارید؛ EC آب و EC خاک یک اندازه‌گیری نیستند.",
+          "research_ids": ["iran-rafsanjan-groundwater-2012"]
         }
       ],
       "sources": [
@@ -236,16 +272,22 @@
           "title": "FAO · کیفیت آب برای کشاورزی",
           "url": "https://www.fao.org/4/t0234e/t0234e00.htm",
           "scope": "مبانی ارزیابی شوری و کیفیت آب؛ جایگزین آزمایش نمونه باغ نیست."
+        },
+        {
+          "title": "Soil and Groundwater Relationships with Pistachio Yield in the Rafsanjan Area, Iran",
+          "url": "https://www.tandfonline.com/doi/full/10.1080/00103624.2012.644006",
+          "scope": "چکیده ناشر مرور شد، نه متن کامل. مطالعه مشاهده‌ای و محلی است؛ مقادیر توصیفی آب چاه‌ها آستانه تحمل یا حد ایمن ملی نیستند و مجوز آبشویی، اختلاط آب یا تغییر حجم آبیاری از این رکورد صادر نمی‌شود."
         }
       ],
-      "version": "journal-guides-1",
+      "version": "iran-orchard-assessment-2",
       "updated_at": "2026-10-09",
       "review_status": "نیازمند بازبینی کارشناس محلی پیش از انتشار عمومی",
       "disclaimer": "راهنمای آموزشی، نه نسخه درمان. دوز سم یا کود و حضور قطعی آفت از روی عکس تعیین نمی‌شود.",
       "research_ids": [
         "salinity-duration-field-2017",
         "soil-ec-method-texture-2022",
-        "iran-seedling-irrigation-2020"
+        "iran-seedling-irrigation-2020",
+        "iran-rafsanjan-groundwater-2012"
       ]
     },
     {
@@ -1179,7 +1221,7 @@
       "label": "برداشت"
     }
   ],
-  "version": "iran-orchard-guides-1",
+  "version": "iran-orchard-assessment-guides-2",
   "reviewed": false,
   "notice": "گردآوری آموزشی با منابع مطالعه؛ هنوز تأیید علمی متخصص محلی نشده است. حدود و مواد توصیه‌شده خارج از ایران قابل تعمیم مستقیم نیستند."
 }

@@ -1,3 +1,5 @@
+import { caseReferenceLabel } from './caseReferences'
+import type { CaseReference } from './caseReferences'
 /** Traceable, dated context; retrieval is NOT verification of a diagnosis or a live search. */
 import { RESEARCH, isDecisionEvidence, studyDetailsText } from './research'
 import type { ResearchRecord } from './research'
@@ -14,9 +16,17 @@ export interface DecisionReasoning {
   reassessment: string[]
   referral_triggers: string[]
   research_ids: string[]
-  research_claims: { statement: string; source_ids: string[]; application_limit: string }[]
+  research_claims: {
+    statement: string
+    source_ids: string[]
+    application_limit: string
+    case_refs?: string[]
+    decision_impact?: string
+  }[]
 }
 export interface ScientificBasis {
+  case_references?: CaseReference[]
+  case_linkage?: 'structural-only'
   version: 1
   catalog_version: string
   catalog_updated_at: string
@@ -133,8 +143,9 @@ export function selectEvidence(context: unknown, limit = 6): ResearchRecord[] {
     .slice(0, Math.min(8, Math.max(0, limit)))
     .map((s) => s.record)
 }
-export function evidencePrompt(records: ResearchRecord[]) {
+export function evidencePrompt(records: ResearchRecord[], caseRefs: CaseReference[] = []) {
   return {
+    case_references: caseRefs,
     catalog_version: RESEARCH.version,
     catalog_updated_at: RESEARCH.as_of,
     live_search: false,
@@ -185,7 +196,12 @@ const entries = (value: unknown): string[] =>
         )
         .slice(0, 8)
     : []
-export function buildScientificBasis(raw: unknown, supplied: ResearchRecord[]): ScientificBasis {
+export function buildScientificBasis(
+  raw: unknown,
+  supplied: ResearchRecord[],
+  caseRefs?: CaseReference[]
+): ScientificBasis {
+  if (caseRefs !== undefined) assertResearchLinkage(raw, supplied, caseRefs)
   const input = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
   supplied = supplied.filter(isDecisionEvidence)
   const allowed = new Set(supplied.map((r) => r.id))
@@ -210,11 +226,20 @@ export function buildScientificBasis(raw: unknown, supplied: ResearchRecord[]): 
           statement: claim.statement as string,
           application_limit: claim.application_limit as string,
           source_ids,
+          ...(caseRefs !== undefined
+            ? {
+                case_refs: entries(claim.case_refs),
+                decision_impact: claim.decision_impact as string,
+              }
+            : {}),
         })
     }
   const ids = [...new Set(claims.flatMap((claim) => claim.source_ids))]
   return {
     version: 1,
+    ...(caseRefs !== undefined
+      ? { case_references: caseRefs, case_linkage: 'structural-only' as const }
+      : {}),
     catalog_version: RESEARCH.version,
     catalog_updated_at: RESEARCH.as_of,
     live_search: false,
@@ -234,6 +259,82 @@ export function buildScientificBasis(raw: unknown, supplied: ResearchRecord[]): 
     supplied_source_ids: [...allowed],
   }
 }
+/** Structural evidence provenance only. Never claims semantic entailment or diagnostic accuracy. */
+export function assertResearchLinkage(
+  raw: unknown,
+  supplied: ResearchRecord[],
+  caseRefs: CaseReference[]
+) {
+  const reasoning = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
+  const claims = reasoning.research_claims
+  if (!Array.isArray(claims) || claims.length > 6 || !Array.isArray(reasoning.research_ids))
+    throw new Error('Invalid research linkage')
+  const sources = new Set(supplied.filter(isDecisionEvidence).map((r) => r.id))
+  const refs = new Set(caseRefs.map((r) => r.id))
+  const used = new Set<string>()
+  for (const item of claims) {
+    const claim = item && typeof item === 'object' ? (item as Record<string, unknown>) : {}
+    if (
+      typeof claim.decision_impact !== 'string' ||
+      !claim.decision_impact.trim() ||
+      claim.decision_impact.length > 600
+    )
+      throw new Error('Research impact missing')
+    for (const [field, allowed] of [
+      ['source_ids', sources],
+      ['case_refs', refs],
+    ] as const) {
+      const values = claim[field]
+      if (
+        !Array.isArray(values) ||
+        values.length < 1 ||
+        values.length > 4 ||
+        values.some((v) => typeof v !== 'string' || !allowed.has(v))
+      )
+        throw new Error('Reference was not supplied')
+    }
+    if (!entries([claim.statement]).length || !entries([claim.application_limit]).length)
+      throw new Error('Research explanation missing')
+    for (const id of claim.source_ids as string[]) used.add(id)
+  }
+  const declared = reasoning.research_ids
+  if (
+    declared.length > 8 ||
+    declared.some((id) => typeof id !== 'string' || !used.has(id)) ||
+    [...used].some((id) => !declared.includes(id))
+  )
+    throw new Error('Research IDs do not match claims')
+}
+
+/** Saved values may be untrusted; render canonical source/reference labels, not generated metadata. */
+export function linkedResearchClaims(basis?: ScientificBasis) {
+  if (
+    basis?.case_linkage !== 'structural-only' ||
+    !Array.isArray(basis.sources) ||
+    !Array.isArray(basis.case_references)
+  )
+    return []
+  const sources = basis.sources.flatMap((source) =>
+    RESEARCH.records.filter(
+      (r) => source && r.id === source.id && r.url === source.url && isDecisionEvidence(r)
+    )
+  )
+  const refs = basis.case_references.flatMap((ref) => {
+    const label = ref && typeof ref.id === 'string' ? caseReferenceLabel(ref.id) : null
+    return label ? [{ id: ref.id, label }] : []
+  })
+  try {
+    assertResearchLinkage(basis.reasoning, sources, refs)
+  } catch {
+    return []
+  }
+  return basis.reasoning.research_claims.map((claim) => ({
+    claim,
+    sources: sources.filter((s) => claim.source_ids.includes(s.id)),
+    references: refs.filter((r) => claim.case_refs?.includes(r.id)),
+  }))
+}
+
 /** Minimum explainability, not a scientific correctness test. Never silently bill an empty answer. */
 export function hasDecisionReasoning(raw: unknown): boolean {
   if (!raw || typeof raw !== 'object') return false
@@ -277,12 +378,13 @@ export function scientificBasisText(basis?: ScientificBasis): string {
     ...reasoning.referral_triggers,
     'ارتباط ادعا و منبع (تطابق معنایی خودکار تأیید نشده است):',
     ...(reasoning.research_claims ?? []).map(
-      (c) => `${c.statement} [${c.source_ids.join('، ')}]؛ محدودیت این باغ: ${c.application_limit}`
+      (c) =>
+        `${c.statement} [${c.source_ids.join('، ')}]؛ محدودیت این باغ: ${c.application_limit}${c.decision_impact ? `؛ اثر بر پاسخ: ${c.decision_impact}` : ''}${c.case_refs?.length ? `؛ داده پرونده: ${c.case_refs.map((id) => caseReferenceLabel(id) ?? 'مرجع نامشخص').join('، ')}` : ''}`
     ),
     'منابع ارجاع‌شده (ارجاع، اثبات تشخیص نیست):',
     ...basis.sources.map(
       (s) =>
-        `${s.source_title} (${s.published_label})\n${s.url}\nبررسی: ${s.checked_at}؛ دامنه: ${s.region}\nمحدودیت: ${s.limitations}\n${studyDetailsText(RESEARCH.records.find((r) => r.id === s.id && r.url === s.url)?.study)}`
+        `${s.source_title} (${s.published_label})\n${s.url}\nبررسی: ${s.checked_at || 'تاریخ قابل تأیید ثبت نشده'}؛ دامنه: ${s.region}\nمحدودیت: ${s.limitations}\n${studyDetailsText(RESEARCH.records.find((r) => r.id === s.id && r.url === s.url)?.study)}`
     ),
   ].join('\n')
 }

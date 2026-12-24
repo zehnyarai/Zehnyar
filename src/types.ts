@@ -12,6 +12,7 @@ export type Page =
   | 'market'
   | 'settings'
   | 'install'
+  | 'trust'
 export interface User {
   id: string
   name: string

@@ -1,3 +1,4 @@
+import GrowerDesk from '../components/GrowerDesk'
 import {
   ArrowLeft,
   BookOpen,
@@ -19,8 +20,8 @@ import PistachioMark from '../components/PistachioMark'
 
 const FEATURES = [
   {
-    title: 'اسکن هوشمند آفت',
-    text: 'ثبت عکس از همه بخش‌های درخت؛ بررسی شواهد، احتمال‌ها و اقدام بعدی با پاسخ علمی',
+    title: 'بررسی عکس درخت',
+    text: 'ثبت عکس از همه بخش‌های درخت؛ بررسی شواهد، احتمال‌ها و اقدام بعدی همراه منبع و محدودیت',
     icon: Bug,
     color: 'red',
     page: 'analysis',
@@ -34,7 +35,7 @@ const FEATURES = [
   },
   {
     title: 'دیوار تجربه',
-    text: 'تجارب عملی باغداران پسته — یاد بگیرید و تجربه خود را با زمینه و محدودیت‌هایش ثبت کنید',
+    text: 'تجربه خود را با زمینه و محدودیت ثبت کنید؛ در نسخه دستگاه، نوشته‌ها خصوصی می‌مانند',
     icon: Users,
     color: 'blue',
     page: 'community',
@@ -102,11 +103,11 @@ export default function Dashboard({ ctx }: { ctx: AppContext }) {
         )}
         <div className="hero-actions">
           <button className="button primary" onClick={() => ctx.startAnalysis()}>
-            شروع اسکن آفت
+            ثبت و بررسی عکس
             <ArrowLeft size={19} />
           </button>
-          <button className="button secondary" onClick={() => ctx.navigate('community')}>
-            مشاهده تجارب
+          <button className="button secondary" onClick={() => ctx.navigate('trust')}>
+            قبل از اولین بررسی
           </button>
         </div>
         <div className="hero-caption">
@@ -114,6 +115,7 @@ export default function Dashboard({ ctx }: { ctx: AppContext }) {
           پستینو · برای باغداران سراسر ایران
         </div>
       </section>
+      <GrowerDesk ctx={ctx} />
       <section className="reference-features" aria-label="امکانات پستینو">
         {FEATURES.map((f) => (
           <button className="reference-feature" key={f.page} onClick={() => ctx.navigate(f.page)}>
@@ -133,10 +135,13 @@ export default function Dashboard({ ctx }: { ctx: AppContext }) {
           <ShieldCheck size={17} /> بدون درصد دقت ساختگی و بدون تشخیص قطعی از عکس
         </span>
         <span>
-          <ShieldCheck size={17} /> منبع هر عدد و هر راهنما مشخص است
+          <ShieldCheck size={17} /> منبع و حدود کاربرد را پیش از تصمیم بررسی کنید
         </span>
         <span>
-          <ShieldCheck size={17} /> از ثبت باغ تا برداشت، همه روی همین دستگاه
+          <ShieldCheck size={17} />{' '}
+          {IS_STANDALONE
+            ? 'ذخیره روی دستگاه؛ تحلیل آنلاین با رضایت شما'
+            : 'پرونده سروری؛ تحلیل آنلاین با رضایت شما'}
         </span>
       </section>
       <section className="garden-shortcuts">

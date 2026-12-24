@@ -221,6 +221,102 @@ describe('device-direct vision (owner key)', () => {
     expect(body.contents[0].parts.some((p) => p.inlineData?.data === '/9j/4AAQSkZJRg==')).toBe(true)
     expect(body.generationConfig.responseJsonSchema).toBeTruthy()
   })
+  it('uses a study to limit a photo conclusion and rejects nonexistent laboratory evidence', async () => {
+    saveDirectSettings('gemini-2.5-flash', 'AIzaSyExampleExampleExample123')
+    const claim = {
+      statement: 'بررسی قارچ به تأیید میدانی نیاز دارد.',
+      source_ids: ['iran-trunk-pathogens-2026'],
+      application_limit: 'عکس این باغ اثبات عامل بیماری نیست.',
+      case_refs: ['image:1'],
+      decision_impact:
+        'از عکس عامل قارچی را قطعی نمی‌دانم؛ بازدید و نمونه‌برداری شرط نتیجه‌گیری است.',
+    }
+    const decision_reasoning = {
+      ...reasoningFixture,
+      research_ids: claim.source_ids,
+      research_claims: [claim],
+    }
+    const calls = stub(geminiReply({ ...photo, decision_reasoning }))
+    const result = await analyzePhotosDirect(['data:image/jpeg;base64,AAAA'], EMPTY_CONTEXT, {
+      tree_part: 'شاخه و تنه',
+      notes: 'سرخشکیدگی و شانکر',
+    })
+    expect(result.scientific_basis?.reasoning.research_claims[0].decision_impact).toBe(
+      claim.decision_impact
+    )
+    expect(result.scientific_basis?.case_references?.some((r) => r.id === 'image:1')).toBe(true)
+    expect(String(calls[0].init.body)).toContain('case_references')
+    stub(
+      geminiReply({
+        ...photo,
+        decision_reasoning: {
+          ...decision_reasoning,
+          research_claims: [{ ...claim, case_refs: ['lab:ec'] }],
+        },
+      })
+    )
+    await expect(
+      analyzePhotosDirect(['data:image/jpeg;base64,AAAA'], EMPTY_CONTEXT, {
+        tree_part: 'شاخه و تنه',
+        notes: 'سرخشکیدگی و شانکر',
+      })
+    ).rejects.toThrow('پیوند ادعاهای پژوهشی')
+  })
+  it('applies a source to actual lab values without inventing photos or rewriting measured EC', async () => {
+    saveDirectSettings('gemini-2.5-flash', 'AIzaSyExampleExampleExample123')
+    const sample: LabInput = {
+      kind: 'soil',
+      values: { ec: 0 },
+      method: '1:5',
+      sample_date: '2026-10-01',
+      depth: '',
+      orchard_id: null,
+      notes: '',
+    }
+    const claim = {
+      statement: 'روش استخراج بر تفسیر اثر دارد.',
+      source_ids: ['soil-ec-method-texture-2022'],
+      application_limit: 'آستانه همگانی برای خاک این باغ تأیید نشده است.',
+      case_refs: ['lab:ec', 'sample:method'],
+      decision_impact: 'EC رقیق را ECe فرض نمی‌کنم؛ ابتدا روش سنجش کنترل شود.',
+    }
+    const decision_reasoning = {
+      ...reasoningFixture,
+      research_ids: claim.source_ids,
+      research_claims: [claim],
+    }
+    const answer = {
+      title: 'روش تفسیر خاک',
+      summary: claim.decision_impact,
+      decision_reasoning,
+      findings: [],
+      nutrition_considerations: [],
+      irrigation_considerations: [],
+      care_plan: [],
+      yield_quality_plan: [],
+      needed_tests: [],
+      limitations: ['نتایج ورودی مستقل تأیید نشده‌اند.'],
+      follow_up_questions: [],
+      knowledge_ids: [],
+    }
+    stub(geminiReply(answer))
+    const { result } = await interpretLabDirect(sample, EMPTY_CONTEXT)
+    expect(result.summary).toBe(claim.decision_impact)
+    expect(sample.values.ec).toBe(0)
+    expect(result.scientific_basis?.case_references?.some((r) => r.id.startsWith('image:'))).toBe(
+      false
+    )
+    stub(
+      geminiReply({
+        ...answer,
+        decision_reasoning: {
+          ...decision_reasoning,
+          research_claims: [{ ...claim, case_refs: ['image:1'] }],
+        },
+      })
+    )
+    await expect(interpretLabDirect(sample, EMPTY_CONTEXT)).rejects.toThrow('پیوند ادعاهای پژوهشی')
+  })
   it('rejects thin new scientific replies instead of presenting an empty paid report', async () => {
     saveDirectSettings('gemini-2.5-flash', 'AIzaSyExampleExampleExample123')
     const { decision_reasoning: _omitted, ...thin } = photo

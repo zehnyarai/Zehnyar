@@ -11,15 +11,16 @@ import type { Article } from './types'
 import reasoning from '../tests/fixtures/decision-reasoning.json'
 
 describe('auditable journal evidence, not a larger unqualified link list', () => {
-  it('ships twelve original journal studies with methods, explicit unknowns and traceable DOI', () => {
+  it('ships sixteen original journal studies with methods, explicit unknowns and traceable DOI', () => {
     const audited = RESEARCH.records.filter((r) => r.study)
-    expect(audited).toHaveLength(12)
-    expect(new Set(audited.map((r) => r.doi.toLowerCase())).size).toBe(12)
+    expect(audited).toHaveLength(16)
+    expect(new Set(audited.map((r) => r.doi.toLowerCase())).size).toBe(16)
     expect(new Set(RESEARCH.journal_audit.record_ids)).toEqual(new Set(audited.map((r) => r.id)))
     for (const r of audited) {
       expect(isDecisionEvidence(r)).toBe(true)
       expect(r.expert_reviewed).toBe(false)
-      expect(r.checked_at).toBe(RESEARCH.journal_audit.checked_at)
+      if (r.checked_at) expect(r.checked_at).toBe(RESEARCH.journal_audit.checked_at)
+      else expect(r.study!.review_scope).toContain('تاریخ دقیق')
       expect(r.study!.publication_type).toBe('journal-article')
       for (const key of [
         'journal',
@@ -62,7 +63,7 @@ describe('auditable journal evidence, not a larger unqualified link list', () =>
     expect(basis.sources).toEqual([])
     expect(basis.supplied_source_ids).toEqual([])
     // They remain visible as background in the research library, not silently erased.
-    expect(searchResearch('')).toHaveLength(39)
+    expect(searchResearch('')).toHaveLength(43)
   })
   it('provides study context to actual reasoning packets and text export', () => {
     const pack = selectEvidence({ notes: 'پتاسیم آزمایش برگ' })

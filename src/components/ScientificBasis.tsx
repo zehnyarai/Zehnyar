@@ -1,7 +1,7 @@
 import StudyDetails from './StudyDetails'
 import { BookOpen, ExternalLink } from 'lucide-react'
 import type { ScientificBasis as Basis } from '../evidence'
-import { SCIENCE_NOTICE } from '../evidence'
+import { SCIENCE_NOTICE, linkedResearchClaims } from '../evidence'
 import { RESEARCH, ACCESS_LABELS, EVIDENCE_LABELS } from '../research'
 import { fa, persianDate } from '../api'
 import { CheckList } from './ui'
@@ -89,6 +89,19 @@ export default function ScientificBasis({ basis }: { basis?: Basis }) {
               .map((claim, index) => (
                 <article className="evidence-source" key={index}>
                   <p>{claim.statement}</p>
+                  {linkedResearchClaims(basis)
+                    .filter((item) => item.claim === claim)
+                    .map((item) => (
+                      <div className="claim-case-link" key={index}>
+                        <p>
+                          <strong>اثر بر جمع‌بندی یا بررسی بعدی: </strong>
+                          {item.claim.decision_impact}
+                        </p>
+                        <small>
+                          داده‌های همین درخواست: {item.references.map((r) => r.label).join('؛ ')}
+                        </small>
+                      </div>
+                    ))}
                   <p>
                     <strong>حد کاربرد در این باغ: </strong>
                     {claim.application_limit}

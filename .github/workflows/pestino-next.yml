@@ -1,0 +1,146 @@
+name: Pestino Next - separate Android installer
+on:
+  push:
+    branches: [arena/e819b607-zehnyar]
+permissions:
+  contents: read
+concurrency:
+  group: pestino-next-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      signed: ${{ steps.plan.outputs.signed }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        name: Distinguish unsigned compilation from a signed delivery
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          from tools.next_signing import source_digest
+          identity = json.loads(Path('android/next-signing-identity.json').read_text())
+          assert identity['package_id'] == 'ir.pestino.app.next'
+          record = Path('installers/next/SIGNING.json')
+          signed = False
+          if record.exists():
+              data = json.loads(record.read_text())
+              signed = data['source_digest'] == source_digest() and data['certificate_sha256'] == identity['certificate_sha256']
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('signed=' + str(signed).lower() + '\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              f.write('## Separate package: ir.pestino.app.next\n' + ('Signed candidate available; verifying actual installer.' if signed else 'Compilation only. NOT an installable delivery until owner-local signing and subsequent emulator checks pass.'))
+          PY
+  compile:
+    needs: plan
+    if: needs.plan.outputs.signed != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build all current standalone assets for the separate application
+        env:
+          PESTINO_ANDROID_EDITION: next
+        run: npm ci && npm run android:standalone
+      - run: bash tools/prepare-android-sdk.sh
+      - name: Compile unsigned APK (no signing key in CI)
+        working-directory: android
+        run: ./gradlew :app:assembleRelease -PpestinoNext=true --no-daemon --stacktrace
+      - name: Align and stage unsigned compiler output for owner-local signing
+        run: |
+          mkdir -p installers/.next-build
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -P 16 -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk installers/.next-build/aligned-unsigned.apk
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging installers/.next-build/aligned-unsigned.apk > installers/.next-build/package-info.txt
+          grep -q "name='ir.pestino.app.next'" installers/.next-build/package-info.txt
+          grep -q "application-label:'پستینو نو'" installers/.next-build/package-info.txt
+          cp "$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" installers/.next-build/apksigner.jar
+          python3 - <<'PY'
+          import hashlib, json, os, zipfile
+          from pathlib import Path
+          from tools.next_signing import source_digest
+          path = Path('installers/.next-build/aligned-unsigned.apk')
+          with zipfile.ZipFile(path) as apk:
+              config = json.loads(apk.read('assets/capacitor.config.json'))
+              assert config['appId'] == 'ir.pestino.app.next' and not config.get('server', {}).get('url')
+          Path('installers/.next-build/BUILD.json').write_text(json.dumps({'package_id':'ir.pestino.app.next', 'source_commit':os.environ['GITHUB_SHA'], 'source_digest':source_digest(), 'unsigned_sha256':hashlib.sha256(path.read_bytes()).hexdigest()}, indent=2)+'\n')
+          PY
+      - name: Retain only temporary non-installable output on the same session branch
+        run: |
+          git diff --quiet -- src public android tools capacitor.config.ts package.json package-lock.json
+          test "$(git ls-remote origin refs/heads/arena/e819b607-zehnyar | cut -f1)" = "$GITHUB_SHA"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add installers/.next-build
+          git commit -m 'Stage unsigned separate-package build for offline owner signing [skip ci]'
+          git push origin arena/e819b607-zehnyar
+  verify-install:
+    needs: plan
+    if: needs.plan.outputs.signed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [24, 35]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: bash tools/prepare-android-sdk.sh
+      - name: Verify actual signature, package, source digest and standalone content
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, subprocess, zipfile
+          from pathlib import Path
+          from tools.next_signing import source_digest
+          identity = json.loads(Path('android/next-signing-identity.json').read_text())
+          record = json.loads(Path('installers/next/SIGNING.json').read_text())
+          assert identity['package_id'] == record['package_id'] == 'ir.pestino.app.next'
+          assert record['source_digest'] == source_digest()
+          apk = Path('installers/next') / record['apk_name']
+          assert hashlib.sha256(apk.read_bytes()).hexdigest() == record['apk_sha256']
+          tools = Path(os.environ['ANDROID_HOME']) / 'build-tools/36.0.0'
+          text = subprocess.check_output([str(tools/'apksigner'), 'verify', '--verbose', '--print-certs', str(apk)], text=True)
+          assert 'Signer #1 certificate SHA-256 digest: ' + identity['certificate_sha256'] in text
+          assert 'Verified using v2 scheme (APK Signature Scheme v2): true' in text
+          subprocess.run([str(tools/'zipalign'), '-c', '-P', '16', '4', str(apk)], check=True)
+          package = subprocess.check_output([str(tools/'aapt'), 'dump', 'badging', str(apk)], text=True)
+          assert "name='ir.pestino.app.next'" in package and "versionName='0.9.0'" in package
+          with zipfile.ZipFile(apk) as z:
+              cfg = json.loads(z.read('assets/capacitor.config.json'))
+              assert cfg['appId'] == 'ir.pestino.app.next' and not cfg.get('server', {}).get('url')
+              assert 'classes.dex' in z.namelist()
+          PY
+      - name: Allow emulator acceleration
+        run: sudo chmod 666 /dev/kvm
+      - name: Install next to archived 0.8.1 and verify rendered current UI
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          emulator-boot-timeout: 300
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
+          disable-animations: true
+          script: bash tools/check-next-install.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pestino-next-install-api-${{ matrix.api }}
+          path: native-next-output/
+          retention-days: 14

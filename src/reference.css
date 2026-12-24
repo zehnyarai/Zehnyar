@@ -3442,3 +3442,412 @@ body {
   margin-inline: 0;
   line-height: 1.9;
 }
+
+/* Task-first home: real orchard records, not simulated advice or live alerts. */
+.grower-desk,
+.trust-page {
+  max-width: 1100px;
+  margin: 32px auto;
+  padding-inline: 24px;
+  color: #23493e;
+}
+.desk-heading,
+.desk-onboarding,
+.grower-desk > footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.desk-heading h2 {
+  font-size: 26px;
+  margin: 8px 0;
+  letter-spacing: -0.5px;
+}
+.desk-heading p,
+.desk-onboarding p {
+  color: #49685e;
+  margin: 6px 0;
+  line-height: 1.9;
+  font-size: 14px;
+}
+.desk-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #176452;
+}
+.desk-heading label {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  min-width: 220px;
+}
+.desk-heading select {
+  width: 100%;
+  min-height: 48px;
+  font-size: 14px;
+  background: white;
+}
+.desk-readiness {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  border: 1px solid #cce2ef;
+  background: #f0f8fc;
+  padding: 16px 20px;
+  border-radius: 14px;
+  margin: 20px 0;
+  color: #244f69;
+}
+.desk-readiness strong,
+.desk-readiness div > span {
+  display: block;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.desk-readiness div > span {
+  font-size: 13px;
+}
+.desk-state {
+  flex: 0 0 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #476f86;
+  margin-top: 8px;
+}
+.desk-state.review {
+  background: #98611d;
+}
+.desk-state.off {
+  background: #677a82;
+}
+.desk-onboarding {
+  padding: 20px 24px;
+  border: 1px dashed #91bdad;
+  background: #f4faf7;
+  border-radius: 16px;
+  margin-bottom: 20px;
+}
+.desk-onboarding .button {
+  flex-shrink: 0;
+  min-height: 48px;
+}
+.desk-grid,
+.trust-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.desk-panel,
+.trust-facts article {
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #dce8e2;
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 5px 18px #123f3305;
+}
+.desk-panel-title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.desk-panel-title h3 {
+  font-size: 16px;
+  margin: 0;
+}
+.desk-panel-title > span {
+  margin-inline-start: auto;
+  font-size: 12px;
+  color: #4b675e;
+}
+.desk-empty {
+  color: #50685f;
+  font-size: 14px;
+  line-height: 2;
+  padding: 20px 0;
+  margin: 0;
+}
+.desk-empty p {
+  margin: 6px 0;
+}
+.desk-task-list {
+  list-style: none;
+  margin: 14px 0;
+  padding: 0;
+}
+.desk-task-list li + li {
+  border-top: 1px solid #e1eae5;
+}
+.desk-task-list button,
+.desk-last-report {
+  display: flex;
+  width: 100%;
+  gap: 12px;
+  text-align: right;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  padding: 14px 4px;
+  align-items: center;
+}
+.desk-task-list button:hover,
+.desk-last-report:hover {
+  background: #f2f8f5;
+}
+.desk-task-list button > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.desk-task-list strong,
+.desk-task-list small {
+  display: block;
+  overflow-wrap: anywhere;
+  line-height: 1.9;
+}
+.desk-task-list strong {
+  font-size: 14px;
+}
+.desk-task-list small,
+.desk-task-list button > span:last-child {
+  font-size: 12px;
+  color: #51695f;
+}
+.desk-task-list button > .desk-overdue {
+  color: #8a4821;
+}
+.desk-last-report {
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 14px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.desk-last-report strong {
+  font-size: 16px;
+}
+.desk-last-report > span,
+.desk-last-report small {
+  font-size: 13px;
+}
+.desk-last-report small {
+  color: #345b70;
+  background: #eff7fb;
+  padding: 5px 10px;
+  border-radius: 8px;
+}
+.desk-open {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: #176452;
+}
+.grower-desk .text-button,
+.trust-page .text-button {
+  min-height: 44px;
+  font-size: 14px;
+  white-space: normal;
+  line-height: 1.8;
+}
+.grower-desk > footer {
+  margin-top: 16px;
+  font-size: 13px;
+  color: #50685f;
+}
+.trust-page-hero {
+  padding: 32px;
+  border: 1px solid #d4e9e3;
+  border-radius: 22px;
+  background: linear-gradient(115deg, #eef9f3, #edf6fd);
+  margin-bottom: 24px;
+}
+.trust-page h1 {
+  font-size: 30px;
+  margin: 14px 0;
+}
+.trust-page p,
+.trust-page li {
+  font-size: 15px;
+  line-height: 2;
+  color: #3d5b50;
+  overflow-wrap: anywhere;
+}
+.trust-pilot {
+  display: inline-block;
+  font-size: 13px;
+  line-height: 1.9;
+  padding: 7px 12px;
+  background: #fff;
+  border: 1px solid #d1e1da;
+  border-radius: 10px;
+}
+.trust-page h2 {
+  font-size: 19px;
+  line-height: 1.9;
+}
+.trust-page summary {
+  cursor: pointer;
+  font-size: 14px;
+  padding-block: 12px;
+  min-height: 44px;
+  line-height: 1.9;
+}
+.trust-page details {
+  border-block: 1px solid #dce8e2;
+}
+.trust-boundaries {
+  border-top: 1px solid #dce8e2;
+  margin-top: 32px;
+  padding: 16px 8px;
+}
+.trust-boundaries ol {
+  padding-inline-start: 24px;
+}
+.trust-boundaries li {
+  padding: 8px 0;
+}
+@media (max-width: 700px) {
+  .reference-home .reference-hero {
+    padding-block: 28px;
+  }
+  .reference-home .hero-actions {
+    margin-top: 22px;
+  }
+  .grower-desk,
+  .trust-page {
+    padding-inline: 16px;
+    margin-block: 24px;
+  }
+  .desk-heading,
+  .desk-onboarding,
+  .grower-desk > footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .desk-heading h2 {
+    font-size: 23px;
+  }
+  .desk-heading label {
+    min-width: 0;
+  }
+  .desk-grid,
+  .trust-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .desk-panel,
+  .trust-facts article,
+  .trust-page-hero {
+    padding: 20px;
+  }
+  .trust-page h1 {
+    font-size: 26px;
+  }
+  .desk-task-list button {
+    flex-wrap: wrap;
+  }
+}
+
+/* One collapsed evidence entry; no new top-level home cards or mandatory fields. */
+.iran-assessment {
+  border: 1px solid #d7e6df;
+  background: #fff;
+  border-radius: 12px;
+  margin-block: 18px;
+  padding: 0 18px;
+  color: #294e40;
+}
+.iran-assessment > summary,
+.iran-assessment-sources > summary {
+  cursor: pointer;
+  min-height: 48px;
+  padding-block: 12px;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.iran-assessment p,
+.iran-assessment li {
+  font-size: 14px;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+.iran-assessment h3 {
+  font-size: 17px;
+}
+.iran-assessment h4 {
+  font-size: 14px;
+}
+.iran-assessment-choice {
+  display: grid;
+  gap: 6px;
+  max-width: 360px;
+  font-size: 13px;
+}
+.iran-assessment select {
+  min-height: 48px;
+  width: 100%;
+  font-size: 14px;
+}
+.iran-assessment ul {
+  padding-inline-start: 22px;
+}
+.iran-assessment-limit {
+  background: #f0f7fb;
+  border-inline-start: 3px solid #568aa4;
+  border-radius: 7px;
+  padding: 12px;
+}
+.iran-assessment-sources {
+  border-top: 1px solid #d7e6df;
+  margin-top: 16px;
+}
+.iran-assessment-sources article {
+  border-bottom: 1px solid #e2ebe6;
+  padding-block: 8px 16px;
+}
+.iran-assessment-sources a {
+  display: inline-block;
+  padding-block: 10px;
+  min-height: 44px;
+  font-size: 13px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.iran-assessment-doi {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* Brief research implication in the answer, not another page or a bibliography wall. */
+.research-impact {
+  padding: 12px 14px;
+  margin-block: 14px;
+  border-inline-start: 3px solid #458e87;
+  border-radius: 10px;
+  background: #f0f8f6;
+  color: #244e42;
+}
+.research-impact strong,
+.research-impact p,
+.claim-case-link p {
+  font-size: 14px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.research-impact small,
+.research-impact-gap,
+.claim-case-link small {
+  font-size: 12px;
+  line-height: 1.9;
+  color: #496559;
+  overflow-wrap: anywhere;
+}
+.claim-case-link {
+  border-inline-start: 2px solid #d1e4db;
+  padding-inline-start: 12px;
+}

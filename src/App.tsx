@@ -21,7 +21,8 @@ import {
   Wallet,
   X,
 } from 'lucide-react'
-import { IS_STANDALONE } from './config'
+import { APP_VERSION, IS_STANDALONE } from './config'
+import Trust from './pages/Trust'
 import PistachioMark from './components/PistachioMark'
 import { api, errorMessage, fa } from './api'
 import type { AppContext, Article, Bootstrap, Knowledge, Orchard, Page, Report } from './types'
@@ -58,6 +59,7 @@ const paths: Record<Page, string> = {
   knowledge: '/knowledge',
   settings: '/settings',
   install: '/install',
+  trust: '/trust',
 }
 const NAV = [
   { id: 'dashboard', label: 'خانه', icon: Home },
@@ -424,6 +426,7 @@ export default function App() {
             </div>
           ))}
         {page === 'install' && <Install ctx={ctx} />}
+        {page === 'trust' && <Trust ctx={ctx} />}
       </main>
       <footer className="reference-footer" inert={!!modal}>
         <div>
@@ -433,12 +436,13 @@ export default function App() {
           </span>
           <p>
             {IS_STANDALONE
-              ? 'ذخیره محلی · بدون همگام‌سازی · پرداخت غیرفعال'
+              ? 'ذخیره محلی · بدون همگام‌سازی خودکار'
               : 'نسخه سروری آزمایشی · وضعیت سرویس‌ها را بررسی کنید'}
           </p>
         </div>
         <div>
-          <span>نسخهٔ ۰.۸.۱</span>
+          <span>نسخهٔ {APP_VERSION.replace(/\d/g, (n) => fa(Number(n)))} · پایلوت</span>
+          <button onClick={() => navigate('trust')}>شفافیت و حدود استفاده</button>
           <button onClick={() => setModal({ kind: 'privacy' })}>حریم خصوصی</button>
           <button onClick={() => setModal({ kind: 'help' })}>راهنما</button>
         </div>

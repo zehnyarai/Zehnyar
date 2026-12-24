@@ -1,3 +1,4 @@
+from .case_references import case_references
 from .orchard_context import OrchardProfile, PROFILE_KEYS, MANAGEMENT, context_from_db
 """Pestino API: authenticated data, conservative vision and verified billing.
 
@@ -236,7 +237,7 @@ class RequestSizeLimit:
 
 # Free analyses per 30-day period, matching the offline edition (see src/quota.ts).
 FREE_ANALYSES = 2
-app = FastAPI(title="Pestino API", version="0.8.2", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None)
+app = FastAPI(title="Pestino API", version="0.9.0", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None)
 app.add_middleware(RequestSizeLimit)
 
 
@@ -618,8 +619,9 @@ or image is insufficient, return no disease hypothesis, say so, request better i
 Use provided educational guides conservatively; not locally certified prescriptions.
 Output only JSON matching the supplied schema, no markdown, no extra fields."""
     pack = evidence_pack(context)
+    case_refs = case_references(context, len(images))
     system += "\n" + CONTRACT["instructions"] + "\nIran orchard policy: " + MANAGEMENT["policy"]
-    system += "\nCurated research context (not a diagnostic training dataset, not locally reviewed; farmer-context selection, not image identification): " + json.dumps(evidence_prompt(pack), ensure_ascii=False)
+    system += "\nCurated research context (not a diagnostic training dataset, not locally reviewed; farmer-context selection, not image identification): " + json.dumps(evidence_prompt(pack, case_refs), ensure_ascii=False)
     payload = {
         "model": model, "temperature": 0.1, "max_tokens": 8192,
         "response_format": {"type": "json_object"},
@@ -641,7 +643,7 @@ Output only JSON matching the supplied schema, no markdown, no extra fields."""
                 content = response.json()["choices"][0]["message"]["content"]
         parsed = VisionResult.model_validate_json(content)
         result = parsed.model_dump()
-        basis = scientific_basis(parsed.decision_reasoning, pack)
+        basis = scientific_basis(parsed.decision_reasoning, pack, case_refs)
         allowed_ids = {a["id"] for a in ARTICLES}
         result["knowledge_ids"] = [k for k in result["knowledge_ids"] if k in allowed_ids]
         for hypothesis in result['hypotheses']:

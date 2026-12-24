@@ -1,3 +1,4 @@
+import { dataPolicy } from '../trust'
 import { useRef, useState } from 'react'
 import { Download, HardDrive, ShieldCheck, Trash2, Upload } from 'lucide-react'
 import type { AppContext } from '../types'
@@ -25,16 +26,16 @@ export default function LocalSettings({ ctx }: { ctx: AppContext }) {
   return (
     <>
       <PageTitle
-        eyebrow="ساده، مستقل و بدون هزینه"
+        eyebrow="دفتر محلی؛ تحلیل آنلاین اختیاری"
         title="داده‌ها و پشتیبان"
-        subtitle="حساب میزبانی، کارت بانکی یا اشتراک لازم نیست."
-        action={<Badge tone="green">رایگان</Badge>}
+        subtitle="برای ثبت باغ و عکس بدون تحلیل، ورود اینترنتی لازم نیست."
+        action={<Badge tone="green">ذخیره محلی</Badge>}
       />
       <InfoBanner>
         <strong>ورود و ثبت‌نام لازم نیست.</strong> نه شماره همراه، نه کد پیامکی، نه ایمیل و نه رمز
-        عبور؛ همین حالا می‌توانید باغ و عکس‌ها را ثبت کنید. اطلاعات فقط روی همین دستگاه می‌ماند و
-        هیچ هزینه‌ای لازم نیست. تحلیل هوشمند عکس و آزمایش اختیاری است و از «پنل مدیر» راه‌اندازی
-        می‌شود؛ کاربران نیازی به تنظیم چیزی ندارند.
+        عبور؛ همین حالا می‌توانید باغ و عکس‌ها را بدون تحلیل ثبت کنید. {dataPolicy(true).storage}
+        تحلیل آنلاین پس از راه‌اندازی مدیر و رضایت شما، اطلاعات مرتبط را برای بررسی ارسال می‌کند؛
+        سهمیه و بسته‌ها را در «اعتبار من» ببینید.
       </InfoBanner>
       <section className="card local-settings-card">
         <h2>
@@ -47,6 +48,7 @@ export default function LocalSettings({ ctx }: { ctx: AppContext }) {
         <p className="muted">
           با حذف برنامه یا پاک‌کردن داده‌های مرورگر، اطلاعات محلی از بین می‌روند. قبل از این کار،
           فایل پشتیبان بگیرید. بین گوشی‌ها انتقال خودکار انجام نمی‌شود.
+          {dataPolicy(true).backup}
         </p>
         <div className="local-settings-actions">
           <button

@@ -29,14 +29,16 @@ test('boots at the project path without a single API call or payment/signup prom
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('./')
   await expect(page.getByRole('heading', { name: 'دستیار هوشمند باغداران پسته' })).toBeVisible()
-  await expect(page.getByText('ذخیره محلی · بدون همگام‌سازی · پرداخت غیرفعال')).toBeVisible()
+  await expect(page.getByText('ذخیره محلی · بدون همگام‌سازی خودکار')).toBeVisible()
   await expect(page.locator('.reference-features > button')).toHaveCount(4)
   await expect(page.locator('.reference-brand-mark svg')).toBeVisible()
   expect(calls).toEqual([])
   expect(errors).toEqual([])
   await page.goto('./#/settings')
   await expect(page.getByRole('heading', { name: 'داده‌ها و پشتیبان' })).toBeVisible()
-  await expect(page.getByText('کارت بانکی یا اشتراک لازم نیست', { exact: false })).toBeVisible()
+  await expect(
+    page.getByText('برای ثبت باغ و عکس بدون تحلیل، ورود اینترنتی لازم نیست', { exact: false })
+  ).toBeVisible()
   await expect(page.getByRole('button', { name: 'انتخاب این طرح' })).toHaveCount(0)
 })
 

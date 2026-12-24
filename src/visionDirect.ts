@@ -1,3 +1,4 @@
+import { caseReferences } from './caseReferences'
 import { IRAN_MANAGEMENT } from './orchardContext'
 /**
  * Direct device-to-Gemini screening with the owner's own API key.
@@ -1331,6 +1332,7 @@ export async function analyzePhotosDirect(
 ): Promise<AnalysisData> {
   const caseContext = { reported_by_farmer: context, ...details }
   const pack = selectEvidence(caseContext)
+  const caseRefs = caseReferences(caseContext, images.length)
   const answer: CallResult = await generateWithFallback({
     system:
       PHOTO_SYSTEM +
@@ -1341,7 +1343,7 @@ export async function analyzePhotosDirect(
       '\nEducational guides: ' +
       JSON.stringify(GUIDES) +
       '\nReported research summaries (context only): ' +
-      JSON.stringify(evidencePrompt(pack)),
+      JSON.stringify(evidencePrompt(pack, caseRefs)),
     schema: PHOTO_SCHEMA,
     payload: caseContext,
     images,
@@ -1369,7 +1371,14 @@ export async function analyzePhotosDirect(
   )
     throw new DirectError('پاسخ فاقد مشاهدهٔ قابل‌بررسی بود؛ اعتباری کم نشد.', 502)
   const result = sanitizePhotoResult(parsed, `${answer.provider}-direct-byo-key`)
-  result.scientific_basis = buildScientificBasis(raw.decision_reasoning, pack)
+  try {
+    result.scientific_basis = buildScientificBasis(raw.decision_reasoning, pack, caseRefs)
+  } catch {
+    throw new DirectError(
+      'پیوند ادعاهای پژوهشی با منبع و داده این درخواست معتبر نبود؛ اعتباری کم نشد.',
+      502
+    )
+  }
   return result
 }
 
@@ -1399,6 +1408,7 @@ export async function interpretLabDirect(
     iran_orchard_context: iranOrchardContext,
   }
   const pack = selectEvidence(payload)
+  const caseRefs = caseReferences(payload)
   const answer = await generateWithFallback({
     system:
       LAB_SYSTEM +
@@ -1409,7 +1419,7 @@ export async function interpretLabDirect(
       '\nEducational guides: ' +
       JSON.stringify(GUIDES) +
       '\nReported research summaries (context only): ' +
-      JSON.stringify(evidencePrompt(pack)),
+      JSON.stringify(evidencePrompt(pack, caseRefs)),
     schema: LAB_SCHEMA,
     payload,
   })
@@ -1429,11 +1439,20 @@ export async function interpretLabDirect(
   )
     throw new DirectError('پاسخ دریافتی منطق بررسی و پیگیری کافی نداشت؛ اعتباری کم نشد.', 502)
   const result = sanitizeLabResult(parsed, `${answer.provider}-direct-byo-key`)
+  let basis
+  try {
+    basis = buildScientificBasis(raw.decision_reasoning, pack, caseRefs)
+  } catch {
+    throw new DirectError(
+      'پیوند ادعاهای پژوهشی با منبع و داده این درخواست معتبر نبود؛ اعتباری کم نشد.',
+      502
+    )
+  }
   return {
     result: {
       ...result,
       model: answer.model,
-      scientific_basis: buildScientificBasis(raw.decision_reasoning, pack),
+      scientific_basis: basis,
     },
     units,
     calculations,

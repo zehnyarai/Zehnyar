@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "status": "configured",
+  "package_id": "ir.pestino.app.next",
+  "key_alias": "pestino-next-release",
+  "certificate_sha256": "7b1b951af31cad20b4c0577902863d2773d395cd52c684b34005792c684543da",
+  "mode": "owner-local-signing",
+  "legacy_install_upgrade_compatible": false
+}

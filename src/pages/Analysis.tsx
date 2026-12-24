@@ -374,7 +374,12 @@ export default function Analysis({
             </select>
           </label>
         </div>
-        <OrchardCare orchards={ctx.data.orchards} orchardId={orchard} stage={context.stage} />
+        <OrchardCare
+          orchards={ctx.data.orchards}
+          orchardId={orchard}
+          stage={context.stage}
+          assessment={{ part, symptoms: context.symptoms }}
+        />
         <fieldset className="symptoms-fieldset" disabled={busy}>
           <legend>چه نشانه‌هایی خودتان مشاهده کرده‌اید؟</legend>
           <div className="symptom-options">

@@ -1,3 +1,4 @@
+import ResearchImpact from './ResearchImpact'
 import OrchardContextDetails from './OrchardContextDetails'
 import { orchardContextText } from '../orchardContext'
 import OrchardCare from './OrchardCare'
@@ -223,7 +224,12 @@ export default function LabAI({
           ))}
         </select>
       </label>
-      <OrchardCare orchards={ctx.data.orchards} orchardId={orchardId} stage={stage} />
+      <OrchardCare
+        showAssessment={false}
+        orchards={ctx.data.orchards}
+        orchardId={orchardId}
+        stage={stage}
+      />
       <label className="consent-check">
         <input
           type="checkbox"
@@ -274,6 +280,7 @@ export default function LabAI({
             <Badge tone="amber">تفسیر احتمالی آزمایش</Badge>
           </header>
           <p>{result.result.summary}</p>
+          <ResearchImpact basis={result.result.scientific_basis} />
           <p className="expert-note">{EXPERT_CONSULT_NOTE}</p>
           <InfoBanner tone="warning">{result.result.disclaimer}</InfoBanner>
           <details>

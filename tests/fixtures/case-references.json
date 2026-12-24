@@ -1,0 +1,71 @@
+[
+  { "name": "empty", "context": {}, "images": 0, "ids": [] },
+  {
+    "name": "photo-and-farmer-not-measurements",
+    "context": {
+      "reported_by_farmer": { "symptoms": ["sticky"], "stage": "", "age": "" },
+      "notes": "پرسش باغدار"
+    },
+    "images": 2,
+    "ids": ["image:1", "image:2", "farmer:symptoms", "farmer:notes"]
+  },
+  {
+    "name": "zero-is-measured-unknown-method-is-not",
+    "context": {
+      "user_entered_laboratory": {
+        "kind": "soil",
+        "method": "unknown",
+        "values": { "ec": 0, "nitrogen": "1", "sar": null }
+      }
+    },
+    "images": 0,
+    "ids": ["lab:ec", "sample:kind"]
+  },
+  {
+    "name": "lab-not-photo",
+    "context": {
+      "user_entered_laboratory": {
+        "kind": "water",
+        "method": "water",
+        "sample_date": "2026-10-09",
+        "values": { "sodium": 12, "calcium": 0, "magnesium": false }
+      },
+      "reported_by_farmer": { "goal": "کیفیت آب" }
+    },
+    "images": 0,
+    "ids": [
+      "lab:calcium",
+      "lab:sodium",
+      "sample:kind",
+      "sample:method",
+      "sample:sample_date",
+      "farmer:goal"
+    ]
+  },
+  {
+    "name": "guide-not-observation",
+    "context": {
+      "iran_orchard_context": {
+        "stage_guide": { "stage": "گل‌دهی" },
+        "reported_orchard": {
+          "rootstock": "نامعلوم",
+          "age": 0,
+          "phenology": "گل‌دهی",
+          "phenology_date": "2026-05-01"
+        }
+      }
+    },
+    "images": 0,
+    "ids": ["orchard:rootstock", "orchard:age", "orchard:phenology", "orchard:phenology_date"]
+  },
+  {
+    "name": "ignore-generated-reference-metadata",
+    "context": {
+      "case_references": [{ "id": "lab:ec", "label": "fake" }],
+      "measurements": { "ec": 5 },
+      "stage_guide": { "soil": "test" }
+    },
+    "images": 0,
+    "ids": []
+  }
+]

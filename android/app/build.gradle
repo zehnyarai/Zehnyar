@@ -1,14 +1,18 @@
 apply plugin: 'com.android.application'
 
+// Opt-in side-by-side distribution: NEVER replaces the historical package.
+def nextEdition = providers.gradleProperty('pestinoNext').orNull == 'true'
+
 android {
     namespace = "ir.pestino.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "ir.pestino.app"
+        applicationId nextEdition ? "ir.pestino.app.next" : "ir.pestino.app"
+        manifestPlaceholders = [pestinoLabel: nextEdition ? "پستینو نو" : "پستینو"]
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 22
-        versionName "0.8.2"
+        versionCode 23
+        versionName "0.9.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

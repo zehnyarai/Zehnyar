@@ -2,6 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli'
 
 // Native production builds use the same HTTPS site as the API, keeping cookies
 // and requests first-party. Do not ship a localhost or a development URL.
+const nextEdition = process.env.PESTINO_ANDROID_EDITION === 'next'
 const standalone = process.env.VITE_APP_MODE === 'standalone'
 const publicUrl = process.env.CAPACITOR_SERVER_URL
 if (standalone && publicUrl) throw new Error('Standalone APK must not contain a remote server URL')
@@ -21,8 +22,8 @@ if (publicUrl) {
   }
 }
 const config: CapacitorConfig = {
-  appId: 'ir.pestino.app',
-  appName: 'پستینو',
+  appId: nextEdition ? 'ir.pestino.app.next' : 'ir.pestino.app',
+  appName: nextEdition ? 'پستینو نو' : 'پستینو',
   webDir: 'dist',
   ...(publicUrl ? { server: { url: publicUrl, cleartext: false } } : {}),
   android: { backgroundColor: '#f7faf8' },

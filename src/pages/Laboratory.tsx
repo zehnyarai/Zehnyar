@@ -1,3 +1,4 @@
+import IranAssessment from '../components/IranAssessment'
 import { useState } from 'react'
 import {
   ArrowLeft,
@@ -267,6 +268,7 @@ export default function Laboratory({ ctx }: { ctx: AppContext }) {
           </fieldset>
         </form>
       </section>
+      <IranAssessment context={{ labKind: kind }} />
       {result && (
         <section className="reference-card lab-result" aria-label="نتیجه بررسی آزمایش">
           <header>

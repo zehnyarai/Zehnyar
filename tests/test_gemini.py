@@ -337,15 +337,53 @@ def test_thin_scientific_reply_is_refunded_for_photo_and_lab(client, monkeypatch
 def test_laboratory_retrieval_uses_measurements_and_returns_registry_bound_sources(client, monkeypatch):
     register(client); enable(monkeypatch)
     result = lab_result()
-    result['decision_reasoning']['research_ids'] = ['iran-water-quality', 'made-up', 'iran-trunk-pathogens-2026']
-    result['decision_reasoning']['research_claims'] = [{'statement': 'کیفیت آب تنها با pH ارزیابی نمی‌شود.', 'source_ids': ['iran-water-quality', 'made-up'], 'application_limit': 'مطالعه مشاهده‌ای، آستانه عمومی این باغ را تعیین نمی‌کند.'}]
+    result['decision_reasoning']['research_ids'] = ['iran-water-quality']
+    result['decision_reasoning']['research_claims'] = [{'statement': 'کیفیت آب تنها با pH ارزیابی نمی‌شود.', 'source_ids': ['iran-water-quality'], 'case_refs': ['lab:ph', 'lab:ec'], 'decision_impact': 'کیفیت آب را فقط از pH نتیجه نمی‌گیرم؛ یون‌ها و محدودیت روش باید بررسی شوند.', 'application_limit': 'مطالعه مشاهده‌ای، آستانه عمومی این باغ را تعیین نمی‌کند.'}]
     def inspect(payload):
         system = payload['systemInstruction']['parts'][0]['text']
         assert 'iran-water-quality' in system and 'checked_at' in system and 'publisher-abstract' in system
         assert 'discriminating_checks' in system
+        assert 'case_references' in system and 'lab:ec' in system
     provider_mock(monkeypatch, result, inspect=inspect)
     response = client.post('/api/lab-analyses', json={'sample': lab_input(), 'consent': True})
     assert response.status_code == 201, response.text
     basis = response.json()['result']['scientific_basis']
     assert [s['id'] for s in basis['sources']] == ['iran-water-quality']
     assert not basis['live_search'] and not basis['locally_validated']
+
+
+def test_photo_case_linkage_is_returned_and_nonexistent_measurements_are_refunded(client, monkeypatch):
+    register(client); enable(monkeypatch)
+    result = sample_report()
+    for key in ['provider', 'disclaimer', 'knowledge_version']:
+        result.pop(key)
+    claim = {'statement': 'جداسازی قارچ به تنهایی اثبات عامل نیست.', 'source_ids': ['iran-trunk-pathogens-2026'], 'case_refs': ['image:1'], 'decision_impact': 'تشخیص عامل از عکس قطعی نیست؛ نمونه‌برداری و بررسی موضعی لازم است.', 'application_limit': 'این باغ در مطالعه بررسی نشده است.'}
+    result['decision_reasoning'].update(research_ids=claim['source_ids'], research_claims=[claim])
+    def inspect(payload):
+        system = payload['systemInstruction']['parts'][0]['text']
+        assert 'case_references' in system and 'image:1' in system
+        required = payload['generationConfig']['responseJsonSchema']['$defs']['ResearchClaim']['required']
+        assert 'case_refs' in required and 'decision_impact' in required
+    provider_mock(monkeypatch, result, inspect=inspect)
+    # Explicit branch symptoms select the relevant source; not inference from an image.
+    def request():
+        return client.post('/api/analyses', files={'image': ('branch.jpg', photo(), 'image/jpeg')}, data={'tree_part': 'شاخه و تنه', 'notes': 'سرخشکیدگی و شانکر', 'consent': 'true'})
+    response = request()
+    assert response.status_code == 201, response.text
+    basis = response.json()['data']['scientific_basis']
+    assert basis['case_linkage'] == 'structural-only'
+    assert basis['reasoning']['research_claims'][0]['decision_impact'] == claim['decision_impact']
+    before = client.get('/api/bootstrap').json()['usage']['used']
+    claim['case_refs'] = ['lab:ec']
+    provider_mock(monkeypatch, result)
+    assert request().status_code == 502
+    assert client.get('/api/bootstrap').json()['usage']['used'] == before
+
+
+def test_lab_invented_photo_reference_is_refunded(client, monkeypatch):
+    register(client); enable(monkeypatch)
+    result = lab_result()
+    result['decision_reasoning'].update(research_ids=['iran-water-quality'], research_claims=[{'statement': 'کیفیت آب نیازمند تفسیر همراه یون‌هاست.', 'source_ids': ['iran-water-quality'], 'case_refs': ['image:1'], 'decision_impact': 'از pH تنها درباره کیفیت آب نتیجه نمی‌گیرم.', 'application_limit': 'حد ایمنی این باغ را مشخص نمی‌کند.'}])
+    provider_mock(monkeypatch, result)
+    assert client.post('/api/lab-analyses', json={'sample': lab_input(), 'consent': True}).status_code == 502
+    assert client.get('/api/bootstrap').json()['usage']['used'] == 0

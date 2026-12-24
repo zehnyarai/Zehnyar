@@ -1,3 +1,4 @@
+from .case_references import case_references
 from .orchard_context import MANAGEMENT, context_from_db
 """Private Gemini laboratory interpretation; measured inputs are not image findings."""
 import json
@@ -88,12 +89,13 @@ Mention uncertainty and the need for local expert review. Guides are educational
     payload = {"user_entered_laboratory": measured, "server_calculations": computed, "reported_by_farmer": context, "orchard": orchard}
     system += "\nIran orchard policy: " + MANAGEMENT["policy"]
     pack = evidence_pack(payload)
-    system += "\n" + CONTRACT["instructions"] + "\nDated scientific context: " + json.dumps(evidence_prompt(pack), ensure_ascii=False)
+    case_refs = case_references(payload)
+    system += "\n" + CONTRACT["instructions"] + "\nDated scientific context: " + json.dumps(evidence_prompt(pack, case_refs), ensure_ascii=False)
     try:
         text = await gemini.generate_content(model, key, system + "\nEducational guides: " + json.dumps(guides, ensure_ascii=False), payload, require_reasoning_schema(LabResult.model_json_schema()))
         parsed = LabResult.model_validate_json(text)
         result = parsed.model_dump()
-        basis = scientific_basis(parsed.decision_reasoning, pack)
+        basis = scientific_basis(parsed.decision_reasoning, pack, case_refs)
         # This is a conservative guard, not a scientific safety certification.
         prose = json.dumps({k: v for k, v in result.items() if k != "knowledge_ids"}, ensure_ascii=False)
         if re.search(r"\d[\d.,٫٬]*\s*(?:میلی[\s‌-]?لیتر|سی[\s‌-]?سی|کیلو[\s‌-]?گرم|گرم|گرام|لیتر|kg\b|g\b|ml\b|ppm\b|mg\s*/\s*(?:L|kg)\b|[%٪])", prose, re.IGNORECASE):

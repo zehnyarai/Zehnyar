@@ -15,7 +15,7 @@ test('reference header and every new screen are responsive and navigable', async
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('./')
   await expect(page.getByRole('heading', { name: 'دستیار هوشمند باغداران پسته' })).toBeVisible()
-  await page.getByRole('button', { name: 'شروع اسکن آفت', exact: true }).click()
+  await page.getByRole('button', { name: 'ثبت و بررسی عکس', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'اسکن و تشخیص احتمال آفت' })).toBeVisible()
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: 'باز کردن منو' }).click()
@@ -171,7 +171,7 @@ test('dated research library works offline and distinguishes source evidence fro
 }) => {
   await page.goto('./#/knowledge')
   await page.getByRole('button', { name: 'پژوهش و نوآوری', exact: true }).click()
-  await expect(page.locator('.research-card')).toHaveCount(39)
+  await expect(page.locator('.research-card')).toHaveCount(43)
   await page.setViewportSize({ width: 390, height: 844 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.getByLabel('جستجوی پژوهش پسته').fill('آفلاتوکسین')
@@ -188,7 +188,7 @@ test('dated research library works offline and distinguishes source evidence fro
   await page.context().setOffline(true)
   await page.reload()
   await page.getByRole('button', { name: 'پژوهش و نوآوری', exact: true }).click()
-  await expect(page.locator('.research-card')).toHaveCount(39)
+  await expect(page.locator('.research-card')).toHaveCount(43)
 })
 
 test('offline edition offers on-device key activation and refuses to fake analysis', async ({

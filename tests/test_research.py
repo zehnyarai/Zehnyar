@@ -4,9 +4,9 @@ from server.research import DATA, evidence_pack
 
 
 def test_registry_has_traceable_dates_and_no_local_certification():
-    assert len(DATA['records']) == 39
+    assert len(DATA['records']) == 43
     assert DATA['reviewed_by_local_expert'] is False
-    assert len({r['id'] for r in DATA['records']}) == 39
+    assert len({r['id'] for r in DATA['records']}) == 43
     for r in DATA['records']:
         assert r['url'].startswith('https://')
         assert r['expert_reviewed'] is False
@@ -71,14 +71,17 @@ def test_selective_refresh_is_not_a_fake_full_recheck():
 def test_journal_studies_have_methods_outcomes_limits_and_real_identifiers():
     from server.research import is_decision_evidence
     audited = [r for r in DATA['records'] if r.get('study')]
-    assert len(audited) == 12
+    assert len(audited) == 16
     assert {r['id'] for r in audited} == set(DATA['journal_audit']['record_ids'])
-    assert len({r['doi'].lower() for r in audited}) == 12
+    assert len({r['doi'].lower() for r in audited}) == 16
     for r in audited:
         study = r['study']
         assert is_decision_evidence(r)
         assert study['publication_type'] == 'journal-article'
-        assert r['checked_at'] == DATA['journal_audit']['checked_at']
+        if r['checked_at']:
+            assert r['checked_at'] == DATA['journal_audit']['checked_at']
+        else:
+            assert 'تاریخ دقیق' in study['review_scope']
         assert all(len(study[k]) > 10 for k in ['journal', 'design', 'population', 'duration', 'comparator', 'review_scope'])
         assert study['outcomes'] and study['required_context'] and study['not_established']
         assert r['expert_reviewed'] is False
@@ -119,3 +122,21 @@ def test_online_and_offline_knowledge_are_one_dataset_with_section_level_links()
         sections = [s for s in article['sections'] if s.get('research_ids')]
         assert sections
         assert all(set(s['research_ids']) <= set(article['research_ids']) for s in sections)
+
+
+def test_iran_orchard_assessment_sources_reach_real_server_reasoning_with_limits():
+    from server.research import is_decision_evidence
+    from server.scientific_evidence import evidence_prompt
+    cases = [('کائولین', 'iran-kaolin-psylla-field-2015'),
+             ('چاه آب زیرزمینی', 'iran-rafsanjan-groundwater-2012'),
+             ('افت عملکرد باغ بارده رفسنجان', 'iran-rafsanjan-mature-orchards-2019'),
+             ('برداشت اوحدی پوست‌گیری', 'iran-ohadi-hulling-2022')]
+    for notes, id_ in cases:
+        selected = evidence_pack({'notes': notes})
+        assert len(selected) <= 6
+        source = next(r for r in selected if r['id'] == id_)
+        assert source['checked_at'] == ''
+        assert 'تاریخ دقیق' in source['study']['review_scope']
+        assert is_decision_evidence(source) and not source['expert_reviewed']
+        prompt = next(r for r in evidence_prompt(selected)['records'] if r['id'] == id_)
+        assert prompt['study'] and prompt['limitations']

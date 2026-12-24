@@ -1,3 +1,4 @@
+import { IRAN_STUDY_IDS } from '../iranAssessment'
 import StudyDetails from './StudyDetails'
 import { useState } from 'react'
 import { BookOpen, Download, ExternalLink, FlaskConical, Search } from 'lucide-react'
@@ -17,8 +18,11 @@ export default function ResearchHub({ ctx }: { ctx: AppContext }) {
   const [query, setQuery] = useState(''),
     [topic, setTopic] = useState('all'),
     [recent, setRecent] = useState(false),
-    [structuredOnly, setStructuredOnly] = useState(false)
-  const rows = searchResearch(query, topic, recent).filter((r) => !structuredOnly || !!r.study)
+    [structuredOnly, setStructuredOnly] = useState(false),
+    [iranOnly, setIranOnly] = useState(false)
+  const rows = searchResearch(query, topic, recent).filter(
+    (r) => (!structuredOnly || !!r.study) && (!iranOnly || IRAN_STUDY_IDS.has(r.id))
+  )
   const topics = [...new Set(RESEARCH.records.map((r) => r.topic))]
   async function exportReport() {
     const text = [
@@ -42,7 +46,7 @@ export default function ResearchHub({ ctx }: { ctx: AppContext }) {
           `کاربرد محتاطانه: ${r.application}`,
           `حدود: ${r.limitations}`,
           `دسترسی: ${ACCESS_LABELS[r.access]}`,
-          `مرور منبع: ${r.checked_at}`,
+          `مرور منبع: ${r.checked_at || 'تاریخ قابل تأیید ثبت نشده'}`,
         ]
           .filter(Boolean)
           .join('\n')
@@ -79,9 +83,9 @@ export default function ResearchHub({ ctx }: { ctx: AppContext }) {
         پایگاه داده تشخیص عکس یا به‌روزرسانی زنده نیست.
       </InfoBanner>
       <p className="section-description">
-        افزودن شناسنامه‌ها: {RESEARCH.journal_audit.checked_at}. فقط همین مقاله‌ها در این مرحله مرور
-        شده‌اند؛ تاریخ‌های پیشین، بازبینی تازه نیستند. مقاله‌های بنیادی قدیمی نیز حفظ شده‌اند؛
-        جدیدتر بودن به‌تنهایی معیار اعتبار نیست.
+        شناسنامه‌ها حاصل مرورهای گزینشی‌اند؛ دامنه دسترسی و تاریخ هر منبع جداست. افزودن مقاله تازه،
+        بازبینی کل فهرست نیست. مقاله‌های بنیادی قدیمی نیز حفظ شده‌اند؛ جدیدتر بودن به‌تنهایی معیار
+        اعتبار نیست.
       </p>
       <div className="research-search reference-card">
         <label className="search-input">
@@ -109,6 +113,14 @@ export default function ResearchHub({ ctx }: { ctx: AppContext }) {
             onChange={(e) => setStructuredOnly(e.target.checked)}
           />
           <span>فقط مقاله‌های دارای شناسنامهٔ مطالعه</span>
+        </label>
+        <label className="consent-check">
+          <input
+            type="checkbox"
+            checked={iranOnly}
+            onChange={(e) => setIranOnly(e.target.checked)}
+          />
+          <span>فقط مطالعات منتخب باغ‌های ایران</span>
         </label>
         <label className="consent-check">
           <input type="checkbox" checked={recent} onChange={(e) => setRecent(e.target.checked)} />
@@ -152,7 +164,10 @@ export default function ResearchHub({ ctx }: { ctx: AppContext }) {
               </p>
               {r.doi && <p dir="ltr">DOI: {r.doi}</p>}
               <p>
-                {ACCESS_LABELS[r.access]} · مرور {persianDate(r.checked_at, { year: 'numeric' })}
+                {ACCESS_LABELS[r.access]} · مرور{' '}
+                {r.checked_at
+                  ? persianDate(r.checked_at, { year: 'numeric' })
+                  : 'تاریخ قابل تأیید ثبت نشده'}
               </p>
               <a href={r.url} target="_blank" rel="noreferrer" className="text-button">
                 <ExternalLink size={15} />

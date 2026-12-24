@@ -43,6 +43,7 @@ export interface ResearchRecord {
   finding: string
   application: string
   limitations: string
+  /** Empty when the exact review date cannot be substantiated. */
   checked_at: string
   expert_reviewed: boolean
 }

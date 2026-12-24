@@ -99,4 +99,20 @@ describe('every section opens in the standalone APK', { timeout: 30000 }, () => 
       expect(text()).not.toContain(CRASH)
     }
   })
+  it('opens honest trust information from home and keeps privacy transmission explicit', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await screen.findByRole('heading', { name: 'میز کار باغ شما' })
+    await user.click(screen.getByRole('button', { name: 'قبل از اولین بررسی' }))
+    await screen.findByRole('heading', { name: 'شفافیت و حدود پستینو' })
+    expect(location.hash).toBe('#/trust')
+    expect(text()).toContain('بدون تأیید علمی محلی')
+    expect(text()).toContain('تحلیل آنلاین راه‌اندازی نشده')
+    await user.click(screen.getByRole('button', { name: 'حریم خصوصی' }))
+    expect(screen.getByRole('dialog').textContent).toContain('پس از رضایت شما')
+    expect(screen.getByRole('dialog').textContent).not.toContain(
+      'هیچ عکس یا مشخصات باغی از این نسخه'
+    )
+    expect(text()).not.toContain(CRASH)
+  })
 })
