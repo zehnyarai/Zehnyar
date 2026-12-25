@@ -2,17 +2,6 @@ name: قرآن‌پژوهه Android APK
 
 on:
   workflow_dispatch:
-    inputs:
-      publish_release:
-        description: "Publish or update the mobile-latest prerelease"
-        required: true
-        default: false
-        type: boolean
-      commit_apk:
-        description: "Commit the built APK into release/ for direct pickup"
-        required: false
-        default: true
-        type: boolean
   push:
     paths:
       - "quran/static/**"
@@ -20,32 +9,19 @@ on:
       - ".github/workflows/zehnyar-apk.yml"
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: quran-apk-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-
-      - name: Bring the allowlisted heavy tafsir sources from the app data branch
-        # فقط طبری، قرطبی و المیزانِ نسخه‌دار دریافت می‌شوند؛ متنِ حذف‌شده در این بسته نیست.
-        continue-on-error: true
-        run: |
-          git fetch --no-tags --depth=1 origin arena/b44e7de5-zehnyar
-          mkdir -p quran/static/tafsir
-          for file in \
-            arabic-tabari-quran-com-api-1.1.json \
-            arabic-qurtubi-quran-com-api-1.1.json \
-            persian-mizan-furqan-2026.json; do
-            if git cat-file -e "FETCH_HEAD:static/tafsir/$file" 2>/dev/null; then
-              git show "FETCH_HEAD:static/tafsir/$file" > "quran/static/tafsir/$file"
-            else
-              echo "Optional pinned source not found: $file"
-            fi
-          done
-          ls -lh quran/static/tafsir
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -54,30 +30,23 @@ jobs:
           java-version: "17"
 
       - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Keep unreviewed full tafsir texts out of this installer
         run: |
-          set -uo pipefail
-          ok=""
-          for url in \
-            "https://services.gradle.org/distributions/gradle-8.7-bin.zip" \
-            "https://downloads.gradle.org/distributions/gradle-8.7-bin.zip"; do
-            for attempt in 1 2 3; do
-              if curl -fsSL --retry 2 --retry-delay 5 -o /tmp/gradle-8.7-bin.zip "$url"; then ok=1; break; fi
-              echo "download failed ($url, attempt $attempt); retrying..." >&2
-              sleep 15
-            done
-            [ -n "$ok" ] && break
-          done
-          if [ -n "$ok" ]; then
-            unzip -q /tmp/gradle-8.7-bin.zip -d "$HOME"
-            echo "$HOME/gradle-8.7/bin" >> "$GITHUB_PATH"
-            "$HOME/gradle-8.7/bin/gradle" --version | head -n 3
-          elif command -v gradle >/dev/null 2>&1; then
-            echo "Falling back to the runner preinstalled Gradle:" >&2
-            gradle --version | head -n 3
-          else
-            echo "No Gradle available" >&2
+          set -euo pipefail
+          mkdir -p quran/static/tafsir
+          if find quran/static/tafsir -type f -name '*.json' -print -quit | grep -q .; then
+            echo "Refusing to bundle full tafsir payloads before redistribution rights are reviewed:" >&2
+            find quran/static/tafsir -type f -name '*.json' -print >&2
             exit 1
           fi
+          python3 quran/tools/refresh_tafsir_availability.py
+
+      - name: Verify requested Tawbah notes
+        run: python3 quran/tests/test_tawbah_notes.py
 
       - name: Verify Quran Pajoohe app identity
         run: grep -Fq 'android:label="قرآن‌پژوهه"' quran/mobile/android/app/src/main/AndroidManifest.xml
@@ -85,41 +54,32 @@ jobs:
       - name: Build installable debug APK
         run: gradle --no-daemon -p quran/mobile/android assembleDebug
 
-      - name: Name the Quran Pajoohe installer
+      - name: Name installer and record checksum
         run: |
           set -euo pipefail
-          VERSION="$(sed -n "s/.*versionName '\\([^']*\\)'.*/\\1/p" quran/mobile/android/app/build.gradle | head -n1)"
-          test -n "$VERSION"
-          APK_PATH="quran/mobile/android/app/build/outputs/apk/debug/QuranPajoohe-${VERSION}.apk"
+          VERSION="$(python3 - <<'PY'
+          import pathlib, re
+          text = pathlib.Path('quran/mobile/android/app/build.gradle').read_text(encoding='utf-8')
+          match = re.search(r"versionName\s+'([^']+)'", text)
+          if not match:
+              raise SystemExit('versionName not found')
+          print(match.group(1))
+          PY
+          )"
+          APK_PATH="release/QuranPajoohe-${VERSION}.apk"
+          mkdir -p release
           cp quran/mobile/android/app/build/outputs/apk/debug/app-debug.apk "$APK_PATH"
-          echo "QURAN_APK_PATH=$APK_PATH" >> "$GITHUB_ENV"
+          sha256sum "$APK_PATH" > "$APK_PATH.sha256"
+          echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "Built $APK_PATH"
+          ls -lh "$APK_PATH" "$APK_PATH.sha256"
 
-      - name: Upload Quran Pajoohe APK artifact
+      - name: Upload installable APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: quran-pajoohe-android-apk
-          path: ${{ env.QURAN_APK_PATH }}
+          path: |
+            release/QuranPajoohe-${{ env.APP_VERSION }}.apk
+            release/QuranPajoohe-${{ env.APP_VERSION }}.apk.sha256
           if-no-files-found: error
-
-      - name: Publish latest prerelease
-        if: github.event_name != 'workflow_dispatch' || inputs.publish_release == true
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: mobile-latest
-          target_commitish: ${{ github.sha }}
-          name: "قرآن‌پژوهه برای اندروید — آخرین نسخه"
-          prerelease: true
-          generate_release_notes: true
-          files: ${{ env.QURAN_APK_PATH }}
-
-      - name: Commit the built APK into the branch
-        run: |
-          set -euo pipefail
-          mkdir -p release
-          cp "$QURAN_APK_PATH" release/app-debug.apk
-          ls -lh release/app-debug.apk
-          git config user.name "zehnyar-apk-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add -f release/app-debug.apk
-          git commit -m "chore(apk): publish debug APK build [skip ci]" || echo "nothing to commit"
-          git push origin HEAD
+          retention-days: 30
