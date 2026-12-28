@@ -31,8 +31,8 @@
         <div class="research-home-layout">
           <div class="search-workbench">
             <p class="eyebrow">جست‌وجو در متن قرآن</p>
-            <h1 id="search-title">از واژه تا <em>آیهٔ قرآن</em></h1>
-            <p class="lede">یک یا چند مسیر را پر کنید تا آیه‌ها با دلیلِ ورودشان فهرست شوند. تحلیلِ هر آیه — از خوانش کهن تا خوانش انتقادی — فقط در پروندهٔ همان آیه باز می‌شود.</p>
+            <h1 id="search-title">پژوهش قرآن، <em>از واژه تا آیه</em></h1>
+            <p class="lede">واژه یا مفهوم را جست‌وجو کنید؛ شاهدِ ورود هر آیه روشن می‌ماند و جزئیات پژوهش در پروندهٔ همان آیه قرار دارد.</p>
 
             <form id="concept-form" class="research-form" novalidate>
               <div class="search-field"><label for="keyword-query"><b>کلیدواژه</b><small>جست‌وجوی دقیق در متن</small></label><input id="keyword-query" maxlength="120" autocomplete="off" placeholder="مثل: حق، میزان" /></div>
@@ -51,13 +51,18 @@
               <div class="form-actions"><span>نتیجه بر پایهٔ فیلدهای پُر‌شده ساخته می‌شود.</span><button type="submit">جست‌وجو در قرآن <span aria-hidden="true">←</span></button></div>
             </form>
             <p id="search-status" class="search-status" role="status" aria-live="polite"></p>
-            <div class="simple-library-links"><button id="open-topic-library" type="button">نقشهٔ موضوعات قرآن</button><button id="open-surah-library" type="button">پژوهش سوره‌ها</button></div>
+            <nav class="simple-library-links" aria-label="کتابخانه‌ها و مسیرهای دیگر پژوهش">
+              <span class="shortcut-label">مسیرهای پژوهش</span>
+              <button id="open-topic-library" type="button">موضوعات</button>
+              <button id="open-network" type="button">نقشهٔ شبکه</button>
+              <button id="open-surah-library" type="button">سوره‌ها</button>
+            </nav>
           </div>
 
           <aside class="story-reflection" aria-labelledby="story-reflection-title">
             <p class="eyebrow">مسیر مستقل پژوهش</p>
             <h2 id="story-reflection-title">تأمل در داستان‌های قرآنی</h2>
-            <p>فهرست روایت‌ها، بازهٔ آیات و پروندهٔ اولیهٔ هر داستان را ببینید. جزئیات حرفه‌ای این بخش در مرحله‌های بعد توسعه می‌یابد.</p>
+            <p>پروندهٔ داستان‌ها را جدا از جست‌وجوی روزمره ببینید؛ هر مرحله و نکته به آیهٔ شاهد پیوند دارد.</p>
             <button id="open-story-library" type="button">ورود به داستان‌های قرآن <span aria-hidden="true">←</span></button>
           </aside>
         </div>
@@ -81,6 +86,31 @@
         <div class="screen-topbar"><button class="back-button" data-go="search" type="button">← بازگشت به جست‌وجو</button><span class="corpus-badge">کتابخانهٔ پژوهش</span></div>
         <div class="results-heading"><p class="eyebrow">نقشهٔ مطالعه</p><h2 id="library-title">—</h2><p id="library-description"></p></div>
         <div id="library-list" class="library-list" aria-live="polite"></div>
+      </section>
+
+      <section id="network-screen" class="screen network-screen" hidden aria-labelledby="network-title">
+        <div class="screen-topbar"><button class="back-button" data-go="search" type="button">← بازگشت به جست‌وجو</button><span class="corpus-badge">نقشهٔ آزمایشی · کل قرآن</span></div>
+        <header class="network-hero">
+          <p class="eyebrow">تفسیر شبکه‌ای دیجیتال</p>
+          <h2 id="network-title">از یک گره تا مواضعِ مرتبط در سراسر قرآن</h2>
+          <p class="reading-notice">یک مفهوم را انتخاب کنید؛ همسایه‌ها بر پایهٔ هم‌آییِ صورت‌های واژه‌نامه‌ای در یک آیه پیدا می‌شوند و هر یال به شاهدها در سوره‌های مکی و مدنی می‌رسد. این گرافِ محلی از ۱۱۵ مدخل مفهومی و متنِ ۶٬۲۳۶ آیه ساخته می‌شود؛ تحلیل ریشه/صرف و مدلِ مولد یا هوش مصنوعیِ بیرونی به کار نمی‌رود و یال، شاهدِ ساختاری است نه تفسیرِ قطعی.</p>
+          <form id="network-form" class="network-form">
+            <label for="network-query"><b>گرهٔ کانونی</b><small>مثل صبر، رحمت یا عدالت</small></label>
+            <input id="network-query" maxlength="120" autocomplete="off" placeholder="یک مفهوم یا واژهٔ عربی وارد کنید" />
+            <button type="submit">ساخت نقشه</button>
+          </form>
+          <div id="network-suggestions" class="network-suggestions" aria-label="گره‌های پیشنهادی"></div>
+          <p id="network-status" class="search-status" role="status" aria-live="polite"></p>
+        </header>
+        <div id="network-overview" class="network-overview" aria-live="polite"></div>
+        <section id="network-map" class="network-map" aria-label="نقشهٔ گره‌ها و پیوندهای قرآنی"></section>
+        <section class="network-results-panel" aria-labelledby="network-results-title">
+          <div class="network-results-heading">
+            <div><p class="eyebrow">از یال به آیهٔ شاهد</p><h3 id="network-results-title">آیاتِ شاهدِ هم‌آیی</h3><p id="network-results-description"></p></div>
+            <div class="network-list-actions"><button id="network-open-all" type="button">بازکردن همهٔ سوره‌ها</button><button id="network-close-all" type="button">بستن همه</button></div>
+          </div>
+          <div id="network-results" class="network-surah-groups" aria-live="polite"></div>
+        </section>
       </section>
 
       <section id="surah-screen" class="screen surah-screen" hidden aria-labelledby="surah-title">
@@ -126,7 +156,7 @@
 
       <section id="detail-screen" class="screen detail-screen" hidden aria-labelledby="detail-title">
         <div class="screen-topbar">
-          <button class="back-button" data-go="results" type="button">← فهرست آیه‌ها</button>
+          <button id="detail-back" class="back-button" data-go="results" type="button">← فهرست آیه‌ها</button>
           <button id="save-verse" class="save-button" type="button">ذخیره در دفتر</button>
         </div>
         <article class="detail-verse">
@@ -137,14 +167,19 @@
         </article>
 
         <div class="study-tabs" role="tablist" aria-label="پروندهٔ پژوهش آیه">
-          <button class="active" data-detail-tab="all" type="button" role="tab" aria-selected="true">پروندهٔ کامل · همهٔ فیلدها</button>
-          <button data-detail-tab="notes" type="button" role="tab" aria-selected="false">نکات مهم آیه</button>
-          <button data-detail-tab="context" type="button" role="tab" aria-selected="false">سیاق و جایگاه</button>
-          <button data-detail-tab="tafsir" type="button" role="tab" aria-selected="false">منابع تفسیری آیه</button>
-          <button data-detail-tab="modern" type="button" role="tab" aria-selected="false">مطالعات معاصر</button>
-          <button data-detail-tab="critical" type="button" role="tab" aria-selected="false">خوانش انتقادی</button>
-
-          <button data-detail-tab="research" type="button" role="tab" aria-selected="false">پژوهش در آیه</button>
+          <button class="active" data-detail-tab="all" type="button" role="tab" aria-selected="true">پروندهٔ کامل</button>
+          <button data-detail-tab="notes" type="button" role="tab" aria-selected="false">نکات</button>
+          <button data-detail-tab="context" type="button" role="tab" aria-selected="false">سیاق</button>
+          <button data-detail-tab="tafsir" type="button" role="tab" aria-selected="false">منابع تفسیری</button>
+          <details class="more-tabs">
+            <summary>مطالعات تکمیلی</summary>
+            <div class="more-tabs-inner" role="group" aria-label="مسیرهای پژوهش تکمیلی">
+              <p class="more-tabs-heading">مطالعات و خوانش‌ها</p>
+              <button data-detail-tab="modern" type="button" role="tab" aria-selected="false">مطالعات معاصر</button>
+              <button data-detail-tab="critical" type="button" role="tab" aria-selected="false">خوانش انتقادی</button>
+              <button data-detail-tab="research" type="button" role="tab" aria-selected="false">پژوهش در آیه</button>
+            </div>
+          </details>
         </div>
         <div id="detail-panels" class="detail-panels"></div>
       </section>

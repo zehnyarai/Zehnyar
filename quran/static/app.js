@@ -37,6 +37,10 @@ const state = {
   recordById: new Map(),
   lexicon: null,
   concepts: [],
+  network: null,
+  networkGraph: null,
+  networkGraphLoading: false,
+  detailReturnScreen: "results",
   topicCategories: [],
   tafsirSources: [],
   tafsirRegistry: [],
@@ -80,6 +84,10 @@ function escapeHTML(value = "") {
 
 function faNumber(value) {
   return Number(value || 0).toLocaleString("fa-IR");
+}
+
+function faDecimal(value, digits = 2) {
+  return Number.isFinite(value) ? value.toLocaleString("fa-IR", { minimumFractionDigits: digits, maximumFractionDigits: digits }) : "—";
 }
 
 function normalize(value = "") {
@@ -295,6 +303,8 @@ async function loadData() {
   await loadScholarLayer();
   await refreshPublicProposals();
   renderStarters();
+  renderNetworkSuggestions();
+  if (state.screen === "network" && state.network?.query) openNetwork(state.network.query, false);
 }
 
 function loadTafsirSource(source) {
@@ -348,6 +358,644 @@ function resolveConcept(query) {
     .filter((item) => item.alias && normalized.includes(item.alias))
     .sort((a, b) => b.alias.length - a.alias.length);
   return matches[0]?.concept || null;
+}
+
+function findNetworkConcept(query) {
+  const needle = normalize(query);
+  if (!needle) return null;
+  const candidates = state.concepts.map((concept, index) => {
+    const title = normalize(concept.title);
+    const aliases = (concept.aliases || []).map(normalize).filter(Boolean);
+    const labels = [title, ...aliases].filter(Boolean);
+    const matched = labels.filter((label) => needle === label || needle.includes(label));
+    return {
+      concept,
+      index,
+      exactTitle: title === needle,
+      exactAlias: aliases.includes(needle),
+      specificity: matched.reduce((maximum, label) => Math.max(maximum, label.length), 0),
+    };
+  }).filter((item) => item.specificity > 0);
+  candidates.sort((a, b) => Number(b.exactTitle) - Number(a.exactTitle) || Number(b.exactAlias) - Number(a.exactAlias) || b.specificity - a.specificity || a.index - b.index);
+  return candidates[0]?.concept || null;
+}
+
+function networkMetrics(records) {
+  return {
+    verses: records.length,
+    surahs: new Set(records.map((record) => record.surah)).size,
+    makki: records.filter((record) => normalize(record.revelation).includes("مکی")).length,
+    madani: records.filter((record) => normalize(record.revelation).includes("مدنی")).length,
+  };
+}
+
+function networkNodeId(concept) {
+  return `concept:${concept.id || normalize(concept.title)}`;
+}
+
+function compileNetworkPatterns(concept) {
+  const seen = new Set();
+  return (concept.equivalents || []).map(([term, label]) => ({ value: normalize(term), label: String(label || term) }))
+    .filter((pattern) => pattern.value.length >= 2 && !seen.has(pattern.value) && seen.add(pattern.value));
+}
+
+function findNetworkTokenPartPositions(token, part) {
+  if (part.length > 2) return token.includes(part) ? [{ start: token.indexOf(part), end: token.indexOf(part) + part.length }] : [];
+  const prefixes = ["ال", "و", "ف", "ب", "ك", "ل", "س"];
+  const queue = [{ value: token, offset: 0 }];
+  const seen = new Set();
+  while (queue.length) {
+    const current = queue.shift();
+    const key = `${current.value}:${current.offset}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (current.value === part) return [{ start: current.offset, end: current.offset + part.length }];
+    prefixes.forEach((prefix) => {
+      if (!current.value.startsWith(prefix) || current.value.length - prefix.length < part.length) return;
+      queue.push({ value: current.value.slice(prefix.length), offset: current.offset + prefix.length });
+    });
+  }
+  return [];
+}
+
+function findNetworkPatternOccurrences(words, pattern) {
+  const parts = pattern.value.split(" ").filter(Boolean);
+  if (!parts.length || parts.length > words.length) return [];
+  const occurrences = [];
+  for (let start = 0; start <= words.length - parts.length; start += 1) {
+    const positions = parts.map((part, offset) => findNetworkTokenPartPositions(words[start + offset], part));
+    if (positions.some((matches) => !matches.length)) continue;
+    occurrences.push({ start, end: start + parts.length - 1, value: pattern.value, label: pattern.label });
+  }
+  return occurrences;
+}
+
+function networkOccurrencesForNode(node, words) {
+  const found = new Map();
+  node.patterns.forEach((pattern) => findNetworkPatternOccurrences(words, pattern).forEach((occurrence) => {
+    found.set(`${occurrence.start}:${occurrence.end}:${occurrence.value}`, occurrence);
+  }));
+  return [...found.values()];
+}
+
+function hasSeparateNetworkOccurrences(left, right) {
+  return left.some((first) => right.some((second) => first.end < second.start || second.end < first.start));
+}
+
+function calculateNetworkGraphMetrics(nodes, adjacency, edges) {
+  const centrality = new Map(nodes.map((node) => [node.id, 0]));
+  nodes.forEach((source) => {
+    const stack = [];
+    const predecessors = new Map(nodes.map((node) => [node.id, []]));
+    const sigma = new Map(nodes.map((node) => [node.id, 0]));
+    const distance = new Map(nodes.map((node) => [node.id, -1]));
+    sigma.set(source.id, 1);
+    distance.set(source.id, 0);
+    const queue = [source.id];
+    for (let cursor = 0; cursor < queue.length; cursor += 1) {
+      const current = queue[cursor];
+      stack.push(current);
+      (adjacency.get(current) || []).forEach((neighbor) => {
+        if (distance.get(neighbor) < 0) {
+          distance.set(neighbor, distance.get(current) + 1);
+          queue.push(neighbor);
+        }
+        if (distance.get(neighbor) === distance.get(current) + 1) {
+          sigma.set(neighbor, sigma.get(neighbor) + sigma.get(current));
+          predecessors.get(neighbor).push(current);
+        }
+      });
+    }
+    const dependency = new Map(nodes.map((node) => [node.id, 0]));
+    while (stack.length) {
+      const target = stack.pop();
+      predecessors.get(target).forEach((previous) => {
+        const contribution = (sigma.get(previous) / sigma.get(target)) * (1 + dependency.get(target));
+        dependency.set(previous, dependency.get(previous) + contribution);
+      });
+      if (target !== source.id) centrality.set(target, centrality.get(target) + dependency.get(target));
+    }
+  });
+
+  const denominator = nodes.length > 2 ? (nodes.length - 1) * (nodes.length - 2) : 1;
+  nodes.forEach((node) => {
+    const neighbors = adjacency.get(node.id) || [];
+    let linkedNeighborPairs = 0;
+    for (let first = 0; first < neighbors.length; first += 1) {
+      const linked = adjacency.get(neighbors[first]) || [];
+      for (let second = first + 1; second < neighbors.length; second += 1) {
+        if (linked.includes(neighbors[second])) linkedNeighborPairs += 1;
+      }
+    }
+    node.degree = neighbors.length;
+    node.localClustering = neighbors.length < 2 ? 0 : (2 * linkedNeighborPairs) / (neighbors.length * (neighbors.length - 1));
+    node.betweenness = centrality.get(node.id) / denominator;
+  });
+
+  const sortedCentrality = [...nodes].sort((a, b) => b.betweenness - a.betweenness || a.title.localeCompare(b.title));
+  sortedCentrality.forEach((node, index) => { node.betweennessRank = index + 1; });
+
+  const seen = new Set();
+  const components = [];
+  nodes.forEach((node) => {
+    if (seen.has(node.id)) return;
+    const component = [];
+    const queue = [node.id];
+    seen.add(node.id);
+    while (queue.length) {
+      const current = queue.shift();
+      component.push(current);
+      (adjacency.get(current) || []).forEach((neighbor) => {
+        if (seen.has(neighbor)) return;
+        seen.add(neighbor);
+        queue.push(neighbor);
+      });
+    }
+    components.push(component);
+  });
+  components.sort((a, b) => b.length - a.length);
+  const largest = components[0] || [];
+  let distanceSum = 0;
+  let reachablePairs = 0;
+  largest.forEach((source) => {
+    const distances = new Map([[source, 0]]);
+    const queue = [source];
+    for (let cursor = 0; cursor < queue.length; cursor += 1) {
+      const current = queue[cursor];
+      (adjacency.get(current) || []).forEach((neighbor) => {
+        if (distances.has(neighbor)) return;
+        distances.set(neighbor, distances.get(current) + 1);
+        queue.push(neighbor);
+      });
+    }
+    distances.forEach((distance, target) => {
+      if (target === source) return;
+      distanceSum += distance;
+      reachablePairs += 1;
+    });
+  });
+
+  return {
+    nodeCount: nodes.length,
+    connectedNodeCount: nodes.filter((node) => node.degree > 0).length,
+    edgeCount: edges.length,
+    componentCount: components.length,
+    largestComponentSize: largest.length,
+    averageShortestPath: reachablePairs ? distanceSum / reachablePairs : null,
+    averageClustering: nodes.length ? nodes.reduce((sum, node) => sum + node.localClustering, 0) / nodes.length : 0,
+  };
+}
+
+function networkRelatedHints(sourceNode, targetNode) {
+  const hints = [];
+  const targetPatterns = new Set(targetNode.patterns.map((pattern) => pattern.value));
+  const sourcePatterns = new Set(sourceNode.patterns.map((pattern) => pattern.value));
+  (sourceNode.concept.related || []).forEach(([term, label]) => {
+    if (targetPatterns.has(normalize(term))) hints.push(`${sourceNode.title} ← ${label} → ${targetNode.title}`);
+  });
+  (targetNode.concept.related || []).forEach(([term, label]) => {
+    if (sourcePatterns.has(normalize(term))) hints.push(`${targetNode.title} ← ${label} → ${sourceNode.title}`);
+  });
+  return [...new Set(hints)];
+}
+
+function* buildNetworkGraphSteps() {
+  const nodes = state.concepts.map((concept) => ({
+    id: networkNodeId(concept),
+    title: concept.title,
+    concept,
+    patterns: compileNetworkPatterns(concept),
+  }));
+  const nodeById = new Map(nodes.map((node) => [node.id, node]));
+  const witnessesByPair = new Map();
+
+  for (const [recordIndex, record] of state.corpus.entries()) {
+    const words = record.arabicNormalized.split(" ").filter(Boolean);
+    const hits = nodes.map((node) => ({ node, occurrences: networkOccurrencesForNode(node, words) })).filter((item) => item.occurrences.length);
+    for (let first = 0; first < hits.length; first += 1) {
+      for (let second = first + 1; second < hits.length; second += 1) {
+        const left = hits[first];
+        const right = hits[second];
+        const leftTerms = new Map();
+        const rightTerms = new Map();
+        left.occurrences.forEach((leftOccurrence) => right.occurrences.forEach((rightOccurrence) => {
+          if (leftOccurrence.end < rightOccurrence.start || rightOccurrence.end < leftOccurrence.start) {
+            leftTerms.set(leftOccurrence.value, leftOccurrence.label);
+            rightTerms.set(rightOccurrence.value, rightOccurrence.label);
+          }
+        }));
+        if (!leftTerms.size || !rightTerms.size) continue;
+        const key = `${left.node.id}|${right.node.id}`;
+        if (!witnessesByPair.has(key)) witnessesByPair.set(key, { source: left.node.id, target: right.node.id, witnesses: new Map() });
+        witnessesByPair.get(key).witnesses.set(record.id, {
+          leftTerms: [...leftTerms].map(([value, label]) => ({ value, label })),
+          rightTerms: [...rightTerms].map(([value, label]) => ({ value, label })),
+        });
+      }
+    }
+    if ((recordIndex + 1) % 64 === 0) yield recordIndex + 1;
+  }
+  if (state.corpus.length % 64 !== 0) yield state.corpus.length;
+
+  const adjacency = new Map(nodes.map((node) => [node.id, new Set()]));
+  const edges = [...witnessesByPair.values()].map((edge) => {
+    const sourceNode = nodeById.get(edge.source);
+    const targetNode = nodeById.get(edge.target);
+    edge.id = `edge:${edge.source}|${edge.target}`;
+    edge.weight = edge.witnesses.size;
+    edge.records = [...edge.witnesses.keys()].map((id) => state.recordById.get(id)).filter(Boolean);
+    edge.metrics = networkMetrics(edge.records);
+    edge.dictionaryHints = networkRelatedHints(sourceNode, targetNode);
+    adjacency.get(edge.source).add(edge.target);
+    adjacency.get(edge.target).add(edge.source);
+    return edge;
+  });
+  const adjacencyLists = new Map([...adjacency].map(([id, neighbors]) => [id, [...neighbors]]));
+  const metrics = calculateNetworkGraphMetrics(nodes, adjacencyLists, edges);
+  const edgesByNode = new Map(nodes.map((node) => [node.id, []]));
+  edges.forEach((edge) => {
+    edgesByNode.get(edge.source).push(edge);
+    edgesByNode.get(edge.target).push(edge);
+  });
+  edgesByNode.forEach((items) => items.sort((a, b) => b.weight - a.weight || a.id.localeCompare(b.id)));
+  return { nodes, nodeById, edges, edgesByNode, adjacency: adjacencyLists, metrics };
+}
+
+function buildNetworkGraph() {
+  const steps = buildNetworkGraphSteps();
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}
+
+async function buildNetworkGraphProgressively() {
+  const steps = buildNetworkGraphSteps();
+  const total = state.corpus.length;
+  let reported = 0;
+  let step = steps.next();
+  while (!step.done) {
+    const progress = step.value;
+    if (progress === total || progress - reported >= 384) {
+      const status = $("#network-status");
+      if (status && state.screen === "network") {
+        status.textContent = `ساختِ نقشهٔ هم‌آیی · ${faNumber(progress)} از ${faNumber(total)} آیه`;
+      }
+      reported = progress;
+    }
+    await new Promise((resolve) => window.setTimeout(resolve, 0));
+    step = steps.next();
+  }
+  return step.value;
+}
+
+function networkBranchFromEdge(edge, rootNode, graph, customRoot = null) {
+  const neighborId = edge.source === rootNode.id ? edge.target : edge.source;
+  const neighbor = graph.nodeById.get(neighborId);
+  const rootIsSource = edge.source === rootNode.id;
+  const hints = edge.dictionaryHints || [];
+  const matches = [...edge.witnesses].map(([verseId, evidence]) => {
+    const record = state.recordById.get(verseId);
+    if (!record) return null;
+    const rootTerms = rootIsSource ? evidence.leftTerms : evidence.rightTerms;
+    const neighborTerms = rootIsSource ? evidence.rightTerms : evidence.leftTerms;
+    return {
+      ...record,
+      evidence: [{
+        type: hints.length ? "suggested" : "collocation",
+        label: `${rootNode.title} [${rootTerms.map((term) => term.label).join("، ")}] ↔ ${neighbor.title} [${neighborTerms.map((term) => term.label).join("، ")}]`,
+        source: customRoot ? `${evidence.source || "متن عربی"} · هم‌آیی در یک آیه` : "متن عربی · هم‌آیی در یک آیه",
+        origin: hints.length ? `هم‌آییِ مشاهده‌شده؛ سرنخ واژه‌نامه‌ای: ${hints.join("؛ ")}` : "هم‌آییِ مشاهده‌شده در یک آیه",
+      }],
+      type: hints.length ? "suggested" : "collocation",
+      score: edge.weight,
+    };
+  }).filter(Boolean).sort((a, b) => a.surah - b.surah || a.ayah - b.ayah);
+  return {
+    id: neighborId,
+    neighbor,
+    label: neighbor.title,
+    rawTerm: neighbor.title,
+    kind: hints.length ? "suggested" : "collocation",
+    type: hints.length ? "suggested" : "collocation",
+    origin: hints.length ? `هم‌آیی در یک آیه؛ سرنخ واژه‌نامه‌ای: ${hints.join("؛ ")}` : "هم‌آیی واژگانی در یک آیه",
+    dictionaryHints: hints,
+    edge,
+    metrics: edge.metrics,
+    matches,
+    customRoot: Boolean(customRoot),
+  };
+}
+
+function buildCustomNetworkModel(query, graph) {
+  const value = normalize(query);
+  const fromTranslation = /[پچژگۀ\u06a9\u06cc]/.test(query);
+  const field = fromTranslation ? "persianNormalized" : "arabicNormalized";
+  const customRoot = { id: `custom:${value}`, title: String(query).trim(), concept: null };
+  const branchesByNode = new Map();
+  graph.nodes.forEach((node) => branchesByNode.set(node.id, { node, witnesses: new Map() }));
+
+  state.corpus.forEach((record) => {
+    const queryWords = record[field].split(" ").filter(Boolean);
+    const queryOccurrences = findNetworkPatternOccurrences(queryWords, { value, label: query });
+    if (!queryOccurrences.length) return;
+    const arabicWords = record.arabicNormalized.split(" ").filter(Boolean);
+    graph.nodes.forEach((node) => {
+      const conceptOccurrences = networkOccurrencesForNode(node, arabicWords);
+      if (!conceptOccurrences.length) return;
+      if (!fromTranslation && !hasSeparateNetworkOccurrences(queryOccurrences, conceptOccurrences)) return;
+      const terms = new Map();
+      conceptOccurrences.forEach((occurrence) => terms.set(occurrence.value, occurrence.label));
+      branchesByNode.get(node.id).witnesses.set(record.id, {
+        leftTerms: [{ value, label: String(query).trim() }],
+        rightTerms: [...terms].map(([termValue, label]) => ({ value: termValue, label })),
+        source: fromTranslation ? "ترجمهٔ فارسی + متن عربی" : "متن عربی",
+      });
+    });
+  });
+
+  const branches = [...branchesByNode.values()].filter((item) => item.witnesses.size).map((item) => {
+    const witnesses = new Map([...item.witnesses].map(([verseId, evidence]) => [verseId, { leftTerms: evidence.leftTerms, rightTerms: evidence.rightTerms, source: evidence.source }]));
+    const records = [...witnesses.keys()].map((id) => state.recordById.get(id)).filter(Boolean);
+    const edge = {
+      source: customRoot.id,
+      target: item.node.id,
+      weight: witnesses.size,
+      witnesses,
+      records,
+      metrics: networkMetrics(records),
+      dictionaryHints: [],
+    };
+    return networkBranchFromEdge(edge, customRoot, graph, customRoot);
+  }).sort((a, b) => b.metrics.verses - a.metrics.verses || a.label.localeCompare(b.label));
+  return { branches, rootNode: customRoot };
+}
+
+function buildNetworkModel(query) {
+  const graph = state.networkGraph || buildNetworkGraph();
+  const concept = findNetworkConcept(query);
+  const conceptNode = concept ? graph.nodeById.get(networkNodeId(concept)) : null;
+  const rootNode = conceptNode || { id: `custom:${normalize(query)}`, title: String(query).trim(), concept: null };
+  const custom = conceptNode ? null : buildCustomNetworkModel(query, graph);
+  const branches = conceptNode
+    ? (graph.edgesByNode.get(conceptNode.id) || []).map((edge) => networkBranchFromEdge(edge, conceptNode, graph))
+    : custom.branches;
+  const combined = new Map();
+  branches.forEach((branch) => branch.matches.forEach((match) => {
+    const existing = combined.get(match.id);
+    if (!existing) {
+      combined.set(match.id, { ...match, evidence: [...match.evidence] });
+      return;
+    }
+    existing.evidence.push(...match.evidence);
+    existing.score += match.score;
+  }));
+  const matches = [...combined.values()].sort((a, b) => b.score - a.score || a.surah - b.surah || a.ayah - b.ayah);
+  const neighborIds = new Set(branches.map((branch) => branch.id));
+  const crossLinks = conceptNode ? graph.edges.filter((edge) => neighborIds.has(edge.source) && neighborIds.has(edge.target)) : [];
+  return {
+    query: String(query).trim(),
+    title: concept?.title || String(query).trim(),
+    concept,
+    rootNode,
+    branches,
+    matches,
+    selectedBranch: "all",
+    visibleGroups: [],
+    graphMetrics: graph.metrics,
+    crossLinks: crossLinks.sort((a, b) => b.weight - a.weight).slice(0, 20),
+    crossLinkCount: crossLinks.length,
+    graph,
+  };
+}
+
+function renderNetworkSuggestions() {
+  const container = $("#network-suggestions");
+  if (!container) return;
+  const suggestions = ["صبر", "آزمون و صبر", "رحمت", "عدالت", "توبه", "هدایت", "تقوا", "توحید"];
+  container.innerHTML = suggestions.map((topic) => `<button type="button" data-network-topic="${escapeHTML(topic)}">${escapeHTML(topic)}</button>`).join("");
+}
+
+function openNetwork(query = "صبر", shouldNavigate = true) {
+  const cleaned = String(query || "").trim();
+  const status = $("#network-status");
+  if (!cleaned) {
+    if (status) status.textContent = "یک گره یا واژه برای ساخت نقشه وارد کنید.";
+    return;
+  }
+  if (!state.corpus.length) {
+    state.network = { query: cleaned };
+    if (status) status.textContent = "پیکره در حال بارگیری است؛ نقشه پس از آماده‌شدن داده‌ها باز می‌شود.";
+    if (shouldNavigate) navigate("network");
+    else showScreen("network");
+    return;
+  }
+  if (!state.networkGraph) {
+    state.network = { query: cleaned };
+    if (status) status.textContent = "در حال ساخت شبکهٔ هم‌آیی از پیکرهٔ محلی و واژه‌نامه…";
+    if (shouldNavigate) navigate("network");
+    else showScreen("network");
+    if (!state.networkGraphLoading) {
+      state.networkGraphLoading = true;
+      window.setTimeout(async () => {
+        try {
+          state.networkGraph = await buildNetworkGraphProgressively();
+          state.networkGraphLoading = false;
+          if (state.screen === "network" && state.network?.query) openNetwork(state.network.query, false);
+        } catch (error) {
+          state.networkGraphLoading = false;
+          const networkStatus = $("#network-status");
+          if (networkStatus) networkStatus.textContent = error.message || "ساخت شبکهٔ هم‌آیی ناموفق بود.";
+        }
+      }, 25);
+    }
+    return;
+  }
+  state.network = buildNetworkModel(cleaned);
+  $("#network-query").value = cleaned;
+  if (status) status.textContent = "";
+  renderNetwork();
+  if (shouldNavigate) navigate("network");
+  else showScreen("network");
+}
+
+function currentNetworkMatches() {
+  if (!state.network || state.network.selectedBranch === "all") return state.network?.matches || [];
+  return state.network.branches.find((branch) => branch.id === state.network.selectedBranch)?.matches || [];
+}
+
+function networkVerseCard(match) {
+  const evidence = match.evidence || [];
+  const chips = evidence.slice(0, 4).map((item) => {
+    const relation = item.type === "suggested" ? "هم‌آیی + سرنخ واژه‌نامه‌ای" : "هم‌آیی در یک آیه";
+    return `<span class="network-evidence-chip ${item.type === "suggested" ? "strategic" : "direct"}">${relation}: ${escapeHTML(item.label)} · ${escapeHTML(item.source)}</span>`;
+  }).join("");
+  const extra = evidence.length > 4 ? `<span class="network-evidence-chip">+${faNumber(evidence.length - 4)} یال دیگر</span>` : "";
+  return `<button class="network-verse-node" type="button" data-network-verse="${escapeHTML(match.id)}">
+    <span class="network-verse-node-head"><bdi dir="ltr">${escapeHTML(faNumber(match.surah))}:${escapeHTML(faNumber(match.ayah))}</bdi><i>${escapeHTML(match.revelation)}</i></span>
+    <span class="network-verse-arabic" lang="ar" dir="rtl">${escapeHTML(compactSourceText(match.arabic, 175))}</span>
+    <span class="network-verse-persian">${escapeHTML(compactSourceText(match.persian, 190))}</span>
+    <span class="network-evidence-chips">${chips}${extra}</span>
+  </button>`;
+}
+
+function populateNetworkBranchVerses(details) {
+  if (!state.network || !details) return;
+  const container = details.querySelector(".network-branch-verse-nodes");
+  if (!container || container.dataset.rendered === "true") return;
+  const branch = state.network.branches.find((item) => item.id === details.dataset.networkBranchVerses);
+  container.innerHTML = branch ? branch.matches.map((match) => `<button class="network-map-verse-node" type="button" data-network-map-verse="${escapeHTML(match.id)}">
+    <bdi dir="ltr">${escapeHTML(faNumber(match.surah))}:${escapeHTML(faNumber(match.ayah))}</bdi>
+    <span>${escapeHTML(match.revelation)} · ${escapeHTML(match.evidence[0]?.label || branch.label)}</span>
+  </button>`).join("") : "";
+  container.dataset.rendered = "true";
+}
+
+function populateNetworkSurahGroup(details) {
+  if (!state.network || !details) return;
+  const container = details.querySelector(".network-surah-verse-list");
+  if (!container || container.dataset.rendered === "true") return;
+  const surah = Number(details.dataset.networkSurah);
+  const group = state.network.visibleGroups.find((item) => item.surah === surah);
+  container.innerHTML = group ? group.matches.map(networkVerseCard).join("") : "";
+  container.dataset.rendered = "true";
+}
+
+function openNetworkVerse(verseId) {
+  if (!state.network) return;
+  state.matches = state.network.matches;
+  state.query = state.network.query;
+  state.concept = state.network.concept;
+  state.terms = state.network.branches.map((branch) => ({ value: branch.neighbor?.patterns?.map((pattern) => pattern.value).join(" / ") || "", label: branch.label, type: "related", scope: "arabic", origin: branch.origin }));
+  state.shown = PAGE_SIZE;
+  state.filter = "all";
+  state.contextVerseId = verseId;
+  openVerse(verseId);
+}
+
+function renderNetworkResults() {
+  if (!state.network) return;
+  const matches = currentNetworkMatches();
+  const groups = new Map();
+  matches.forEach((match) => {
+    if (!groups.has(match.surah)) groups.set(match.surah, { surah: match.surah, name: match.surahName, revelation: match.revelation, matches: [] });
+    groups.get(match.surah).matches.push(match);
+  });
+  state.network.visibleGroups = [...groups.values()].sort((a, b) => a.surah - b.surah);
+  const metrics = networkMetrics(matches);
+  const branch = state.network.branches.find((item) => item.id === state.network.selectedBranch);
+  const selectedLabel = branch ? `هم‌آیی با «${branch.label}»` : `هم‌آیی‌های «${state.network.title}»`;
+  $("#network-results-description").textContent = matches.length
+    ? `${faNumber(metrics.verses)} آیهٔ شاهد در ${faNumber(metrics.surahs)} سوره · ${faNumber(metrics.makki)} مکی و ${faNumber(metrics.madani)} مدنی؛ مسیرِ فعال: ${selectedLabel}. هر آیه برای هر زوج مفهوم یک‌بار شمرده می‌شود.`
+    : `برای ${selectedLabel} در واژه‌نامهٔ محلی هم‌آییِ هم‌آیه‌ای پیدا نشد؛ این محدودیت پوشش است، نه اثباتِ نبودِ رابطه.`;
+  const container = $("#network-results");
+  if (!state.network.visibleGroups.length) {
+    container.innerHTML = `<div class="network-empty"><b>شاهدِ هم‌آیی پیدا نشد.</b><span>گرهٔ دیگری را امتحان کنید؛ نبودِ یال در این نمای واژه‌نامه‌ای، نبودِ پیوند معنایی را ثابت نمی‌کند.</span></div>`;
+    return;
+  }
+  container.innerHTML = state.network.visibleGroups.map((group, index) => `<details class="network-surah-cluster" data-network-surah="${group.surah}" ${index === 0 ? "open" : ""}>
+    <summary><b>${escapeHTML(group.name)} · ${faNumber(group.surah)}</b><span>${escapeHTML(group.revelation)} · ${faNumber(group.matches.length)} آیه</span></summary>
+    <div class="network-surah-verse-list" data-rendered="false"></div>
+  </details>`).join("");
+  const firstOpen = container.querySelector(".network-surah-cluster[open]");
+  if (firstOpen) populateNetworkSurahGroup(firstOpen);
+}
+
+function networkSvgMap(network) {
+  const visibleBranches = network.branches.slice(0, 36);
+  const centerX = 500;
+  const centerY = 350;
+  const radius = visibleBranches.length > 24 ? 265 : visibleBranches.length > 12 ? 235 : 175;
+  const positions = new Map();
+  visibleBranches.forEach((branch, index) => {
+    const angle = (-Math.PI / 2) + (2 * Math.PI * index) / Math.max(visibleBranches.length, 1);
+    positions.set(branch.id, { x: centerX + radius * Math.cos(angle), y: centerY + radius * Math.sin(angle), branch });
+  });
+  const crossEdges = network.crossLinks.map((edge) => {
+    const source = positions.get(edge.source);
+    const target = positions.get(edge.target);
+    if (!source || !target) return "";
+    return `<line class="network-svg-cross-edge" x1="${source.x.toFixed(1)}" y1="${source.y.toFixed(1)}" x2="${target.x.toFixed(1)}" y2="${target.y.toFixed(1)}" stroke-width="${Math.min(3.5, 1 + Math.log2(edge.weight + 1) * 0.45).toFixed(1)}"><title>${escapeHTML(source.branch.label)} ↔ ${escapeHTML(target.branch.label)} · ${faNumber(edge.weight)} آیه</title></line>`;
+  }).join("");
+  const rootEdges = visibleBranches.map((branch) => {
+    const point = positions.get(branch.id);
+    return `<line class="network-svg-root-edge ${branch.kind === "suggested" ? "suggested" : ""}" x1="${centerX}" y1="${centerY}" x2="${point.x.toFixed(1)}" y2="${point.y.toFixed(1)}" stroke-width="${Math.min(5, 1 + Math.log2(branch.metrics.verses + 1) * 0.5).toFixed(1)}"><title>${escapeHTML(network.title)} ↔ ${escapeHTML(branch.label)} · ${faNumber(branch.metrics.verses)} آیه</title></line>`;
+  }).join("");
+  const nodes = visibleBranches.map((branch) => {
+    const point = positions.get(branch.id);
+    const shortLabel = [...branch.label].length > 8 ? `${[...branch.label].slice(0, 8).join("")}…` : branch.label;
+    const selected = network.selectedBranch === branch.id;
+    return `<g class="network-svg-node ${branch.kind === "suggested" ? "suggested" : ""} ${selected ? "selected" : ""}" data-network-branch="${escapeHTML(branch.id)}" role="button" tabindex="0" aria-label="${escapeHTML(branch.label)}، ${faNumber(branch.metrics.verses)} آیهٔ هم‌آیی" aria-pressed="${selected}">
+      <title>${escapeHTML(branch.label)} · ${faNumber(branch.metrics.verses)} آیهٔ شاهد · رتبهٔ بینابینی ${faNumber(branch.neighbor.betweennessRank)}</title>
+      <circle cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="21"></circle>
+      <text class="network-svg-label" x="${point.x.toFixed(1)}" y="${(point.y + 3).toFixed(1)}" text-anchor="middle" direction="rtl">${escapeHTML(shortLabel)}</text>
+    </g>`;
+  }).join("");
+  const rootPressed = network.selectedBranch === "all";
+  return `<div class="network-radial-scroll"><svg class="network-radial-svg" viewBox="0 0 1000 700" role="group" aria-label="نقشهٔ شعاعیِ هم‌آیی‌ها">
+    <g aria-hidden="true">${crossEdges}${rootEdges}</g>
+    <g class="network-svg-root ${rootPressed ? "selected" : ""}" data-network-branch="all" role="button" tabindex="0" aria-label="${escapeHTML(network.title)}، نمایش همهٔ هم‌آیی‌ها" aria-pressed="${rootPressed}">
+      <title>مرکزِ موقت: ${escapeHTML(network.title)}</title><circle cx="${centerX}" cy="${centerY}" r="42"></circle>
+      <text class="network-svg-root-label" x="${centerX}" y="${centerY + 4}" text-anchor="middle" direction="rtl">${escapeHTML([...network.title].slice(0, 12).join("") + ([...network.title].length > 12 ? "…" : ""))}</text>
+    </g>
+    <g>${nodes}</g>
+  </svg></div><p class="network-svg-caption">نمای شعاعیِ ${faNumber(visibleBranches.length)} همسایهٔ پُرشاهدتر از ${faNumber(network.branches.length)} همسایه؛ خط‌چین‌ها پیوندهای متقاطع‌اند. فهرست کاملِ گره‌ها پایین‌تر آمده است.</p>`;
+}
+
+function renderNetwork() {
+  if (!state.network) return;
+  const network = state.network;
+  const evidenceMetrics = networkMetrics(network.matches);
+  const graphMetrics = network.graphMetrics;
+  const rootNode = network.rootNode;
+  const crossPeriodEdges = network.branches.filter((branch) => branch.metrics.makki && branch.metrics.madani).length;
+  const rootProfile = network.concept
+    ? `گرهٔ «${escapeHTML(network.title)}»: ${faNumber(network.branches.length)} همسایه، ${faNumber(evidenceMetrics.verses)} آیهٔ شاهد، ${faNumber(crossPeriodEdges)} یال با شاهد در هر دو دورهٔ مکی و مدنی؛ مرکزیت بینابینیِ نرمال‌شده ${faDecimal(rootNode.betweenness, 3)}، رتبهٔ ${faNumber(rootNode.betweennessRank)} از ${faNumber(graphMetrics.nodeCount)} و خوشه‌بندی محلی ${faDecimal(rootNode.localClustering, 2)}.`
+    : `این عبارت در واژه‌نامه گرهٔ نام‌گذاری‌شده ندارد؛ هم‌آیی‌های متنیِ آن در همان آیه با گره‌های واژه‌نامه‌ای سنجیده می‌شوند و مرکزیت برای این گرهٔ موقت محاسبه نشده است.`;
+  $("#network-query").value = network.query;
+  $("#network-overview").innerHTML = `<div class="network-stat-grid">
+    <article><b>${faNumber(graphMetrics.connectedNodeCount)} / ${faNumber(graphMetrics.nodeCount)}</b><span>گرهٔ فعال / مدخلِ واژه‌نامه</span></article>
+    <article><b>${faNumber(graphMetrics.edgeCount)}</b><span>یالِ هم‌آییِ هم‌آیه</span></article>
+    <article><b>${faDecimal(graphMetrics.averageShortestPath)}</b><span>میانگین گام در بزرگ‌ترین مؤلفهٔ متصل</span></article>
+    <article><b>${faDecimal(graphMetrics.averageClustering)}</b><span>میانگین خوشه‌بندی محلی</span></article>
+  </div><p class="network-node-profile">${rootProfile}</p><p class="network-data-note">گراف فعلی از ${faNumber(state.concepts.length)} مدخلِ محلی ساخته می‌شود؛ نه از پیکرهٔ کاملِ ۱٬۶۴۴ ریشه؛ ${faNumber(graphMetrics.componentCount)} مؤلفه دارد و بزرگ‌ترین مؤلفه ${faNumber(graphMetrics.largestComponentSize)} گره است. مرکزیت و طول مسیر بر گرافِ ساده و بدون‌وزن محاسبه می‌شوند؛ خوشه‌بندی میانگینِ گره‌هاست و برای گرهٔ منزوی صفر منظور می‌شود. تا مقایسه با مدلِ تصادفیِ هم‌ساخت انجام نشود، این آمار به‌تنهایی ویژگی «جهان‌کوچک» را اثبات نمی‌کند.</p>`;
+
+  const branches = network.branches.map((branch) => {
+    const selected = network.selectedBranch === branch.id;
+    const edgeLabel = branch.kind === "suggested" ? "هم‌آیی + سرنخ واژه‌نامه‌ای" : "هم‌آیی در یک آیه";
+    return `<article class="network-branch-card ${branch.kind === "suggested" ? "strategic" : "direct"}">
+      <button class="network-branch-node ${selected ? "active" : ""}" type="button" data-network-branch="${escapeHTML(branch.id)}" aria-pressed="${selected}">
+        <span class="network-edge-type">${escapeHTML(edgeLabel)}</span><b>${escapeHTML(branch.label)}</b>
+        <small>${faNumber(branch.metrics.verses)} آیهٔ مشترک · ${faNumber(branch.metrics.surahs)} سوره</small>
+        <span class="network-period-counts"><i>مکی ${faNumber(branch.metrics.makki)}</i><i>مدنی ${faNumber(branch.metrics.madani)}</i></span>
+        <span class="network-centrality-badge">مرکزیت بینابینی: رتبهٔ ${faNumber(branch.neighbor.betweennessRank)} · خوشه‌بندی ${faDecimal(branch.neighbor.localClustering, 2)}</span>
+      </button>
+      <p class="network-branch-source">${escapeHTML(branch.origin)}</p>
+      <details class="network-branch-verses" data-network-branch-verses="${escapeHTML(branch.id)}">
+        <summary><span>آیه‌های شاهدِ یال</span><bdi>${faNumber(branch.metrics.verses)} آیه</bdi></summary>
+        <div class="network-branch-verse-nodes" data-rendered="false"></div>
+      </details>
+      <button class="network-focus-button" type="button" data-network-focus="${escapeHTML(branch.rawTerm)}">این مفهوم را مرکز کن ←</button>
+    </article>`;
+  }).join("");
+  const crossLinks = network.crossLinks.map((edge) => {
+    const left = network.graph.nodeById.get(edge.source);
+    const right = network.graph.nodeById.get(edge.target);
+    if (!left || !right) return "";
+    return `<button class="network-cross-link" type="button" data-network-focus="${escapeHTML(left.title)}"><b>${escapeHTML(left.title)} ↔ ${escapeHTML(right.title)}</b><span>${faNumber(edge.weight)} آیهٔ شاهد · ${faNumber(edge.metrics.surahs)} سوره</span></button>`;
+  }).join("");
+  const crossLinkPanel = network.crossLinkCount ? `<details class="network-cross-links">
+    <summary><b>پیوندهای متقاطع میان همسایه‌ها</b><span>${faNumber(network.crossLinkCount)} یالِ دیگر؛ تا ۲۰ موردِ پُرشاهدتر در فهرست</span></summary>
+    <div class="network-cross-link-list">${crossLinks}</div>
+    <p>این پیوندها نشان می‌دهند که نقشه سلسله‌مراتبی و درختی نیست؛ با انتخاب هر مفهوم می‌توان مرکز دید را جابه‌جا کرد.</p>
+  </details>` : "";
+  $("#network-map").innerHTML = `<div class="network-map-canvas">
+    <p class="network-map-caption">مرکز این نقشه موقت است و با انتخاب هر گره جابه‌جا می‌شود؛ خط پیوسته هم‌آییِ دو مفهوم در آیه و خط‌چین پیوند متقاطعِ همسایه‌ها را نشان می‌دهد.</p>
+    ${networkSvgMap(network)}
+    <div class="network-branch-grid">${branches || `<p class="network-empty">برای این گره در مدخل‌های محلی هم‌آییِ هم‌آیه‌ای پیدا نشد؛ این خلأ پوشش است، نه نفیِ پیوند.</p>`}</div>
+    ${crossLinkPanel}
+    <p class="network-map-limit">روش فعلی: واحدِ بافتار یک آیه است؛ هر زوج مفهوم با دو شاهدِ جدا از هم در همان آیه یک یال می‌گیرد و وزن یال، شمار آیه‌های یکتاست. الگوهای یک/دوحرفی فقط به‌صورت واژهٔ کامل پس از حذف چند پیشوند رایج تطبیق می‌شوند؛ الگوهای بلندتر زیررشته‌ای در توکن‌ها هستند، نه ریشه‌یابی یا تحلیل صرفی. واژهٔ related به‌تنهایی یال نمی‌سازد و فقط روی هم‌آییِ مشاهده‌شده یادداشت می‌گذارد. گستردگی در سوره‌ها و مکی/مدنی برای بررسی افزونگی نشان داده می‌شود، اما آستانهٔ «راهبردی» هنوز تعریف نشده است.</p>
+  </div>`;
+  renderNetworkResults();
 }
 
 function probablyArabic(value) {
@@ -906,6 +1554,7 @@ function renderVerseList() {
 function openVerse(id, shouldNavigate = true) {
   const verse = state.matches.find((item) => item.id === id);
   if (!verse) return;
+  state.detailReturnScreen = state.screen === "network" ? "network" : "results";
   state.selected = verse;
   state.detailTab = "all";
   renderDetail();
@@ -923,6 +1572,12 @@ function evidencePills(evidence) {
 function renderDetail() {
   const verse = state.selected;
   if (!verse) return;
+  const backButton = $("#detail-back");
+  if (backButton) {
+    const returnToNetwork = state.detailReturnScreen === "network";
+    backButton.dataset.go = returnToNetwork ? "network" : "results";
+    backButton.textContent = returnToNetwork ? "← بازگشت به نقشهٔ شبکه‌ای" : "← فهرست آیه‌ها";
+  }
   $("#detail-reference").textContent = `${verse.reference} · ${verse.revelation}`;
   $("#detail-title").textContent = verse.arabic;
   $("#detail-persian").textContent = verse.persian;
@@ -1959,6 +2614,7 @@ function showScreen(name, verseId = null) {
   state.screen = name;
   $("#search-screen").hidden = name !== "search";
   $("#library-screen").hidden = name !== "library";
+  $("#network-screen").hidden = name !== "network";
   $("#surah-screen").hidden = name !== "surah";
   $("#story-screen").hidden = name !== "story";
   $("#results-screen").hidden = name !== "results";
@@ -1968,7 +2624,7 @@ function showScreen(name, verseId = null) {
 }
 
 function navigate(name, verseId = null) {
-  const hashMap = { search: "", results: "#results", library: `#library/${state.libraryMode || ""}`, surah: `#surah/${verseId || state.selectedSurah?.number || ""}`, story: `#story/${verseId || state.selectedStory?.id || ""}` };
+  const hashMap = { search: "", results: "#results", library: `#library/${state.libraryMode || ""}`, network: `#network/${encodeURIComponent(state.network?.query || "صبر")}`, surah: `#surah/${verseId || state.selectedSurah?.number || ""}`, story: `#story/${verseId || state.selectedStory?.id || ""}` };
   const hash = name === "detail" ? `#verse/${verseId || state.selected?.id || ""}` : hashMap[name];
   history.pushState({ screen: name, verseId }, "", `${location.pathname}${hash}`);
   showScreen(name, verseId);
@@ -1976,6 +2632,13 @@ function navigate(name, verseId = null) {
 
 function restoreFromHistory() {
   const hash = location.hash;
+  if (hash.startsWith("#network/")) {
+    const query = decodeURIComponent(hash.slice(9));
+    if (query) {
+      openNetwork(query, false);
+      return;
+    }
+  }
   if (hash.startsWith("#library/")) {
     const mode = decodeURIComponent(hash.slice(9));
     if (["surahs", "stories", "topics"].includes(mode)) {
@@ -2052,6 +2715,52 @@ $("#starter-list")?.addEventListener("click", (event) => {
 
 $("#open-topic-library").addEventListener("click", () => openLibrary("topics"));
 $("#open-surah-library").addEventListener("click", () => openLibrary("surahs"));
+$("#open-network").addEventListener("click", () => openNetwork("صبر"));
+
+$("#network-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  openNetwork($("#network-query").value);
+});
+$("#network-suggestions").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-network-topic]");
+  if (button) openNetwork(button.dataset.networkTopic);
+});
+$("#network-map").addEventListener("click", (event) => {
+  const mapVerseButton = event.target.closest("[data-network-map-verse]");
+  if (mapVerseButton) return openNetworkVerse(mapVerseButton.dataset.networkMapVerse);
+  const focusButton = event.target.closest("[data-network-focus]");
+  if (focusButton) return openNetwork(focusButton.dataset.networkFocus);
+  const branchButton = event.target.closest("[data-network-branch]");
+  if (!branchButton || !state.network) return;
+  state.network.selectedBranch = branchButton.dataset.networkBranch;
+  renderNetwork();
+  $("#network-results").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("#network-map").addEventListener("keydown", (event) => {
+  const svgNode = event.target.closest?.(".network-svg-node[role='button'], .network-svg-root[role='button']");
+  if (!svgNode || !["Enter", " "].includes(event.key)) return;
+  event.preventDefault();
+  svgNode.click();
+});
+$("#network-map").addEventListener("toggle", (event) => {
+  if (event.target.matches?.(".network-branch-verses") && event.target.open) populateNetworkBranchVerses(event.target);
+}, true);
+$("#network-results").addEventListener("click", (event) => {
+  const verseButton = event.target.closest("[data-network-verse]");
+  if (verseButton) openNetworkVerse(verseButton.dataset.networkVerse);
+});
+$("#network-results").addEventListener("toggle", (event) => {
+  if (event.target.matches?.(".network-surah-cluster") && event.target.open) populateNetworkSurahGroup(event.target);
+}, true);
+$("#network-open-all").addEventListener("click", () => {
+  $$("#network-results .network-surah-cluster").forEach((details) => {
+    details.open = true;
+    populateNetworkSurahGroup(details);
+  });
+});
+$("#network-close-all").addEventListener("click", () => {
+  $$("#network-results .network-surah-cluster").forEach((details) => { details.open = false; });
+});
 $("#open-story-library").addEventListener("click", () => openLibrary("stories"));
 $("#library-list").addEventListener("click", (event) => {
   const topic = event.target.closest("[data-topic-concept]");
@@ -2141,6 +2850,7 @@ $("#detail-panels").addEventListener("click", (event) => {
 });
 $$("#detail-screen [data-detail-tab]").forEach((button) => button.addEventListener("click", () => {
   state.detailTab = button.dataset.detailTab;
+  button.closest(".more-tabs")?.removeAttribute("open");
   renderDetail();
 }));
 
