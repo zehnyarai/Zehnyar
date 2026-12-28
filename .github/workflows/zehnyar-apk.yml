@@ -9,7 +9,7 @@ on:
       - ".github/workflows/zehnyar-apk.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: quran-apk-${{ github.ref }}
@@ -83,3 +83,17 @@ jobs:
             release/QuranPajoohe-${{ env.APP_VERSION }}.apk.sha256
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish a raw APK in the branch for direct installation
+        run: |
+          set -euo pipefail
+          cp "release/QuranPajoohe-${APP_VERSION}.apk" release/app-debug.apk
+          git config user.name "zehnyar-apk-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -f release/app-debug.apk
+          if git diff --cached --quiet; then
+            echo "The direct APK is already current."
+          else
+            git commit -m "chore(apk): publish debug APK build [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
