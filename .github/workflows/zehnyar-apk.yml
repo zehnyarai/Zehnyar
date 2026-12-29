@@ -212,6 +212,24 @@ jobs:
             echo "::warning title=KVM acceleration unavailable::Android emulator will fall back to slower software acceleration on this runner."
           fi
 
+      - name: Prepare Android emulator install script
+        run: |
+          cat > "$RUNNER_TEMP/verify-android-install.sh" <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          APK_PATH="release/QuranPajoohe-${APP_VERSION}.apk"
+          adb install release/app-debug.apk
+          adb shell pm path "$APP_ID" | grep -q '^package:'
+          if [ "${APK_SIGNING_COMPATIBLE:-false}" = "true" ]; then
+            adb install -r "$APK_PATH"
+          else
+            adb uninstall "$APP_ID"
+            adb install "$APK_PATH"
+          fi
+          adb shell pm path "$APP_ID" | grep -q '^package:'
+          SH
+          chmod +x "$RUNNER_TEMP/verify-android-install.sh"
+
       - name: Verify install or upgrade on Android 15 (API 35)
         id: verify_android_15
         continue-on-error: true
@@ -225,18 +243,7 @@ jobs:
           emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: |
-            set -euo pipefail
-            APK_PATH="release/QuranPajoohe-${APP_VERSION}.apk"
-            adb install release/app-debug.apk
-            adb shell pm path "$APP_ID" | grep -q '^package:'
-            if [ "${APK_SIGNING_COMPATIBLE:-false}" = "true" ]; then
-              adb install -r "$APK_PATH"
-            else
-              adb uninstall "$APP_ID"
-              adb install "$APK_PATH"
-            fi
-            adb shell pm path "$APP_ID" | grep -q '^package:'
+          script: bash "$RUNNER_TEMP/verify-android-install.sh"
 
       - name: Verify install or upgrade on Android 16 (API 36)
         id: verify_android_16
@@ -251,18 +258,7 @@ jobs:
           emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: |
-            set -euo pipefail
-            APK_PATH="release/QuranPajoohe-${APP_VERSION}.apk"
-            adb install release/app-debug.apk
-            adb shell pm path "$APP_ID" | grep -q '^package:'
-            if [ "${APK_SIGNING_COMPATIBLE:-false}" = "true" ]; then
-              adb install -r "$APK_PATH"
-            else
-              adb uninstall "$APP_ID"
-              adb install "$APK_PATH"
-            fi
-            adb shell pm path "$APP_ID" | grep -q '^package:'
+          script: bash "$RUNNER_TEMP/verify-android-install.sh"
 
       - name: Report Android emulator installation checks
         if: always()
