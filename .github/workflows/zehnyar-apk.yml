@@ -89,9 +89,16 @@ jobs:
         run: |
           set -uo pipefail
           BUILD_LOG="$RUNNER_TEMP/quran-gradle-build.log"
+          set +e
           gradle --no-daemon -p quran/mobile/android assembleDebug 2>&1 | tee "$BUILD_LOG"
-          BUILD_STATUS=${PIPESTATUS[0]}
-          if [ "$BUILD_STATUS" -ne 0 ]; then
+          BUILD_STATUSES=("${PIPESTATUS[@]}")
+          set -e
+          BUILD_STATUS=${BUILD_STATUSES[0]}
+          TEE_STATUS=${BUILD_STATUSES[1]}
+          if [ "$BUILD_STATUS" -ne 0 ] || [ "$TEE_STATUS" -ne 0 ]; then
+            if [ "$BUILD_STATUS" -eq 0 ]; then
+              BUILD_STATUS="$TEE_STATUS"
+            fi
             BUILD_TAIL="$(tail -n 35 "$BUILD_LOG")"
             printf '### Gradle build failure details\n\n```text\n%s\n```\n' "$BUILD_TAIL" >> "$GITHUB_STEP_SUMMARY"
             ERROR_CONTEXT="$(printf '%s' "$BUILD_TAIL" | sed 's/%/%25/g; s/\r/%0D/g' | awk '{printf "%s%%0A", $0}')"
