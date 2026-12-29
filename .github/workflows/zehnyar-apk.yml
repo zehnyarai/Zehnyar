@@ -107,17 +107,25 @@ jobs:
           fi
 
       - name: Name installer and record checksum
+        id: package_apk
         run: |
           set -euo pipefail
-          VERSION="$(python3 - <<'PY'
-          import pathlib, re
+          APP_CONFIG="$(python3 - <<'PY'
+          import pathlib
           text = pathlib.Path('quran/mobile/android/app/build.gradle').read_text(encoding='utf-8')
-          match = re.search(r"versionName\s+'([^']+)'", text)
-          if not match:
-              raise SystemExit('versionName not found')
-          print(match.group(1))
+          keys = ('applicationId', 'versionCode', 'versionName', 'minSdk', 'targetSdk')
+          values = {}
+          for raw_line in text.splitlines():
+              parts = raw_line.strip().split()
+              if len(parts) >= 2 and parts[0] in keys:
+                  values[parts[0]] = parts[1].strip("'")
+          missing = [key for key in keys if key not in values]
+          if missing:
+              raise SystemExit('Missing app configuration: ' + ', '.join(missing))
+          print('|'.join(values[key] for key in keys))
           PY
           )"
+          IFS='|' read -r APP_ID VERSION_CODE VERSION APP_MIN_SDK APP_TARGET_SDK <<< "$APP_CONFIG"
           APK_PATH="release/QuranPajoohe-${VERSION}.apk"
           mkdir -p release
           cp quran/mobile/android/app/build/outputs/apk/debug/app-debug.apk "$APK_PATH"
@@ -152,11 +160,43 @@ jobs:
             echo "APK_SIGNING_COMPATIBLE=unknown" >> "$GITHUB_ENV"
           fi
           sha256sum "$APK_PATH" > "$APK_PATH.sha256"
-          echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
+          {
+            echo "APP_ID=$APP_ID"
+            echo "APP_VERSION_CODE=$VERSION_CODE"
+            echo "APP_VERSION=$VERSION"
+            echo "APP_MIN_SDK=$APP_MIN_SDK"
+            echo "APP_TARGET_SDK=$APP_TARGET_SDK"
+          } >> "$GITHUB_ENV"
           echo "Built $APK_PATH"
           ls -lh "$APK_PATH" "$APK_PATH.sha256"
 
+      - name: Verify APK signature and Android metadata
+        id: verify_installer
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          test -n "$SDK_ROOT"
+          BUILD_TOOLS_DIR="$(find "$SDK_ROOT/build-tools" -mindepth 1 -maxdepth 1 -type d -print | sort -V | tail -n1)"
+          test -n "$BUILD_TOOLS_DIR"
+          APK_PATH="release/QuranPajoohe-${APP_VERSION}.apk"
+          "$BUILD_TOOLS_DIR/apksigner" verify --verbose --print-certs "$APK_PATH"
+          BADGING="$("$BUILD_TOOLS_DIR/aapt" dump badging "$APK_PATH")"
+          printf '%s\n' "$BADGING" | grep -F "package: name='$APP_ID' versionCode='$APP_VERSION_CODE' versionName='$APP_VERSION'"
+          printf '%s\n' "$BADGING" | grep -F "sdkVersion:'$APP_MIN_SDK'"
+          printf '%s\n' "$BADGING" | grep -F "targetSdkVersion:'$APP_TARGET_SDK'"
+          echo "APK cryptographic signature, package id, version, minSdk, and targetSdk checks passed."
+
+      - name: Check emulator host acceleration
+        run: |
+          if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+            echo "::notice title=KVM acceleration available::Android emulator can use hardware acceleration on this runner."
+          else
+            echo "::warning title=KVM acceleration unavailable::Android emulator will fall back to slower software acceleration on this runner."
+          fi
+
       - name: Verify install or upgrade on Android 15 (API 35)
+        id: verify_android_15
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -164,23 +204,25 @@ jobs:
           arch: x86_64
           profile: Galaxy Nexus
           ram-size: 2048M
-          emulator-boot-timeout: 1200
+          emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
             set -euo pipefail
             APK_PATH="release/QuranPajoohe-${APP_VERSION}.apk"
             adb install release/app-debug.apk
-            adb shell pm path ai.zehnyar.reader | grep -q '^package:'
+            adb shell pm path "$APP_ID" | grep -q '^package:'
             if [ "${APK_SIGNING_COMPATIBLE:-false}" = "true" ]; then
               adb install -r "$APK_PATH"
             else
-              adb uninstall ai.zehnyar.reader
+              adb uninstall "$APP_ID"
               adb install "$APK_PATH"
             fi
-            adb shell pm path ai.zehnyar.reader | grep -q '^package:'
+            adb shell pm path "$APP_ID" | grep -q '^package:'
 
       - name: Verify install or upgrade on Android 16 (API 36)
+        id: verify_android_16
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 36
@@ -188,23 +230,46 @@ jobs:
           arch: x86_64
           profile: Galaxy Nexus
           ram-size: 2048M
-          emulator-boot-timeout: 1200
+          emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
             set -euo pipefail
             APK_PATH="release/QuranPajoohe-${APP_VERSION}.apk"
             adb install release/app-debug.apk
-            adb shell pm path ai.zehnyar.reader | grep -q '^package:'
+            adb shell pm path "$APP_ID" | grep -q '^package:'
             if [ "${APK_SIGNING_COMPATIBLE:-false}" = "true" ]; then
               adb install -r "$APK_PATH"
             else
-              adb uninstall ai.zehnyar.reader
+              adb uninstall "$APP_ID"
               adb install "$APK_PATH"
             fi
-            adb shell pm path ai.zehnyar.reader | grep -q '^package:'
+            adb shell pm path "$APP_ID" | grep -q '^package:'
+
+      - name: Report Android emulator installation checks
+        if: always()
+        env:
+          PACKAGE_OUTCOME: ${{ steps.package_apk.outcome }}
+          APK_VERIFICATION_OUTCOME: ${{ steps.verify_installer.outcome }}
+          ANDROID_15_OUTCOME: ${{ steps.verify_android_15.outcome }}
+          ANDROID_16_OUTCOME: ${{ steps.verify_android_16.outcome }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## APK installation verification"
+            echo "- APK packaging: $PACKAGE_OUTCOME"
+            echo "- Signature and Android metadata: $APK_VERIFICATION_OUTCOME"
+            echo "- Android 15 emulator: $ANDROID_15_OUTCOME"
+            echo "- Android 16 emulator: $ANDROID_16_OUTCOME"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$PACKAGE_OUTCOME" != "success" ] || [ "$APK_VERIFICATION_OUTCOME" != "success" ]; then
+            echo "::warning title=APK validation incomplete::APK packaging or cryptographic/metadata verification failed; no APK will be published."
+          elif [ "$ANDROID_15_OUTCOME" != "success" ] || [ "$ANDROID_16_OUTCOME" != "success" ]; then
+            echo "::warning title=Android emulator verification incomplete::APK build and cryptographic/metadata checks passed, but at least one emulator installation test failed or timed out. The candidate APK will be published for manual validation; this run will remain failed."
+          fi
 
       - name: Upload installable APK artifact
+        if: ${{ always() && steps.package_apk.outcome == 'success' && steps.verify_installer.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: quran-pajoohe-android-apk
@@ -215,6 +280,7 @@ jobs:
           retention-days: 30
 
       - name: Publish a raw APK in the branch for direct installation
+        if: ${{ always() && steps.package_apk.outcome == 'success' && steps.verify_installer.outcome == 'success' }}
         run: |
           set -euo pipefail
           cp "release/QuranPajoohe-${APP_VERSION}.apk" release/app-debug.apk
@@ -226,4 +292,22 @@ jobs:
           else
             git commit -m "chore(apk): publish debug APK build [skip ci]"
             git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Require Android 15 and 16 installation checks
+        if: always()
+        env:
+          PACKAGE_OUTCOME: ${{ steps.package_apk.outcome }}
+          APK_VERIFICATION_OUTCOME: ${{ steps.verify_installer.outcome }}
+          ANDROID_15_OUTCOME: ${{ steps.verify_android_15.outcome }}
+          ANDROID_16_OUTCOME: ${{ steps.verify_android_16.outcome }}
+        run: |
+          set -euo pipefail
+          if [ "$PACKAGE_OUTCOME" != "success" ] || [ "$APK_VERIFICATION_OUTCOME" != "success" ]; then
+            echo "::error title=APK validation failed::The package, signature, or Android metadata checks did not pass."
+            exit 1
+          fi
+          if [ "$ANDROID_15_OUTCOME" != "success" ] || [ "$ANDROID_16_OUTCOME" != "success" ]; then
+            echo "::error title=Emulator installation was not verified::The candidate APK has been published, but at least one Android emulator install check did not pass. Do not treat this run as runtime-validated."
+            exit 1
           fi
