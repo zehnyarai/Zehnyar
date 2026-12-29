@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: macos-15-intel
     timeout-minutes: 60
     steps:
       - name: Check out source
@@ -47,7 +47,12 @@ jobs:
             exit 1
           fi
           KEYSTORE_PATH="$RUNNER_TEMP/quran-pajoohe-debug-signing.keystore"
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          python3 - "$KEYSTORE_PATH" <<'PY'
+          import base64, os, pathlib, sys
+          pathlib.Path(sys.argv[1]).write_bytes(
+              base64.b64decode(os.environ['ANDROID_KEYSTORE_BASE64'], validate=True)
+          )
+          PY
           STORE_TYPE=""
           for candidate in PKCS12 JKS; do
             if keytool -list -keystore "$KEYSTORE_PATH" -storetype "$candidate" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
@@ -159,7 +164,7 @@ jobs:
           else
             echo "APK_SIGNING_COMPATIBLE=unknown" >> "$GITHUB_ENV"
           fi
-          sha256sum "$APK_PATH" > "$APK_PATH.sha256"
+          shasum -a 256 "$APK_PATH" > "$APK_PATH.sha256"
           {
             echo "APP_ID=$APP_ID"
             echo "APP_VERSION_CODE=$VERSION_CODE"
@@ -176,7 +181,18 @@ jobs:
           set -euo pipefail
           SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
           test -n "$SDK_ROOT"
-          BUILD_TOOLS_DIR="$(find "$SDK_ROOT/build-tools" -mindepth 1 -maxdepth 1 -type d -print | sort -V | tail -n1)"
+          BUILD_TOOLS_DIR="$(python3 - "$SDK_ROOT" <<'PY'
+          import pathlib, re, sys
+          root = pathlib.Path(sys.argv[1]) / 'build-tools'
+          versions = [path for path in root.iterdir() if path.is_dir()]
+          stable = [path for path in versions if not re.search(r'(rc|preview|beta|alpha)', path.name, re.I)]
+          candidates = stable or versions
+          if not candidates:
+              raise SystemExit('No Android SDK build-tools installation found')
+          version_key = lambda path: tuple(int(part) for part in re.findall(r'[0-9]+', path.name))
+          print(max(candidates, key=version_key))
+          PY
+          )"
           test -n "$BUILD_TOOLS_DIR"
           APK_PATH="release/QuranPajoohe-${APP_VERSION}.apk"
           "$BUILD_TOOLS_DIR/apksigner" verify --verbose --print-certs "$APK_PATH"
@@ -188,7 +204,9 @@ jobs:
 
       - name: Check emulator host acceleration
         run: |
-          if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            echo "::notice title=macOS emulator host::Android emulator will use the macOS host virtualization backend."
+          elif [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
             echo "::notice title=KVM acceleration available::Android emulator can use hardware acceleration on this runner."
           else
             echo "::warning title=KVM acceleration unavailable::Android emulator will fall back to slower software acceleration on this runner."
