@@ -62,6 +62,20 @@ class TopicProposalModerationTests(unittest.TestCase):
         main.delete_topic_proposal(created["id"], authorization=auth)
         self.assertEqual(main.public_topic_proposals()["proposals"], [])
 
+    def test_public_and_admin_topic_lists_have_no_fixed_result_ceiling(self):
+        with main.proposal_connection() as connection:
+            connection.executemany(
+                "INSERT INTO topic_proposals (id, client_id, topics_json, status) VALUES (?, ?, ?, 'approved')",
+                [
+                    (f"proposal-{index:04d}", f"client-{index:04d}", '["عنوان پژوهشی برای سنجشِ سیاق"]')
+                    for index in range(1001)
+                ],
+            )
+        public = main.public_topic_proposals()["proposals"]
+        admin = main.admin_topic_proposals(authorization="Bearer unit-test-admin-token")["proposals"]
+        self.assertEqual(len(public), 1001)
+        self.assertEqual(len(admin), 1001)
+
     def test_submission_requires_three_to_ten_distinct_nontrivial_topics(self):
         with self.assertRaises(ValidationError):
             main.TopicProposalCreate(submission_id="browser-submission-002", topics=["فقط یک عنوان"])

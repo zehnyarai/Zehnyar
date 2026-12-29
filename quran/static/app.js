@@ -22,6 +22,7 @@ const TOPIC_PROPOSALS_KEY = "quran-pazhuheh-topic-proposals-v1";
 const ADMIN_TOKEN_KEY = "zehnyar-admin-token-session";
 const REMOTE_RESEARCH_API = "https://zehnyar-research-api.onrender.com";
 const PAGE_SIZE = 12;
+const RESEARCH_BANK_PAGE_SIZE = 24;
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -48,6 +49,7 @@ const state = {
   researchTopicBank: null,
   researchTopicSearch: "",
   researchTopicCategory: "all",
+  researchTopicShown: RESEARCH_BANK_PAGE_SIZE,
   topicProposalQueue: loadTopicProposalQueue(),
   communityTopicProposals: [],
   tafsirSources: [],
@@ -386,10 +388,23 @@ function renderStarters() {
 }
 
 function researchBankTopics() {
-  const baseTopics = state.researchTopicBank?.topics || [];
-  const known = new Set(baseTopics.map((item) => normalize(item.title)));
-  const communityTopics = state.communityTopicProposals.filter((item) => !known.has(normalize(item.title)));
-  return [...baseTopics, ...communityTopics];
+  const bank = state.researchTopicBank || {};
+  const currentTopics = (bank.todayTopics || []).map((item) => ({ ...item, category: "current", sourceType: "today" }));
+  const baseTopics = bank.topics || [];
+  const known = new Set([...baseTopics, ...currentTopics].map((item) => normalize(item.title)));
+  const communityTopics = state.communityTopicProposals
+    .filter((item) => !known.has(normalize(item.title)))
+    .map((item) => ({ ...item, sourceType: "community" }));
+  // Put today's problem-led prompts first; the full file remains unbounded and
+  // the interface paginates presentation only, never the underlying bank.
+  return [...currentTopics, ...baseTopics, ...communityTopics];
+}
+
+function renderResearchDesignPrompts() {
+  const host = $("#topic-design-prompts");
+  const prompts = state.researchTopicBank?.reflectionPrompts || [];
+  if (!host) return;
+  host.innerHTML = prompts.map((prompt, index) => `<article><span>${faNumber(index + 1)}</span><p>${escapeHTML(prompt)}</p></article>`).join("");
 }
 
 function renderResearchTopicBank() {
@@ -398,9 +413,10 @@ function renderResearchTopicBank() {
   const categorySelect = $("#research-topic-category");
   if (!bank || !list || !categorySelect) return;
   const categories = [...(bank.categories || [])];
+  if ((bank.todayTopics || []).length) categories.push({ id: "current", title: `مسائلِ امروز · ${faNumber(bank.todayTopics.length)}` });
   if (state.communityTopicProposals.length) categories.push({ id: "community", title: "پیشنهادهای تأییدشدهٔ کاربران" });
   const selectedCategory = state.researchTopicCategory;
-  categorySelect.innerHTML = '<option value="all">همهٔ حوزه‌ها</option>' + categories.map((category) => `<option value="${escapeHTML(category.id)}">${escapeHTML(category.title)}</option>`).join("");
+  categorySelect.innerHTML = '<option value="all">همهٔ مسیرها</option>' + categories.map((category) => `<option value="${escapeHTML(category.id)}">${escapeHTML(category.title)}</option>`).join("");
   state.researchTopicCategory = categories.some((category) => category.id === selectedCategory) || selectedCategory === "all" ? selectedCategory : "all";
   categorySelect.value = state.researchTopicCategory;
   const query = normalize(state.researchTopicSearch);
@@ -408,20 +424,38 @@ function renderResearchTopicBank() {
   const allTopics = researchBankTopics();
   const filtered = allTopics.filter((topic) => {
     if (state.researchTopicCategory !== "all" && topic.category !== state.researchTopicCategory) return false;
-    const haystack = normalize(`${topic.title} ${topic.question} ${topic.approach} ${categoryById.get(topic.category) || ""}`);
+    const haystack = normalize(`${topic.title} ${topic.question} ${topic.approach} ${topic.theme || ""} ${(topic.anchors || []).join(" ")} ${categoryById.get(topic.category) || ""}`);
     return !query || haystack.includes(query);
   });
-  $("#research-topic-count").textContent = `${faNumber(filtered.length)} موضوع از ${faNumber(allTopics.length)} مورد`;
+  const coreCount = (bank.topics || []).length;
+  const currentCount = (bank.todayTopics || []).length;
+  $("#research-topic-count").textContent = `${faNumber(filtered.length)} نتیجه از ${faNumber(allTopics.length)} مسیر · ${faNumber(coreCount)} عنوان در ${faNumber((bank.categories || []).length)} محور و ${faNumber(currentCount)} مسئلهٔ روز`;
+  const totalBadge = $("#research-bank-total");
+  if (totalBadge) totalBadge.textContent = `${faNumber(allTopics.length)} مسیرِ باز`;
+  const homeCount = $("#research-bank-shortcut-count");
+  if (homeCount) homeCount.textContent = `${faNumber(coreCount)} عنوان + ${faNumber(currentCount)} مسئلهٔ روز`;
+  renderResearchDesignPrompts();
+  const loadMore = $("#research-topic-load-more");
   if (!filtered.length) {
-    list.innerHTML = '<div class="empty-state"><b>موضوعی با این عبارت پیدا نشد.</b><span>عبارتِ کوتاه‌تری بنویسید یا حوزهٔ دیگری را انتخاب کنید.</span></div>';
+    list.innerHTML = '<div class="empty-state"><b>موضوعی با این عبارت پیدا نشد.</b><span>عبارتِ کوتاه‌تری بنویسید یا مسیرِ دیگری را انتخاب کنید.</span></div>';
+    if (loadMore) loadMore.hidden = true;
     return;
   }
-  list.innerHTML = filtered.map((topic) => {
+  const visible = filtered.slice(0, state.researchTopicShown);
+  list.innerHTML = visible.map((topic) => {
     const sourceIndex = (bank.topics || []).findIndex((item) => item.id === topic.id);
-    const number = sourceIndex >= 0 ? faNumber(sourceIndex + 1) : "کاربر";
-    const category = categoryById.get(topic.category) || "پیشنهادِ تأییدشده";
-    return `<article class="research-topic-card"><header><span class="research-topic-number">${number}</span><span class="research-topic-category">${escapeHTML(category)}</span></header><h3>${escapeHTML(topic.title)}</h3><p><b>پرسشِ محوری</b>${escapeHTML(topic.question || "پیشنهادِ تأییدشده از سوی کاربران")}</p><p><b>راهِ پژوهش</b>${escapeHTML(topic.approach || "پیشینه، منابع و حدودِ روش را پیش از اجرا بررسی کنید.")}</p><button type="button" data-topic-suggestion="${escapeHTML(topic.id)}">افزودنِ عنوان به «پیشنهاد موضوع»</button></article>`;
+    const isToday = topic.sourceType === "today";
+    const number = sourceIndex >= 0 ? faNumber(sourceIndex + 1) : isToday ? "امروز" : "کاربر";
+    const category = isToday ? topic.theme : categoryById.get(topic.category) || "پیشنهادِ تأییدشده";
+    const anchors = (topic.anchors || []).length ? `<p class="research-topic-anchors"><b>سرنخِ متنی برای آغاز</b>${topic.anchors.map(escapeHTML).join(" · ")}</p>` : "";
+    const cardClass = `research-topic-card${isToday ? " is-today" : topic.sourceType === "community" ? " is-community" : ""}`;
+    return `<article class="${cardClass}"><header><span class="research-topic-number">${number}</span><span class="research-topic-category">${escapeHTML(category)}</span></header><h3>${escapeHTML(topic.title)}</h3><p><b>${isToday ? "پرسشِ مسئلهٔ امروز" : "پرسشِ آغازین"}</b>${escapeHTML(topic.question || "پیشنهادِ تأییدشدهٔ کاربر؛ آن را به پرسشی محدود و آزمون‌پذیر تبدیل کنید.")}</p><p><b>راهِ پژوهش</b>${escapeHTML(topic.approach || "پیشینه، پیکره، روش و شاهدِ رقیب را پیش از نتیجه‌گیری روشن کنید.")}</p>${anchors}<button type="button" data-topic-suggestion="${escapeHTML(topic.id)}">شروع با این ایده</button></article>`;
   }).join("");
+  if (loadMore) {
+    const remaining = filtered.length - visible.length;
+    loadMore.hidden = remaining <= 0;
+    loadMore.textContent = remaining > 0 ? `نمایشِ ${faNumber(Math.min(RESEARCH_BANK_PAGE_SIZE, remaining))} موضوعِ دیگر` : "";
+  }
 }
 
 function renderLocalTopicSubmissions() {
@@ -529,8 +563,8 @@ async function refreshApprovedTopicProposals() {
     const response = await fetch(topicProposalApiUrl("topic-proposals"), { cache: "no-store" });
     if (!response.ok) return;
     const payload = await response.json();
-    const bank = state.researchTopicBank?.topics || [];
-    const known = new Set(bank.map((item) => normalize(item.title)));
+    const bank = state.researchTopicBank || {};
+    const known = new Set([...(bank.topics || []), ...(bank.todayTopics || [])].map((item) => normalize(item.title)));
     state.communityTopicProposals = (payload.proposals || []).flatMap((proposal) => (proposal.topics || []).map((title, index) => ({
       id: `community-${proposal.id}-${index}`,
       category: "community",
@@ -544,7 +578,7 @@ async function refreshApprovedTopicProposals() {
       return true;
     });
     renderResearchTopicBank();
-  } catch { /* The 100 bundled topics remain available offline. */ }
+  } catch { /* The open bundled bank and today's prompts remain available offline. */ }
 }
 
 function addBankTopicToProposal(topicId) {
@@ -3025,10 +3059,16 @@ $("#open-surah-library").addEventListener("click", () => openLibrary("surahs"));
 
 $("#research-topic-search").addEventListener("input", (event) => {
   state.researchTopicSearch = event.currentTarget.value;
+  state.researchTopicShown = RESEARCH_BANK_PAGE_SIZE;
   renderResearchTopicBank();
 });
 $("#research-topic-category").addEventListener("change", (event) => {
   state.researchTopicCategory = event.currentTarget.value;
+  state.researchTopicShown = RESEARCH_BANK_PAGE_SIZE;
+  renderResearchTopicBank();
+});
+$("#research-topic-load-more").addEventListener("click", () => {
+  state.researchTopicShown += RESEARCH_BANK_PAGE_SIZE;
   renderResearchTopicBank();
 });
 $("#research-topic-list").addEventListener("click", (event) => {

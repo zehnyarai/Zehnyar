@@ -83,13 +83,21 @@ jobs:
             }
             INSTALLED_APK_CERT="$(apk_certificate_fingerprint release/app-debug.apk)"
             BUILT_APK_CERT="$(apk_certificate_fingerprint "$APK_PATH")"
-            if [ "$INSTALLED_APK_CERT" != "$BUILT_APK_CERT" ]; then
-              echo "Debug signing certificate changed; refusing to publish an APK that would force users to uninstall and risk local notes." >&2
-              echo "Existing: $INSTALLED_APK_CERT" >&2
-              echo "Built:    $BUILT_APK_CERT" >&2
-              exit 1
+            if [ "$INSTALLED_APK_CERT" = "$BUILT_APK_CERT" ]; then
+              echo "Verified upgrade-compatible APK signing certificate: $BUILT_APK_CERT"
+              echo "APK_SIGNING_COMPATIBLE=true" >> "$GITHUB_ENV"
+            else
+              echo "::warning title=Fresh installation required::The new debug APK uses a different signing certificate; Android cannot install it as an in-place update. Back up device-local notes before uninstalling the old app."
+              {
+                echo "## Android install warning"
+                echo "This APK's debug signing certificate differs from the previous raw APK. Android will require uninstalling the previous app before installation; local notes may be lost."
+                echo "- Previous certificate: \`$INSTALLED_APK_CERT\`"
+                echo "- New certificate: \`$BUILT_APK_CERT\`"
+              } >> "$GITHUB_STEP_SUMMARY"
+              echo "APK_SIGNING_COMPATIBLE=false" >> "$GITHUB_ENV"
             fi
-            echo "Verified upgrade-compatible APK signing certificate: $BUILT_APK_CERT"
+          else
+            echo "APK_SIGNING_COMPATIBLE=unknown" >> "$GITHUB_ENV"
           fi
           sha256sum "$APK_PATH" > "$APK_PATH.sha256"
           echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"

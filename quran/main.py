@@ -1270,6 +1270,8 @@ def proposal_connection():
             submitted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
             updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         )""")
+        connection.execute("CREATE INDEX IF NOT EXISTS idx_topic_proposals_public ON topic_proposals(status, updated_at DESC)")
+        connection.execute("CREATE INDEX IF NOT EXISTS idx_topic_proposals_admin ON topic_proposals(status, submitted_at DESC)")
         schema = connection.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='verse_proposals'").fetchone()
         if schema and "'research'" not in schema["sql"]:
             connection.execute("ALTER TABLE verse_proposals RENAME TO verse_proposals_legacy")
@@ -1392,7 +1394,7 @@ def topic_proposal_record(row: sqlite3.Row) -> dict[str, Any]:
 def public_topic_proposals() -> dict[str, Any]:
     with proposal_connection() as connection:
         rows = connection.execute(
-            "SELECT id, topics_json, status, submitted_at, updated_at FROM topic_proposals WHERE status='approved' ORDER BY updated_at DESC LIMIT 500"
+            "SELECT id, topics_json, status, submitted_at, updated_at FROM topic_proposals WHERE status='approved' ORDER BY updated_at DESC"
         ).fetchall()
     return {"proposals": [topic_proposal_record(row) for row in rows]}
 
@@ -1411,7 +1413,7 @@ def submit_topic_proposal(proposal: TopicProposalCreate) -> dict[str, Any]:
     return {
         "id": row["id"],
         "status": row["status"],
-        "message": "سه موضوعِ شما برای بازبینی ثبت شد؛ پس از تأیید، در بانکِ عمومی نمایش داده می‌شود.",
+        "message": "موضوع‌های شما برای بازبینی ثبت شد؛ پس از تأیید، در بانکِ عمومی نمایش داده می‌شوند.",
     }
 
 
@@ -1420,7 +1422,7 @@ def admin_topic_proposals(authorization: str | None = Header(default=None)) -> d
     require_admin(authorization)
     with proposal_connection() as connection:
         rows = connection.execute(
-            "SELECT id, topics_json, status, submitted_at, updated_at FROM topic_proposals ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, submitted_at DESC LIMIT 1000"
+            "SELECT id, topics_json, status, submitted_at, updated_at FROM topic_proposals ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, submitted_at DESC"
         ).fetchall()
     return {"proposals": [topic_proposal_record(row) for row in rows]}
 

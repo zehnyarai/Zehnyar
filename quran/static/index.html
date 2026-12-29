@@ -51,7 +51,7 @@
             <p id="search-status" class="search-status" role="status" aria-live="polite"></p>
             <nav class="simple-library-links" aria-label="کتابخانه‌ها و مسیرهای دیگر پژوهش">
               <span class="shortcut-label">مسیرهای پژوهش</span>
-              <button id="open-research-bank" class="research-bank-shortcut" type="button"><b>بانک موضوعات پژوهشی</b><small>۱۰۰ ایدهٔ قرآنی و حدیثی</small></button>
+              <button id="open-research-bank" class="research-bank-shortcut" type="button"><b>بانک موضوعات پژوهشی</b><small id="research-bank-shortcut-count">فایلِ باز و گسترش‌پذیر</small></button>
               <button id="open-topic-library" type="button">نقشهٔ موضوعات واژگانی</button>
               <button id="open-network" type="button">نقشهٔ شبکه</button>
               <button id="open-surah-library" type="button">سوره‌ها</button>
@@ -88,19 +88,26 @@
       </section>
 
       <section id="research-bank-screen" class="screen research-bank-screen" hidden aria-labelledby="research-bank-title">
-        <div class="screen-topbar"><button class="back-button" data-go="search" type="button">← بازگشت به صفحهٔ نخست</button><span class="corpus-badge">۱۰۰ طرحِ پژوهش</span></div>
+        <div class="screen-topbar"><button class="back-button" data-go="search" type="button">← بازگشت به صفحهٔ نخست</button><span id="research-bank-total" class="corpus-badge">بانکِ گسترش‌پذیر</span></div>
         <header class="research-bank-hero">
-          <p class="eyebrow">ایده از متن، پرسش از پژوهشگر</p>
+          <p class="eyebrow">از مسئلهٔ روز تا پرسشِ پژوهش</p>
           <h2 id="research-bank-title">بانک موضوعات پژوهشی</h2>
-          <p class="reading-notice">صد مسیرِ پیشنهادی در قرآن‌پژوهی و حدیث‌پژوهی؛ از سیاق و معناشناسی تا اخلاق، جامعه و نقد حدیث. هر کارت پرسش و راهِ کار دارد تا عنوان به طرحِ آزمون‌پذیر نزدیک شود.</p>
-          <p class="research-bank-caveat">«تازه»بودنِ قطعیِ هیچ عنوانی تضمین نمی‌شود؛ پیش از انتخاب، پیشینهٔ پژوهش، دسترسی به منابع و حدودِ روش را بررسی کنید.</p>
+          <p class="reading-notice">از مسئله‌ای که ذهن را درگیر کرده شروع کنید؛ بعد آن را به پرسشِ محدود، شاهدِ روشن و روشِ سنجش‌پذیر تبدیل کنید. بانکِ موضوعاتِ آماده در ۱۲ محور و ورودی‌های مسائلِ امروز از فایلِ دادهٔ مستقل خوانده می‌شود و سقفِ عددی ندارد.</p>
+          <div class="research-bank-file-actions"><a href="static/research-topic-bank.json">باز کردن فایلِ بازِ بانک (JSON)</a><a href="static/research-topic-bank.json" download="research-topic-bank.json">دریافت فایلِ JSON</a></div>
+          <p class="research-bank-caveat">«تازه»بودنِ قطعیِ هیچ عنوانی تضمین نمی‌شود؛ پیش از انتخاب، پیشینه را در ایرانداک، نورمگز و پایگاه‌های عربی و لاتین بررسی کنید. معنای تاریخیِ متن را از تطبیقِ مسئلهٔ امروز جدا نگه دارید.</p>
         </header>
+        <section class="research-design-prompts" aria-labelledby="research-design-title">
+          <p class="eyebrow">کارگاهِ کوتاهِ صورت‌بندی</p>
+          <h3 id="research-design-title">پیش از برداشتنِ عنوان، این پنج پرسش را از خودت بپرس</h3>
+          <div id="topic-design-prompts" class="topic-design-prompts"></div>
+        </section>
         <div class="research-bank-controls">
-          <label for="research-topic-search"><b>جست‌وجو در عنوان و پرسش</b><input id="research-topic-search" type="search" maxlength="120" autocomplete="off" placeholder="مثلاً سیاق، معناشناسی، مدیریت، حدیث…" /></label>
-          <label for="research-topic-category"><b>حوزهٔ پژوهش</b><select id="research-topic-category"><option value="all">همهٔ حوزه‌ها</option></select></label>
+          <label for="research-topic-search"><b>جست‌وجو در عنوان، پرسش و روش</b><input id="research-topic-search" type="search" maxlength="120" autocomplete="off" placeholder="مثلاً جعل عمیق، سیاق، ریشه‌شناسی، حدیث…" /></label>
+          <label for="research-topic-category"><b>محور یا مسیر</b><select id="research-topic-category"><option value="all">همهٔ مسیرها</option></select></label>
           <p id="research-topic-count" class="research-topic-count" role="status" aria-live="polite"></p>
         </div>
         <div id="research-topic-list" class="research-topic-list" aria-live="polite"></div>
+        <button id="research-topic-load-more" class="research-topic-load-more" type="button" hidden>نمایش موضوع‌های بیشتر</button>
         <section class="topic-proposal-panel" aria-labelledby="topic-proposal-title">
           <p class="eyebrow">فیلدِ پایانی · مشارکتِ کاربران</p>
           <h3 id="topic-proposal-title">پیشنهاد موضوع</h3>
@@ -111,7 +118,7 @@
               <label><b data-topic-label="true">موضوعِ پیشنهادیِ ۲</b><textarea name="topic" rows="2" minlength="12" maxlength="500" required placeholder="موضوعی مستقل از پیشنهادِ اول"></textarea></label>
               <label><b data-topic-label="true">موضوعِ پیشنهادیِ ۳</b><textarea name="topic" rows="2" minlength="12" maxlength="500" required placeholder="موضوعی مستقل از دو پیشنهادِ دیگر"></textarea></label>
             </div>
-            <div class="topic-proposal-actions"><button id="add-research-topic" type="button">افزودن موضوعِ دیگر</button><button type="submit">ثبتِ سه موضوع</button></div>
+            <div class="topic-proposal-actions"><button id="add-research-topic" type="button">افزودن موضوعِ دیگر</button><button type="submit">ثبتِ پیشنهادها</button></div>
             <p id="research-topic-proposal-status" class="search-status" role="status" aria-live="polite"></p>
           </form>
           <details class="local-topic-submissions"><summary>پیشنهادهای ذخیره‌شده روی این دستگاه</summary><div id="local-topic-submissions" aria-live="polite"></div></details>
