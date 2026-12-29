@@ -34,6 +34,40 @@ jobs:
         with:
           gradle-version: "8.7"
 
+      - name: Restore persistent Android signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || 'zehnyar-release-2026' }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || 'zehnyar-release-2026' }}
+          ANDROID_KEY_ALIAS: zehnyar
+        run: |
+          set -euo pipefail
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error title=Persistent signing key required::Set the repository Actions secret ANDROID_KEYSTORE_BASE64 before publishing APKs. Ephemeral debug keys break updates between builds."
+            exit 1
+          fi
+          KEYSTORE_PATH="$RUNNER_TEMP/quran-pajoohe-debug-signing.keystore"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          STORE_TYPE=""
+          for candidate in PKCS12 JKS; do
+            if keytool -list -keystore "$KEYSTORE_PATH" -storetype "$candidate" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+              STORE_TYPE="$candidate"
+              break
+            fi
+          done
+          if [ -z "$STORE_TYPE" ]; then
+            echo "::error title=Invalid Android signing key::The configured keystore could not be opened with the expected alias and password."
+            exit 1
+          fi
+          {
+            echo "QURAN_ANDROID_KEYSTORE_PATH=$KEYSTORE_PATH"
+            echo "QURAN_ANDROID_KEYSTORE_TYPE=$STORE_TYPE"
+            echo "QURAN_ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
+            echo "QURAN_ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
+            echo "QURAN_ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS"
+          } >> "$GITHUB_ENV"
+          echo "Persistent APK signing key restored and validated."
+
       - name: Keep unreviewed full tafsir texts out of this installer
         run: |
           set -euo pipefail
@@ -103,6 +137,50 @@ jobs:
           echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "Built $APK_PATH"
           ls -lh "$APK_PATH" "$APK_PATH.sha256"
+
+      - name: Verify install or upgrade on Android 15 (API 35)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            APK_PATH="release/QuranPajoohe-${APP_VERSION}.apk"
+            adb install release/app-debug.apk
+            adb shell pm path ai.zehnyar.reader | grep -q '^package:'
+            if [ "${APK_SIGNING_COMPATIBLE:-false}" = "true" ]; then
+              adb install -r "$APK_PATH"
+            else
+              adb uninstall ai.zehnyar.reader
+              adb install "$APK_PATH"
+            fi
+            adb shell pm path ai.zehnyar.reader | grep -q '^package:'
+
+      - name: Verify install or upgrade on Android 16 (API 36)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            APK_PATH="release/QuranPajoohe-${APP_VERSION}.apk"
+            adb install release/app-debug.apk
+            adb shell pm path ai.zehnyar.reader | grep -q '^package:'
+            if [ "${APK_SIGNING_COMPATIBLE:-false}" = "true" ]; then
+              adb install -r "$APK_PATH"
+            else
+              adb uninstall ai.zehnyar.reader
+              adb install "$APK_PATH"
+            fi
+            adb shell pm path ai.zehnyar.reader | grep -q '^package:'
 
       - name: Upload installable APK artifact
         uses: actions/upload-artifact@v4

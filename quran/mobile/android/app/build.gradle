@@ -11,16 +11,21 @@ android {
         // experimental Zehnyar builds already installed on a device.
         applicationId 'ai.zehnyar.reader'
         // Android 5.0+; the APK contains no ABI-specific native code, so one
-        // package works on 32-bit and 64-bit Android devices, including Android 13.
+        // package works on 32-bit and 64-bit Android devices, including Android 15+.
         minSdk 21
         targetSdk 35
-        versionCode 26
-        versionName '1.21.0'
+        versionCode 27
+        versionName '1.21.1'
     }
 }
 
 def sourceStatic = providers.gradleProperty('zehnyarStaticDir').map { file(it) }.getOrElse(file('../../../static'))
 def generatedAssets = file("$buildDir/generated/zehnyar-assets")
+def persistentDebugStore = System.getenv('QURAN_ANDROID_KEYSTORE_PATH')
+def persistentDebugStoreType = System.getenv('QURAN_ANDROID_KEYSTORE_TYPE')
+def persistentDebugStorePassword = System.getenv('QURAN_ANDROID_KEYSTORE_PASSWORD')
+def persistentDebugAlias = System.getenv('QURAN_ANDROID_KEY_ALIAS')
+def persistentDebugKeyPassword = System.getenv('QURAN_ANDROID_KEY_PASSWORD')
 
 tasks.register('syncZehnyarAssets', Sync) {
     from(sourceStatic) {
@@ -40,6 +45,17 @@ tasks.register('syncZehnyarAssets', Sync) {
 
 afterEvaluate {
     android.sourceSets.main.assets.srcDir(generatedAssets)
+    if (persistentDebugStore) {
+        def stableDebug = android.signingConfigs.create('persistentDebug')
+        stableDebug.storeFile = file(persistentDebugStore)
+        stableDebug.storeType = persistentDebugStoreType
+        stableDebug.storePassword = persistentDebugStorePassword
+        stableDebug.keyAlias = persistentDebugAlias
+        stableDebug.keyPassword = persistentDebugKeyPassword
+        stableDebug.v1SigningEnabled = true
+        stableDebug.v2SigningEnabled = true
+        android.buildTypes.getByName('debug').signingConfig = stableDebug
+    }
 }
 
 tasks.named('preBuild').configure {
