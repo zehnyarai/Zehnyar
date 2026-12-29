@@ -469,12 +469,14 @@ class CuratedAnnotationTests(unittest.TestCase):
         self.assertIn("خوانشِ معاصرِ اختصاصی نوشته نشده است", modern)
         self.assertIn("هیچ لنگرِ عمومی یا قیاسِ بیرونی", critical)
 
-    def test_advanced_search_stays_collapsed_without_removing_fields(self):
+    def test_advanced_search_stays_collapsed_and_merges_overlapping_fields(self):
         html = (ROOT / "static/index.html").read_text(encoding="utf-8")
         self.assertIn('<details class="advanced-search">', html)
         self.assertNotIn('<details class="advanced-search" open', html)
-        for field_id in ("keyword-query", "concept-query", "topic-query", "quranic-equivalent-query", "translation-equivalent-query", "semantic-query", "synonym-query", "root-query"):
+        for field_id in ("keyword-query", "concept-query", "quranic-equivalent-query", "translation-equivalent-query", "semantic-query", "root-query"):
             self.assertIn(f'id="{field_id}"', html)
+        self.assertNotIn('id="topic-query"', html)
+        self.assertNotIn('id="synonym-query"', html)
 
     def test_ui_and_service_worker_load_curated_studies(self):
         app = (ROOT / "static/app.js").read_text(encoding="utf-8")

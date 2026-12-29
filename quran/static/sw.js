@@ -1,4 +1,4 @@
-const CACHE_NAME = "zehnyar-shell-v127";
+const CACHE_NAME = "zehnyar-shell-v128";
 // The PWA is served at /, while the Android wrapper serves the same files at
 // /assets/. Deriving paths from the registration scope keeps one worker valid
 // in both hosts.
@@ -14,6 +14,7 @@ const CORE_ASSETS = [
   appPath("/static/offline-topics.json"),
   appPath("/static/concept-lexicon.json"),
   appPath("/static/topic-catalog.json"),
+  appPath("/static/research-topic-bank.json"),
   appPath("/static/tafsir-sources.json"),
   appPath("/static/tafsir-catalog.json"),
   appPath("/static/verse-study-annotations.json"),

@@ -3,6 +3,7 @@ const LEXICON_URL = "static/concept-lexicon.json";
 const STORY_INDEX_URL = "static/story-index.json";
 const STORY_DOSSIERS_URL = "static/story-dossiers.json";
 const TOPIC_CATALOG_URL = "static/topic-catalog.json";
+const RESEARCH_TOPIC_BANK_URL = "static/research-topic-bank.json";
 const TAFSIR_SOURCES_URL = "static/tafsir-sources.json";
 const TAFSIR_CATALOG_URL = "static/tafsir-catalog.json";
 const VERSE_STUDIES_URL = "static/verse-study-annotations.json";
@@ -17,7 +18,9 @@ const SURAH_DOSSIERS_URL = "static/surah-dossiers.json";
 const NOTEBOOK_KEY = "zehnyar-verse-notebook-v2";
 const FIELD_NOTES_KEY = "quran-pazhuheh-field-notes-v1";
 const VERSE_PROPOSALS_KEY = "quran-pazhuheh-verse-proposals-v1";
+const TOPIC_PROPOSALS_KEY = "quran-pazhuheh-topic-proposals-v1";
 const ADMIN_TOKEN_KEY = "zehnyar-admin-token-session";
+const REMOTE_RESEARCH_API = "https://zehnyar-research-api.onrender.com";
 const PAGE_SIZE = 12;
 
 const $ = (selector) => document.querySelector(selector);
@@ -42,6 +45,11 @@ const state = {
   networkGraphLoading: false,
   detailReturnScreen: "results",
   topicCategories: [],
+  researchTopicBank: null,
+  researchTopicSearch: "",
+  researchTopicCategory: "all",
+  topicProposalQueue: loadTopicProposalQueue(),
+  communityTopicProposals: [],
   tafsirSources: [],
   tafsirRegistry: [],
   tafsirLoads: new Map(),
@@ -146,6 +154,26 @@ function loadVerseProposals() {
 
 function persistVerseProposals() {
   localStorage.setItem(VERSE_PROPOSALS_KEY, JSON.stringify(state.verseProposals.filter((item) => item.storage === "local")));
+}
+
+function loadTopicProposalQueue() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(TOPIC_PROPOSALS_KEY) || "[]");
+    return Array.isArray(saved) ? saved.filter((item) => item?.id && Array.isArray(item.topics) && item.topics.length >= 3) : [];
+  } catch { return []; }
+}
+
+function persistTopicProposalQueue() {
+  localStorage.setItem(TOPIC_PROPOSALS_KEY, JSON.stringify(state.topicProposalQueue));
+}
+
+function topicProposalApiUrl(path) {
+  // The bundled Android WebView has an appassets origin rather than the API's
+  // origin. Render is the API service declared in quran/render.yaml; normal
+  // same-origin deployments and the Arena preview use their own /api routes.
+  const bundledOrStatic = location.hostname === "appassets.androidplatform.net" || location.hostname.endsWith(".github.io");
+  const base = bundledOrStatic ? REMOTE_RESEARCH_API : location.origin;
+  return `${base}/api/${String(path).replace(/^\/+/, "")}`;
 }
 
 async function refreshPublicProposals() {
@@ -276,15 +304,16 @@ async function loadVerseStudies(manifestResponse) {
 }
 
 async function loadData() {
-  const [corpusResponse, lexiconResponse, storyResponse, storyDossiersResponse, catalogResponse, tafsirRegistryResponse, tafsirCatalogResponse, studiesResponse, surahDossiersResponse] = await Promise.all([
-    fetch(CORPUS_URL), fetch(LEXICON_URL), fetch(STORY_INDEX_URL), fetch(STORY_DOSSIERS_URL), fetch(TOPIC_CATALOG_URL), fetch(TAFSIR_SOURCES_URL), fetch(TAFSIR_CATALOG_URL), fetch(VERSE_STUDIES_URL), fetch(SURAH_DOSSIERS_URL),
+  const [corpusResponse, lexiconResponse, storyResponse, storyDossiersResponse, catalogResponse, topicBankResponse, tafsirRegistryResponse, tafsirCatalogResponse, studiesResponse, surahDossiersResponse] = await Promise.all([
+    fetch(CORPUS_URL), fetch(LEXICON_URL), fetch(STORY_INDEX_URL), fetch(STORY_DOSSIERS_URL), fetch(TOPIC_CATALOG_URL), fetch(RESEARCH_TOPIC_BANK_URL), fetch(TAFSIR_SOURCES_URL), fetch(TAFSIR_CATALOG_URL), fetch(VERSE_STUDIES_URL), fetch(SURAH_DOSSIERS_URL),
   ]);
-  if (!corpusResponse.ok || !lexiconResponse.ok || !storyResponse.ok || !storyDossiersResponse.ok || !catalogResponse.ok || !tafsirRegistryResponse.ok || !tafsirCatalogResponse.ok || !studiesResponse.ok || !surahDossiersResponse.ok) {
+  if (!corpusResponse.ok || !lexiconResponse.ok || !storyResponse.ok || !storyDossiersResponse.ok || !catalogResponse.ok || !topicBankResponse.ok || !tafsirRegistryResponse.ok || !tafsirCatalogResponse.ok || !studiesResponse.ok || !surahDossiersResponse.ok) {
     throw new Error("پیکرهٔ محلی یا فهرست پژوهش در دسترس نیست.");
   }
   const corpus = await corpusResponse.json();
   state.lexicon = await lexiconResponse.json();
   const catalog = await catalogResponse.json();
+  state.researchTopicBank = await topicBankResponse.json();
   const tafsirRegistry = await tafsirRegistryResponse.json();
   const tafsirCatalog = await tafsirCatalogResponse.json();
   state.tafsirCatalog = tafsirCatalog.collections || [];
@@ -304,6 +333,10 @@ async function loadData() {
   await refreshPublicProposals();
   renderStarters();
   renderNetworkSuggestions();
+  renderResearchTopicBank();
+  renderLocalTopicSubmissions();
+  void syncTopicProposalQueue();
+  void refreshApprovedTopicProposals();
   if (state.screen === "network" && state.network?.query) openNetwork(state.network.query, false);
 }
 
@@ -350,6 +383,235 @@ function renderStarters() {
   const list = $("#starter-list");
   if (!list) return;
   list.innerHTML = "";
+}
+
+function researchBankTopics() {
+  const baseTopics = state.researchTopicBank?.topics || [];
+  const known = new Set(baseTopics.map((item) => normalize(item.title)));
+  const communityTopics = state.communityTopicProposals.filter((item) => !known.has(normalize(item.title)));
+  return [...baseTopics, ...communityTopics];
+}
+
+function renderResearchTopicBank() {
+  const bank = state.researchTopicBank;
+  const list = $("#research-topic-list");
+  const categorySelect = $("#research-topic-category");
+  if (!bank || !list || !categorySelect) return;
+  const categories = [...(bank.categories || [])];
+  if (state.communityTopicProposals.length) categories.push({ id: "community", title: "پیشنهادهای تأییدشدهٔ کاربران" });
+  const selectedCategory = state.researchTopicCategory;
+  categorySelect.innerHTML = '<option value="all">همهٔ حوزه‌ها</option>' + categories.map((category) => `<option value="${escapeHTML(category.id)}">${escapeHTML(category.title)}</option>`).join("");
+  state.researchTopicCategory = categories.some((category) => category.id === selectedCategory) || selectedCategory === "all" ? selectedCategory : "all";
+  categorySelect.value = state.researchTopicCategory;
+  const query = normalize(state.researchTopicSearch);
+  const categoryById = new Map(categories.map((category) => [category.id, category.title]));
+  const allTopics = researchBankTopics();
+  const filtered = allTopics.filter((topic) => {
+    if (state.researchTopicCategory !== "all" && topic.category !== state.researchTopicCategory) return false;
+    const haystack = normalize(`${topic.title} ${topic.question} ${topic.approach} ${categoryById.get(topic.category) || ""}`);
+    return !query || haystack.includes(query);
+  });
+  $("#research-topic-count").textContent = `${faNumber(filtered.length)} موضوع از ${faNumber(allTopics.length)} مورد`;
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty-state"><b>موضوعی با این عبارت پیدا نشد.</b><span>عبارتِ کوتاه‌تری بنویسید یا حوزهٔ دیگری را انتخاب کنید.</span></div>';
+    return;
+  }
+  list.innerHTML = filtered.map((topic) => {
+    const sourceIndex = (bank.topics || []).findIndex((item) => item.id === topic.id);
+    const number = sourceIndex >= 0 ? faNumber(sourceIndex + 1) : "کاربر";
+    const category = categoryById.get(topic.category) || "پیشنهادِ تأییدشده";
+    return `<article class="research-topic-card"><header><span class="research-topic-number">${number}</span><span class="research-topic-category">${escapeHTML(category)}</span></header><h3>${escapeHTML(topic.title)}</h3><p><b>پرسشِ محوری</b>${escapeHTML(topic.question || "پیشنهادِ تأییدشده از سوی کاربران")}</p><p><b>راهِ پژوهش</b>${escapeHTML(topic.approach || "پیشینه، منابع و حدودِ روش را پیش از اجرا بررسی کنید.")}</p><button type="button" data-topic-suggestion="${escapeHTML(topic.id)}">افزودنِ عنوان به «پیشنهاد موضوع»</button></article>`;
+  }).join("");
+}
+
+function renderLocalTopicSubmissions() {
+  const host = $("#local-topic-submissions");
+  if (!host) return;
+  if (!state.topicProposalQueue.length) {
+    host.innerHTML = '<p>هنوز پیشنهادی روی این دستگاه ذخیره نشده است.</p>';
+    return;
+  }
+  host.innerHTML = state.topicProposalQueue.slice(0, 10).map((proposal) => {
+    const status = proposal.status === "pending" ? "برای بازبینی آنلاین ثبت شده" : "روی این دستگاه ذخیره شده؛ ارسالِ سروری در انتظار اتصال است";
+    return `<article class="local-topic-submission"><small>${escapeHTML(new Date(proposal.submittedAt).toLocaleString("fa-IR"))} · ${escapeHTML(status)}</small><ol>${proposal.topics.map((topic) => `<li>${escapeHTML(topic)}</li>`).join("")}</ol></article>`;
+  }).join("");
+}
+
+function openResearchBank(shouldNavigate = true) {
+  renderResearchTopicBank();
+  renderLocalTopicSubmissions();
+  if (shouldNavigate) navigate("research-bank");
+  else showScreen("research-bank");
+  void syncTopicProposalQueue();
+  void refreshApprovedTopicProposals();
+}
+
+function addResearchTopicInput(value = "") {
+  const host = $("#research-topic-inputs");
+  if (!host) return null;
+  const inputs = host.querySelectorAll('textarea[name="topic"]');
+  if (inputs.length >= 10) return null;
+  const number = inputs.length + 1;
+  const label = document.createElement("label");
+  label.className = "research-topic-input-extra";
+  const head = document.createElement("div");
+  head.className = "topic-input-head";
+  const title = document.createElement("b");
+  title.dataset.topicLabel = "true";
+  title.textContent = `موضوعِ پیشنهادیِ ${faNumber(number)}`;
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.dataset.removeTopicInput = "true";
+  remove.textContent = "حذفِ این ردیف";
+  head.append(title, remove);
+  const textarea = document.createElement("textarea");
+  textarea.name = "topic";
+  textarea.rows = 2;
+  textarea.minLength = 12;
+  textarea.maxLength = 500;
+  textarea.value = value;
+  textarea.placeholder = "موضوعی روشن و مستقل بنویسید";
+  label.append(head, textarea);
+  host.append(label);
+  updateResearchTopicInputLabels();
+  textarea.focus();
+  return textarea;
+}
+
+function updateResearchTopicInputLabels() {
+  const host = $("#research-topic-inputs");
+  if (!host) return;
+  const labels = [...host.querySelectorAll('textarea[name="topic"]')];
+  labels.forEach((textarea, index) => {
+    const title = textarea.closest("label")?.querySelector("[data-topic-label]");
+    if (title) title.textContent = `موضوعِ پیشنهادیِ ${faNumber(index + 1)}`;
+  });
+  const addButton = $("#add-research-topic");
+  if (addButton) addButton.disabled = labels.length >= 10;
+}
+
+function storeTopicSubmissionLocally(submission) {
+  state.topicProposalQueue.unshift(submission);
+  persistTopicProposalQueue();
+  renderLocalTopicSubmissions();
+}
+
+async function transmitTopicSubmission(submission) {
+  const response = await fetch(topicProposalApiUrl("topic-proposals"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ submission_id: submission.id, topics: submission.topics }),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(payload.detail || "ارسالِ سروری انجام نشد.");
+  submission.status = "pending";
+  submission.serverId = payload.id;
+  submission.syncedAt = new Date().toISOString();
+  persistTopicProposalQueue();
+  renderLocalTopicSubmissions();
+  return payload;
+}
+
+async function syncTopicProposalQueue() {
+  if (!navigator.onLine) return;
+  for (const submission of state.topicProposalQueue.filter((item) => item.status !== "pending")) {
+    try {
+      await transmitTopicSubmission(submission);
+    } catch {
+      // Keep the submission locally and retry when the user next opens the bank or reconnects.
+      break;
+    }
+  }
+}
+
+async function refreshApprovedTopicProposals() {
+  try {
+    const response = await fetch(topicProposalApiUrl("topic-proposals"), { cache: "no-store" });
+    if (!response.ok) return;
+    const payload = await response.json();
+    const bank = state.researchTopicBank?.topics || [];
+    const known = new Set(bank.map((item) => normalize(item.title)));
+    state.communityTopicProposals = (payload.proposals || []).flatMap((proposal) => (proposal.topics || []).map((title, index) => ({
+      id: `community-${proposal.id}-${index}`,
+      category: "community",
+      title,
+      question: "پیشنهادِ تأییدشدهٔ یک کاربر؛ صورت‌بندیِ پژوهش را با پیشینه و منابع بسنجید.",
+      approach: "دامنه و روش را روشن کنید و پیش از اجرا، نوآوری و امکان‌پذیری را بررسی کنید.",
+    }))).filter((topic) => {
+      const key = normalize(topic.title);
+      if (!key || known.has(key)) return false;
+      known.add(key);
+      return true;
+    });
+    renderResearchTopicBank();
+  } catch { /* The 100 bundled topics remain available offline. */ }
+}
+
+function addBankTopicToProposal(topicId) {
+  const topic = researchBankTopics().find((item) => item.id === topicId);
+  if (!topic) return;
+  const host = $("#research-topic-inputs");
+  const fields = [...host.querySelectorAll('textarea[name="topic"]')];
+  if (fields.some((field) => normalize(field.value) === normalize(topic.title))) {
+    $("#research-topic-proposal-status").textContent = "این عنوان از قبل در پیشنهادهای شما هست.";
+    $("#topic-proposal-title").scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  let target = fields.find((field) => !field.value.trim());
+  if (!target) target = addResearchTopicInput();
+  if (!target) {
+    $("#research-topic-proposal-status").textContent = "حداکثر ده موضوع در هر نوبت ثبت می‌شود.";
+    return;
+  }
+  target.value = topic.title;
+  target.focus();
+  $("#research-topic-proposal-status").textContent = "عنوان به فرمِ پیشنهاد منتقل شد؛ می‌توانید آن را دقیق‌تر کنید.";
+  $("#topic-proposal-title").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+async function submitResearchTopicProposals(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const status = $("#research-topic-proposal-status");
+  const topics = [...form.querySelectorAll('textarea[name="topic"]')].map((field) => field.value.trim()).filter(Boolean);
+  if (topics.length < 3) {
+    status.textContent = "برای ثبت، دست‌کم سه موضوع وارد کنید.";
+    status.dataset.status = "rejected";
+    form.querySelector('textarea[name="topic"]')?.focus();
+    return;
+  }
+  if (topics.some((topic) => topic.length < 12 || topic.length > 500)) {
+    status.textContent = "هر موضوع باید دست‌کم ۱۲ و حداکثر ۵۰۰ نویسه داشته باشد.";
+    status.dataset.status = "rejected";
+    return;
+  }
+  const normalized = topics.map(normalize);
+  if (new Set(normalized).size !== normalized.length) {
+    status.textContent = "موضوع‌ها باید از هم متمایز باشند؛ پیشنهادهای تکراری را ویرایش کنید.";
+    status.dataset.status = "rejected";
+    return;
+  }
+  if (topics.length > 10) {
+    status.textContent = "در هر نوبت حداکثر ده موضوع ثبت می‌شود.";
+    status.dataset.status = "rejected";
+    return;
+  }
+  const submission = {
+    id: globalThis.crypto?.randomUUID?.() || `topic-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    topics,
+    submittedAt: new Date().toISOString(),
+    status: "local",
+  };
+  storeTopicSubmissionLocally(submission);
+  form.reset();
+  status.dataset.status = "accepted";
+  status.textContent = "روی این دستگاه ذخیره شد؛ در حال تلاش برای ثبتِ آنلاین…";
+  try {
+    const payload = await transmitTopicSubmission(submission);
+    status.textContent = payload.message || "سه موضوع برای بازبینی ثبت شد.";
+  } catch {
+    status.textContent = "پیشنهادها روی همین دستگاه ثبت شدند؛ اگر سرور در دسترس نباشد، ارسال دوباره هنگامِ اتصال تلاش می‌شود.";
+  }
 }
 
 function resolveConcept(query) {
@@ -1066,15 +1328,13 @@ function searchResearchFields() {
   const values = {
     keyword: $("#keyword-query").value.trim(),
     concept: $("#concept-query").value.trim(),
-    topic: $("#topic-query").value.trim(),
     quranicEquivalent: $("#quranic-equivalent-query").value.trim(),
     translationEquivalent: $("#translation-equivalent-query").value.trim(),
     semantic: $("#semantic-query").value.trim(),
-    synonym: $("#synonym-query").value.trim(),
     root: $("#root-query").value.trim(),
   };
   const status = $("#search-status");
-  const primary = values.keyword || values.concept || values.topic || values.quranicEquivalent || values.translationEquivalent || values.semantic || values.synonym || values.root;
+  const primary = values.keyword || values.concept || values.quranicEquivalent || values.translationEquivalent || values.semantic || values.root;
   if (!primary) {
     status.textContent = "دست‌کم یکی از مسیرهای جست‌وجو را وارد کنید.";
     $("#keyword-query").focus();
@@ -1082,10 +1342,8 @@ function searchResearchFields() {
   }
 
   const conceptMatch = resolveConcept(values.concept);
-  const topicMatch = resolveConcept(values.topic);
   const semanticMatch = resolveConcept(values.semantic);
-  const synonymMatch = resolveConcept(values.synonym);
-  const activeConcept = conceptMatch || topicMatch || semanticMatch || synonymMatch || resolveConcept(primary);
+  const activeConcept = conceptMatch || semanticMatch || resolveConcept(primary);
   const terms = [];
   const splitTerms = (value, label, type, origin, scope = "arabic", compact = false) => value.split(/[،,]/).map((item) => item.trim()).filter(Boolean).forEach((item) => {
     const itemScope = scope === "auto" ? (probablyArabic(item) ? "arabic" : "persian") : scope;
@@ -1105,14 +1363,10 @@ function searchResearchFields() {
   splitTerms(values.root, "هم‌ریشه / صورت", "exact", "ریشه یا صورتِ عربیِ واردشده", "arabic", true);
   splitTerms(values.quranicEquivalent, "معادل قرآنی", "equivalent", "معادل قرآنیِ واردشده", "arabic");
   splitTerms(values.translationEquivalent, "معادل ترجمه", "equivalent", "معادلِ واردشده در ترجمهٔ فارسی", "persian");
-  addConcept(conceptMatch, "مفهومِ واژه‌نامه");
-  addConcept(topicMatch, "موضوعِ نقشهٔ قرآن");
-  addConcept(semanticMatch, "هم‌معنای واژه‌نامه", ["related"]);
-  addConcept(synonymMatch, "مترادفِ واژه‌نامه", ["equivalents", "related"]);
-  if (values.semantic && !semanticMatch) splitTerms(values.semantic, "هم‌معنای واردشده", "related", "هم‌معنای بدون نگاشت واژه‌نامه", "auto");
-  if (values.synonym && !synonymMatch) splitTerms(values.synonym, "مترادفِ واردشده", "related", "مترادف بدون نگاشت واژه‌نامه", "auto");
-  if (values.topic && !topicMatch) splitTerms(values.topic, "موضوعِ واردشده", "related", "موضوع بدون نگاشت واژه‌نامه", "auto");
-  if (values.concept && !conceptMatch) splitTerms(values.concept, "مفهومِ واردشده", "related", "مفهوم بدون نگاشت واژه‌نامه", "auto");
+  addConcept(conceptMatch, "موضوع/مفهومِ واژه‌نامه");
+  addConcept(semanticMatch, "هم‌معنا/مترادفِ واژه‌نامه", ["equivalents", "related"]);
+  if (values.semantic && !semanticMatch) splitTerms(values.semantic, "هم‌معنا یا مترادفِ واردشده", "related", "واژهٔ نزدیک بدون نگاشت واژه‌نامه", "auto");
+  if (values.concept && !conceptMatch) splitTerms(values.concept, "موضوع یا مفهومِ واردشده", "related", "موضوعِ بدون نگاشتِ واژه‌نامه", "auto");
 
   state.terms = uniqueTerms(terms);
   if (!state.terms.length) {
@@ -1135,7 +1389,7 @@ function searchResearchFields() {
 
 function runStarter(query) {
   $("#concept-query").value = query;
-  ["#keyword-query", "#topic-query", "#quranic-equivalent-query", "#translation-equivalent-query", "#semantic-query", "#synonym-query", "#root-query"].forEach((selector) => { $(selector).value = ""; });
+  ["#keyword-query", "#quranic-equivalent-query", "#translation-equivalent-query", "#semantic-query", "#root-query"].forEach((selector) => { $(selector).value = ""; });
   searchResearchFields();
 }
 
@@ -1435,6 +1689,53 @@ async function moderateAdminProposal(card, remove = false) {
     await Promise.all([loadAdminProposals(), refreshPublicProposals()]);
     if (state.screen === "detail") renderDetailPanel(); else renderVerseList();
   } catch (error) { status.textContent = error.message || "ارتباط با سرور ناموفق بود."; }
+}
+
+function renderAdminTopicProposals(items) {
+  const host = $("#admin-topic-proposals");
+  if (!items.length) {
+    host.innerHTML = '<p class="empty-state">پیشنهادِ موضوعی برای بازبینی نیست.</p>';
+    return;
+  }
+  host.innerHTML = items.map((item) => `<article class="admin-proposal admin-topic-proposal" data-admin-topic-proposal-id="${escapeHTML(item.id)}"><header><b>${faNumber((item.topics || []).length)} موضوعِ پیشنهادی</b><small>${escapeHTML(item.status)} · ${escapeHTML(item.submitted_at || "")}</small></header><ol>${(item.topics || []).map((topic) => `<li>${escapeHTML(topic)}</li>`).join("")}</ol><label>وضعیتِ نمایش<select name="status"><option value="pending" ${item.status === "pending" ? "selected" : ""}>در انتظار بازبینی</option><option value="approved" ${item.status === "approved" ? "selected" : ""}>تأیید و افزودن به بانک</option><option value="rejected" ${item.status === "rejected" ? "selected" : ""}>رد</option></select></label><div class="admin-actions"><button type="button" data-admin-topic-save>ذخیرهٔ وضعیت</button><button type="button" class="danger-button" data-admin-topic-delete>حذف</button></div></article>`).join("");
+}
+
+async function loadAdminTopicProposals() {
+  const token = $("#admin-token").value.trim() || sessionStorage.getItem(ADMIN_TOKEN_KEY) || "";
+  const status = $("#admin-topic-status");
+  if (!token) {
+    status.textContent = "ابتدا توکنِ مدیر را وارد و در بخشِ پیشنهادهای آیه روی «ورود و بارگیری» بزنید.";
+    return;
+  }
+  try {
+    const response = await fetch(topicProposalApiUrl("admin/topic-proposals"), { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.detail || "بارگیری پیشنهادهای موضوعی ناموفق بود.");
+    renderAdminTopicProposals(payload.proposals || []);
+    status.textContent = `پیشنهادهای موضوعی: ${faNumber((payload.proposals || []).length)}؛ فقط مواردِ تأییدشده در بانکِ عمومی نمایش داده می‌شوند.`;
+  } catch (error) {
+    status.textContent = error.message || "ارتباط با سرور ناموفق بود.";
+  }
+}
+
+async function moderateAdminTopicProposal(card, remove = false) {
+  const id = card.dataset.adminTopicProposalId;
+  const token = sessionStorage.getItem(ADMIN_TOKEN_KEY) || $("#admin-token").value.trim();
+  const status = $("#admin-topic-status");
+  try {
+    const response = await fetch(topicProposalApiUrl(`admin/topic-proposals/${encodeURIComponent(id)}`), {
+      method: remove ? "DELETE" : "PATCH",
+      headers: { Authorization: `Bearer ${token}`, ...(remove ? {} : { "Content-Type": "application/json" }) },
+      ...(remove ? {} : { body: JSON.stringify({ status: card.querySelector('[name="status"]').value }) }),
+    });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.detail || "ذخیرهٔ وضعیت ناموفق بود.");
+    status.textContent = remove ? "پیشنهادِ موضوعی حذف شد." : "وضعیتِ پیشنهاد ذخیره شد.";
+    await loadAdminTopicProposals();
+    await refreshApprovedTopicProposals();
+  } catch (error) {
+    status.textContent = error.message || "ارتباط با سرور ناموفق بود.";
+  }
 }
 
 function quranicAnchorTerms(verse, maximum = 8) {
@@ -2614,6 +2915,7 @@ function showScreen(name, verseId = null) {
   state.screen = name;
   $("#search-screen").hidden = name !== "search";
   $("#library-screen").hidden = name !== "library";
+  $("#research-bank-screen").hidden = name !== "research-bank";
   $("#network-screen").hidden = name !== "network";
   $("#surah-screen").hidden = name !== "surah";
   $("#story-screen").hidden = name !== "story";
@@ -2624,7 +2926,7 @@ function showScreen(name, verseId = null) {
 }
 
 function navigate(name, verseId = null) {
-  const hashMap = { search: "", results: "#results", library: `#library/${state.libraryMode || ""}`, network: `#network/${encodeURIComponent(state.network?.query || "صبر")}`, surah: `#surah/${verseId || state.selectedSurah?.number || ""}`, story: `#story/${verseId || state.selectedStory?.id || ""}` };
+  const hashMap = { search: "", results: "#results", library: `#library/${state.libraryMode || ""}`, "research-bank": "#research-bank", network: `#network/${encodeURIComponent(state.network?.query || "صبر")}`, surah: `#surah/${verseId || state.selectedSurah?.number || ""}`, story: `#story/${verseId || state.selectedStory?.id || ""}` };
   const hash = name === "detail" ? `#verse/${verseId || state.selected?.id || ""}` : hashMap[name];
   history.pushState({ screen: name, verseId }, "", `${location.pathname}${hash}`);
   showScreen(name, verseId);
@@ -2645,6 +2947,10 @@ function restoreFromHistory() {
       openLibrary(mode, false);
       return;
     }
+  }
+  if (hash === "#research-bank") {
+    openResearchBank(false);
+    return;
   }
   if (hash.startsWith("#surah/")) {
     const surah = Number(hash.slice(7));
@@ -2713,8 +3019,32 @@ $("#starter-list")?.addEventListener("click", (event) => {
   if (event.target.closest("[data-open-topic-library]")) openLibrary("topics");
 });
 
+$("#open-research-bank").addEventListener("click", () => openResearchBank());
 $("#open-topic-library").addEventListener("click", () => openLibrary("topics"));
 $("#open-surah-library").addEventListener("click", () => openLibrary("surahs"));
+
+$("#research-topic-search").addEventListener("input", (event) => {
+  state.researchTopicSearch = event.currentTarget.value;
+  renderResearchTopicBank();
+});
+$("#research-topic-category").addEventListener("change", (event) => {
+  state.researchTopicCategory = event.currentTarget.value;
+  renderResearchTopicBank();
+});
+$("#research-topic-list").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-topic-suggestion]");
+  if (button) addBankTopicToProposal(button.dataset.topicSuggestion);
+});
+$("#research-topic-proposal-form").addEventListener("submit", submitResearchTopicProposals);
+$("#add-research-topic").addEventListener("click", () => {
+  if (!addResearchTopicInput()) $("#research-topic-proposal-status").textContent = "حداکثر ده موضوع در هر نوبت ثبت می‌شود.";
+});
+$("#research-topic-inputs").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-remove-topic-input]");
+  if (!button) return;
+  button.closest("label")?.remove();
+  updateResearchTopicInputLabels();
+});
 $("#open-network").addEventListener("click", () => openNetwork("صبر"));
 
 $("#network-form").addEventListener("submit", (event) => {
@@ -2887,16 +3217,25 @@ $("#open-sources").addEventListener("click", () => $("#sources-dialog").showModa
 $("#open-admin").addEventListener("click", () => {
   $("#admin-dialog").showModal();
   $("#admin-token").value = sessionStorage.getItem(ADMIN_TOKEN_KEY) || "";
-  if (sessionStorage.getItem(ADMIN_TOKEN_KEY)) loadAdminProposals();
+  if (sessionStorage.getItem(ADMIN_TOKEN_KEY)) {
+    loadAdminProposals();
+    loadAdminTopicProposals();
+  }
 });
 $("#admin-close").addEventListener("click", () => $("#admin-dialog").close());
 $("#admin-load").addEventListener("click", loadAdminProposals);
-$("#admin-refresh").addEventListener("click", loadAdminProposals);
+$("#admin-refresh").addEventListener("click", () => {
+  loadAdminProposals();
+  loadAdminTopicProposals();
+});
+$("#admin-load-topic-proposals").addEventListener("click", loadAdminTopicProposals);
 $("#admin-logout").addEventListener("click", () => {
   sessionStorage.removeItem(ADMIN_TOKEN_KEY);
   $("#admin-token").value = "";
   $("#admin-proposals").replaceChildren();
+  $("#admin-topic-proposals").replaceChildren();
   $("#admin-status").textContent = "از پنل مدیر خارج شدید.";
+  $("#admin-topic-status").textContent = "";
 });
 $("#admin-proposals").addEventListener("click", (event) => {
   const card = event.target.closest("[data-admin-proposal-id]");
@@ -2906,8 +3245,20 @@ $("#admin-proposals").addEventListener("click", (event) => {
     if (window.confirm("این پیشنهاد برای همۀ کاربران حذف شود؟")) moderateAdminProposal(card, true);
   }
 });
+$("#admin-topic-proposals").addEventListener("click", (event) => {
+  const card = event.target.closest("[data-admin-topic-proposal-id]");
+  if (!card) return;
+  if (event.target.closest("[data-admin-topic-save]")) moderateAdminTopicProposal(card, false);
+  if (event.target.closest("[data-admin-topic-delete]")) {
+    if (window.confirm("این مجموعهٔ پیشنهاد موضوعی حذف شود؟")) moderateAdminTopicProposal(card, true);
+  }
+});
 window.addEventListener("popstate", restoreFromHistory);
-window.addEventListener("online", refreshPublicProposals);
+window.addEventListener("online", () => {
+  refreshPublicProposals();
+  syncTopicProposalQueue();
+  refreshApprovedTopicProposals();
+});
 
 if ("serviceWorker" in navigator && /^(https?:)$/.test(location.protocol)) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

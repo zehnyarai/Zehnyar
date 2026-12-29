@@ -69,6 +69,28 @@ jobs:
           APK_PATH="release/QuranPajoohe-${VERSION}.apk"
           mkdir -p release
           cp quran/mobile/android/app/build/outputs/apk/debug/app-debug.apk "$APK_PATH"
+          if [ -f release/app-debug.apk ]; then
+            apk_certificate_fingerprint() {
+              local apk="$1" signature_entry signature_file certificate_file
+              signature_entry="$(unzip -Z1 "$apk" | grep -E '^META-INF/[^/]+\.RSA$' | head -n1)"
+              test -n "$signature_entry"
+              signature_file="$(mktemp)"
+              certificate_file="$(mktemp)"
+              unzip -p "$apk" "$signature_entry" > "$signature_file"
+              openssl pkcs7 -inform DER -in "$signature_file" -print_certs -out "$certificate_file"
+              openssl x509 -in "$certificate_file" -noout -fingerprint -sha256 | sed 's/.*=//; s/://g'
+              rm -f "$signature_file" "$certificate_file"
+            }
+            INSTALLED_APK_CERT="$(apk_certificate_fingerprint release/app-debug.apk)"
+            BUILT_APK_CERT="$(apk_certificate_fingerprint "$APK_PATH")"
+            if [ "$INSTALLED_APK_CERT" != "$BUILT_APK_CERT" ]; then
+              echo "Debug signing certificate changed; refusing to publish an APK that would force users to uninstall and risk local notes." >&2
+              echo "Existing: $INSTALLED_APK_CERT" >&2
+              echo "Built:    $BUILT_APK_CERT" >&2
+              exit 1
+            fi
+            echo "Verified upgrade-compatible APK signing certificate: $BUILT_APK_CERT"
+          fi
           sha256sum "$APK_PATH" > "$APK_PATH.sha256"
           echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "Built $APK_PATH"

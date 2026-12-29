@@ -25,6 +25,11 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 try:
+    from pydantic import field_validator
+except ImportError:  # FastAPI 0.110 also supports the Pydantic 1.x validator API.
+    from pydantic import validator as field_validator
+
+try:
     from quran.translation_source import (
         TANZIL_TRANSLATION_ID,
         TANZIL_TRANSLATION_SOURCE_URL,
@@ -505,6 +510,27 @@ class VerseProposalCreate(BaseModel):
 class VerseProposalModeration(BaseModel):
     claim: str = Field(..., min_length=18, max_length=1600)
     witness: str = Field(..., min_length=1, max_length=600)
+    status: Literal["pending", "approved", "rejected"]
+
+
+class TopicProposalCreate(BaseModel):
+    submission_id: str = Field(..., min_length=12, max_length=100)
+    topics: list[str]
+
+    @field_validator("topics")
+    def validate_distinct_topics(cls, topics: list[str]) -> list[str]:
+        cleaned = [WHITESPACE.sub(" ", str(topic)).strip() for topic in topics]
+        if not 3 <= len(cleaned) <= 10:
+            raise ValueError("در هر بار باید بین سه تا ده موضوع ثبت شود.")
+        if any(len(topic) < 12 or len(topic) > 500 for topic in cleaned):
+            raise ValueError("هر موضوع باید بین ۱۲ تا ۵۰۰ نویسه داشته باشد.")
+        normalized = [normalize(topic) for topic in cleaned]
+        if any(not topic for topic in normalized) or len(set(normalized)) != len(normalized):
+            raise ValueError("موضوع‌ها باید غیرخالی و از یکدیگر متمایز باشند.")
+        return cleaned
+
+
+class TopicProposalModeration(BaseModel):
     status: Literal["pending", "approved", "rejected"]
 
 
@@ -1236,6 +1262,14 @@ def proposal_connection():
             updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         )"""
         connection.execute(create_sql)
+        connection.execute("""CREATE TABLE IF NOT EXISTS topic_proposals (
+            id TEXT PRIMARY KEY,
+            client_id TEXT NOT NULL UNIQUE,
+            topics_json TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')),
+            submitted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )""")
         schema = connection.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='verse_proposals'").fetchone()
         if schema and "'research'" not in schema["sql"]:
             connection.execute("ALTER TABLE verse_proposals RENAME TO verse_proposals_legacy")
@@ -1345,6 +1379,80 @@ def delete_verse_proposal(proposal_id: str, authorization: str | None = Header(d
         cursor = connection.execute("DELETE FROM verse_proposals WHERE id=?", (proposal_id,))
         if not cursor.rowcount:
             raise HTTPException(status_code=404, detail="پیشنهاد پیدا نشد.")
+    return {"deleted": proposal_id}
+
+
+def topic_proposal_record(row: sqlite3.Row) -> dict[str, Any]:
+    record = proposal_record(row)
+    record["topics"] = json.loads(record.pop("topics_json"))
+    return record
+
+
+@app.get("/api/topic-proposals", tags=["community"])
+def public_topic_proposals() -> dict[str, Any]:
+    with proposal_connection() as connection:
+        rows = connection.execute(
+            "SELECT id, topics_json, status, submitted_at, updated_at FROM topic_proposals WHERE status='approved' ORDER BY updated_at DESC LIMIT 500"
+        ).fetchall()
+    return {"proposals": [topic_proposal_record(row) for row in rows]}
+
+
+@app.post("/api/topic-proposals", tags=["community"], status_code=201)
+def submit_topic_proposal(proposal: TopicProposalCreate) -> dict[str, Any]:
+    proposal_id = str(uuid4())
+    with proposal_connection() as connection:
+        connection.execute(
+            "INSERT OR IGNORE INTO topic_proposals (id, client_id, topics_json) VALUES (?, ?, ?)",
+            (proposal_id, proposal.submission_id, json.dumps(proposal.topics, ensure_ascii=False)),
+        )
+        row = connection.execute(
+            "SELECT id, status FROM topic_proposals WHERE client_id=?", (proposal.submission_id,)
+        ).fetchone()
+    return {
+        "id": row["id"],
+        "status": row["status"],
+        "message": "سه موضوعِ شما برای بازبینی ثبت شد؛ پس از تأیید، در بانکِ عمومی نمایش داده می‌شود.",
+    }
+
+
+@app.get("/api/admin/topic-proposals", tags=["administration"])
+def admin_topic_proposals(authorization: str | None = Header(default=None)) -> dict[str, Any]:
+    require_admin(authorization)
+    with proposal_connection() as connection:
+        rows = connection.execute(
+            "SELECT id, topics_json, status, submitted_at, updated_at FROM topic_proposals ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, submitted_at DESC LIMIT 1000"
+        ).fetchall()
+    return {"proposals": [topic_proposal_record(row) for row in rows]}
+
+
+@app.patch("/api/admin/topic-proposals/{proposal_id}", tags=["administration"])
+def moderate_topic_proposal(
+    proposal_id: str,
+    proposal: TopicProposalModeration,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    require_admin(authorization)
+    with proposal_connection() as connection:
+        cursor = connection.execute(
+            "UPDATE topic_proposals SET status=?, updated_at=CURRENT_TIMESTAMP WHERE id=?",
+            (proposal.status, proposal_id),
+        )
+        if not cursor.rowcount:
+            raise HTTPException(status_code=404, detail="پیشنهاد موضوع پیدا نشد.")
+        row = connection.execute(
+            "SELECT id, topics_json, status, submitted_at, updated_at FROM topic_proposals WHERE id=?",
+            (proposal_id,),
+        ).fetchone()
+    return {"proposal": topic_proposal_record(row)}
+
+
+@app.delete("/api/admin/topic-proposals/{proposal_id}", tags=["administration"])
+def delete_topic_proposal(proposal_id: str, authorization: str | None = Header(default=None)) -> dict[str, Any]:
+    require_admin(authorization)
+    with proposal_connection() as connection:
+        cursor = connection.execute("DELETE FROM topic_proposals WHERE id=?", (proposal_id,))
+        if not cursor.rowcount:
+            raise HTTPException(status_code=404, detail="پیشنهاد موضوع پیدا نشد.")
     return {"deleted": proposal_id}
 
 

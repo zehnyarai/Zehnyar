@@ -39,12 +39,10 @@
               <details class="advanced-search">
                 <summary>جست‌وجوی پیشرفته</summary>
                 <div class="advanced-search-grid">
-                  <div class="search-field"><label for="concept-query"><b>مفهوم</b><small>مثل: عدالت، رحمت</small></label><input id="concept-query" maxlength="120" autocomplete="off" placeholder="مفهومِ پژوهش" /></div>
-                  <div class="search-field"><label for="topic-query"><b>موضوع</b><small>از نقشهٔ موضوعات</small></label><input id="topic-query" maxlength="120" autocomplete="off" placeholder="مثل: تجارت، هجرت" /></div>
+                  <div class="search-field"><label for="concept-query"><b>موضوع یا مفهوم</b><small>مثل: عدالت، رحمت، هجرت</small></label><input id="concept-query" maxlength="120" autocomplete="off" placeholder="موضوع یا مفهومِ پژوهش" /></div>
                   <div class="search-field"><label for="quranic-equivalent-query"><b>معادل قرآنی</b><small>واژهٔ عربی</small></label><input id="quranic-equivalent-query" maxlength="120" autocomplete="off" placeholder="مثل: قسط، رحمة" /></div>
                   <div class="search-field"><label for="translation-equivalent-query"><b>معادل ترجمه</b><small>جست‌وجوی دقیق فارسی</small></label><input id="translation-equivalent-query" maxlength="120" autocomplete="off" placeholder="مثل: دادگری" /></div>
-                  <div class="search-field"><label for="semantic-query"><b>هم‌معنا</b><small>خانوادهٔ معنایی</small></label><input id="semantic-query" maxlength="120" autocomplete="off" placeholder="مثل: بخشش، آمرزش" /></div>
-                  <div class="search-field"><label for="synonym-query"><b>مترادف</b><small>مسیر واژگانی نزدیک</small></label><input id="synonym-query" maxlength="120" autocomplete="off" placeholder="مثل: عشق، محبت" /></div>
+                  <div class="search-field"><label for="semantic-query"><b>هم‌معنا یا مترادف</b><small>یک مسیر برای واژه‌های نزدیک</small></label><input id="semantic-query" maxlength="120" autocomplete="off" placeholder="مثل: بخشش، آمرزش" /></div>
                   <div class="search-field"><label for="root-query"><b>هم‌ریشه</b><small>ریشه یا صورت عربی</small></label><input id="root-query" maxlength="80" autocomplete="off" placeholder="مثل: دمغ، ح ب ب" /></div>
                 </div>
               </details>
@@ -53,7 +51,8 @@
             <p id="search-status" class="search-status" role="status" aria-live="polite"></p>
             <nav class="simple-library-links" aria-label="کتابخانه‌ها و مسیرهای دیگر پژوهش">
               <span class="shortcut-label">مسیرهای پژوهش</span>
-              <button id="open-topic-library" type="button">موضوعات</button>
+              <button id="open-research-bank" class="research-bank-shortcut" type="button"><b>بانک موضوعات پژوهشی</b><small>۱۰۰ ایدهٔ قرآنی و حدیثی</small></button>
+              <button id="open-topic-library" type="button">نقشهٔ موضوعات واژگانی</button>
               <button id="open-network" type="button">نقشهٔ شبکه</button>
               <button id="open-surah-library" type="button">سوره‌ها</button>
             </nav>
@@ -86,6 +85,37 @@
         <div class="screen-topbar"><button class="back-button" data-go="search" type="button">← بازگشت به جست‌وجو</button><span class="corpus-badge">کتابخانهٔ پژوهش</span></div>
         <div class="results-heading"><p class="eyebrow">نقشهٔ مطالعه</p><h2 id="library-title">—</h2><p id="library-description"></p></div>
         <div id="library-list" class="library-list" aria-live="polite"></div>
+      </section>
+
+      <section id="research-bank-screen" class="screen research-bank-screen" hidden aria-labelledby="research-bank-title">
+        <div class="screen-topbar"><button class="back-button" data-go="search" type="button">← بازگشت به صفحهٔ نخست</button><span class="corpus-badge">۱۰۰ طرحِ پژوهش</span></div>
+        <header class="research-bank-hero">
+          <p class="eyebrow">ایده از متن، پرسش از پژوهشگر</p>
+          <h2 id="research-bank-title">بانک موضوعات پژوهشی</h2>
+          <p class="reading-notice">صد مسیرِ پیشنهادی در قرآن‌پژوهی و حدیث‌پژوهی؛ از سیاق و معناشناسی تا اخلاق، جامعه و نقد حدیث. هر کارت پرسش و راهِ کار دارد تا عنوان به طرحِ آزمون‌پذیر نزدیک شود.</p>
+          <p class="research-bank-caveat">«تازه»بودنِ قطعیِ هیچ عنوانی تضمین نمی‌شود؛ پیش از انتخاب، پیشینهٔ پژوهش، دسترسی به منابع و حدودِ روش را بررسی کنید.</p>
+        </header>
+        <div class="research-bank-controls">
+          <label for="research-topic-search"><b>جست‌وجو در عنوان و پرسش</b><input id="research-topic-search" type="search" maxlength="120" autocomplete="off" placeholder="مثلاً سیاق، معناشناسی، مدیریت، حدیث…" /></label>
+          <label for="research-topic-category"><b>حوزهٔ پژوهش</b><select id="research-topic-category"><option value="all">همهٔ حوزه‌ها</option></select></label>
+          <p id="research-topic-count" class="research-topic-count" role="status" aria-live="polite"></p>
+        </div>
+        <div id="research-topic-list" class="research-topic-list" aria-live="polite"></div>
+        <section class="topic-proposal-panel" aria-labelledby="topic-proposal-title">
+          <p class="eyebrow">فیلدِ پایانی · مشارکتِ کاربران</p>
+          <h3 id="topic-proposal-title">پیشنهاد موضوع</h3>
+          <p>برای ثبت، دست‌کم سه موضوعِ متفاوت پیشنهاد دهید. موضوع‌ها در صورتِ دسترسی به سرور برای بازبینی ثبت می‌شوند؛ در نسخهٔ آفلاین، نسخه‌ای روی همین دستگاه نگه داشته می‌شود و هنگامِ اتصال دوباره برای ارسال تلاش خواهد شد. نام و راهِ تماس لازم نیست.</p>
+          <form id="research-topic-proposal-form" novalidate>
+            <div id="research-topic-inputs" class="research-topic-inputs">
+              <label><b data-topic-label="true">موضوعِ پیشنهادیِ ۱</b><textarea name="topic" rows="2" minlength="12" maxlength="500" required placeholder="عنوان یا پرسشِ روشن و پژوهش‌پذیر بنویسید"></textarea></label>
+              <label><b data-topic-label="true">موضوعِ پیشنهادیِ ۲</b><textarea name="topic" rows="2" minlength="12" maxlength="500" required placeholder="موضوعی مستقل از پیشنهادِ اول"></textarea></label>
+              <label><b data-topic-label="true">موضوعِ پیشنهادیِ ۳</b><textarea name="topic" rows="2" minlength="12" maxlength="500" required placeholder="موضوعی مستقل از دو پیشنهادِ دیگر"></textarea></label>
+            </div>
+            <div class="topic-proposal-actions"><button id="add-research-topic" type="button">افزودن موضوعِ دیگر</button><button type="submit">ثبتِ سه موضوع</button></div>
+            <p id="research-topic-proposal-status" class="search-status" role="status" aria-live="polite"></p>
+          </form>
+          <details class="local-topic-submissions"><summary>پیشنهادهای ذخیره‌شده روی این دستگاه</summary><div id="local-topic-submissions" aria-live="polite"></div></details>
+        </section>
       </section>
 
       <section id="network-screen" class="screen network-screen" hidden aria-labelledby="network-title">
@@ -226,6 +256,12 @@
       <div class="admin-actions"><button id="admin-load" type="button">ورود و بارگیری</button><button id="admin-refresh" type="button">تازه‌سازی</button><button id="admin-logout" type="button">خروج مدیر</button></div>
       <p id="admin-status" class="search-status" role="status" aria-live="polite"></p>
       <div id="admin-proposals" class="admin-proposals"></div>
+      <section class="admin-topic-section" aria-labelledby="admin-topic-title">
+        <h3 id="admin-topic-title">پیشنهادهای بانک موضوعات</h3>
+        <button id="admin-load-topic-proposals" type="button">بارگیری پیشنهادهای موضوعی</button>
+        <p id="admin-topic-status" class="search-status" role="status" aria-live="polite"></p>
+        <div id="admin-topic-proposals" class="admin-proposals"></div>
+      </section>
     </dialog>
 
     <template id="empty-result-template">

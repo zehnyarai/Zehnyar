@@ -104,15 +104,19 @@ class QuranResearchTests(unittest.TestCase):
         self.assertGreater(len(arabic_matches), 0)
         self.assertFalse(any(main.normalize("عشق") in record["arabic_normalized"] for record in main.CORPUS))
 
-    def test_simple_home_search_has_all_requested_distinct_paths(self):
+    def test_simple_home_search_merges_overlapping_paths_and_exposes_the_research_bank(self):
         static_dir = Path(main.STATIC_DIR)
         html = (static_dir / "index.html").read_text(encoding="utf-8")
         script = (static_dir / "app.js").read_text(encoding="utf-8")
         for field_id in (
-            "keyword-query", "concept-query", "topic-query", "quranic-equivalent-query",
-            "translation-equivalent-query", "semantic-query", "synonym-query", "root-query",
+            "keyword-query", "concept-query", "quranic-equivalent-query",
+            "translation-equivalent-query", "semantic-query", "root-query",
         ):
             self.assertIn(f'id="{field_id}"', html)
+        self.assertNotIn('id="topic-query"', html)
+        self.assertNotIn('id="synonym-query"', html)
+        self.assertIn('id="open-research-bank"', html)
+        self.assertIn("بانک موضوعات پژوهشی", html)
         for label in ("نکات", "پیام‌ها", "اصول زندگی", "چارچوب معنایی", "تفسیر موضوعی", "سیاق آیات", "نظم شبکه‌ای"):
             self.assertIn(label, script + html)
         self.assertIn("tafsirExcerptItems", script)
