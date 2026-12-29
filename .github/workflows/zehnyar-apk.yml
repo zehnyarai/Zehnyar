@@ -86,7 +86,18 @@ jobs:
         run: grep -Fq 'android:label="قرآن‌پژوهه"' quran/mobile/android/app/src/main/AndroidManifest.xml
 
       - name: Build installable debug APK
-        run: gradle --no-daemon -p quran/mobile/android assembleDebug
+        run: |
+          set -uo pipefail
+          BUILD_LOG="$RUNNER_TEMP/quran-gradle-build.log"
+          gradle --no-daemon -p quran/mobile/android assembleDebug 2>&1 | tee "$BUILD_LOG"
+          BUILD_STATUS=${PIPESTATUS[0]}
+          if [ "$BUILD_STATUS" -ne 0 ]; then
+            BUILD_TAIL="$(tail -n 35 "$BUILD_LOG")"
+            printf '### Gradle build failure details\n\n```text\n%s\n```\n' "$BUILD_TAIL" >> "$GITHUB_STEP_SUMMARY"
+            ERROR_CONTEXT="$(printf '%s' "$BUILD_TAIL" | sed 's/%/%25/g; s/\r/%0D/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Gradle build failure details::$ERROR_CONTEXT"
+            exit "$BUILD_STATUS"
+          fi
 
       - name: Name installer and record checksum
         run: |
