@@ -523,7 +523,7 @@ class TopicProposalCreate(BaseModel):
         if not 3 <= len(cleaned) <= 10:
             raise ValueError("در هر بار باید بین سه تا ده موضوع ثبت شود.")
         if any(len(topic) < 12 or len(topic) > 500 for topic in cleaned):
-            raise ValueError("هر موضوع باید بین ۱۲ تا ۵۰۰ نویسه داشته باشد.")
+            raise ValueError("هر موضوع باید بین ۱۲ تا ۵۰۰ حرف داشته باشد.")
         normalized = [normalize(topic) for topic in cleaned]
         if any(not topic for topic in normalized) or len(set(normalized)) != len(normalized):
             raise ValueError("موضوع‌ها باید غیرخالی و از یکدیگر متمایز باشند.")

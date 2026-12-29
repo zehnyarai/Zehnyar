@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "title": "بانکِ گسترش‌پذیرِ موضوعات پژوهشی قرآن و حدیث",
-  "notice": "این فایلِ باز و مستقلِ JSON از مسیرهای پژوهش، ایده‌های کاربرساخته و پرسش‌های روز تشکیل شده است و برای رشدِ بانک سقفِ عددی ندارد. ۲۰۰ عنوانِ آماده در ۱۲ محور و ۱۶ مسئلهٔ روز در این نسخه آمده‌اند؛ تعداد و فهرست از دادهٔ همین فایل خوانده می‌شود، نه از عددِ ثابتِ رابط. نوآوریِ هیچ عنوانی بدون جست‌وجوی پیشینه در ایرانداک، نورمگز و پایگاه‌های عربی و لاتین تضمین نمی‌شود. معنای متن را بر چارچوبِ معاصر تحمیل نکنید و تطبیق را از تفسیر جدا نگه دارید.",
+  "title": "بانک موضوعات پژوهشی قرآن و حدیث",
+  "notice": "این بانک 268 عنوان پژوهشی را در 16 محور و 16 پرسشِ مرتبط با مسائل روز گرد آورده است. عنوان‌های تازه با مرورِ حوزه‌های نشریات و نمونه‌مقاله‌های فارسی، عربی و انگلیسی پیشنهاد شده‌اند؛ این عنوان‌ها به‌تنهایی تازگی یا نبودِ پیشینه را ثابت نمی‌کنند. پیش از انتخاب، منابع و پژوهش‌های پیشین را مستقل بررسی کنید و معنای تاریخیِ متن را از تطبیق و کاربردِ امروز جدا نگه دارید.",
   "reflectionPrompts": [
     "پرسش را کوچک کن: دقیقاً کدام آیه، روایت، دوره، مخاطب یا متنِ تفسیری را بررسی می‌کنی؟",
     "شاهد را مشخص کن: متنِ اولیه، نسخه، سند، ترجمه یا دادهٔ تجربیِ معتبر کدام است؟",
@@ -69,6 +69,26 @@
       "id": "hadith",
       "title": "فهم و نقد حدیث",
       "description": "فهم متن، ارزیابی سند و نسخه، اختلاف ناقدان و کارکرد حدیث در تفسیر."
+    },
+    {
+      "id": "qiraat-reading",
+      "title": "قرائات، رسم‌المصحف و آواشناسی",
+      "description": "پیوندِ قرائت‌های معتبر با سیاق، رسم، وقف و ابتدا، تفسیر و آموزشِ تلاوت."
+    },
+    {
+      "id": "manuscript-tafsir-history",
+      "title": "نسخه‌شناسی و تاریخِ تفسیر",
+      "description": "مطالعهٔ نسخه‌های قرآن و تفسیر، حاشیه‌ها، کتابت، گردشِ آثار و شواهدِ تاریخِ خواندن."
+    },
+    {
+      "id": "translation-reception",
+      "title": "ترجمه و دریافتِ چندزبانه",
+      "description": "مقایسهٔ ترجمه‌های فارسی، عربی و انگلیسی با توجه به سیاق، قرائت و انتخاب‌های تفسیری."
+    },
+    {
+      "id": "living-quran-hadith",
+      "title": "قرآن و حدیث در زندگیِ اجتماعی",
+      "description": "دریافت، آموزش، تلاوت و بازگوییِ قرآن و حدیث در خانواده، جامعه و رسانه."
     }
   ],
   "topics": [
@@ -1571,6 +1591,686 @@
       "question": "برای بررسیِ «معیارهای تشخیص احادیث ناظر به شرایط زمانی از احادیث فراتاریخی»، کدام مواضعِ مشخص و چه شاهدِ رقیبی باید انتخاب شود تا ادعا آزمون‌پذیر و محدود بماند؟",
       "approach": "نسخه‌ها و طرقِ روایت را گرد آورید؛ ارزیابیِ سند، نقدِ متن و کارکردِ روایت نزدِ مفسر را در سه لایه ثبت کنید؛ اختلافِ ناقدان را حذف نکنید.",
       "sourceSet": "user-supplied-topic"
+    },
+    {
+      "id": "add-qiraat-01",
+      "category": "qiraat-reading",
+      "title": "سیاقِ لفظی و سوره‌ای در ترجیح و جمعِ قرائات",
+      "titleAr": "أثر السياق اللفظي والسوري في ترجيح القراءات والجمع بين معانيها",
+      "titleEn": "Verbal and Surah Context in Weighing and Reconciling Qur’anic Readings",
+      "question": "در چند موضعِ اختلافِ قرائت، مفسران چگونه از سیاق برای ترجیح، تضعیف یا جمعِ قرائت‌ها بهره می‌گیرند؟",
+      "approach": "سه تا پنج موضعِ روشن را از دو تفسیرِ کهن و یک پژوهشِ معاصر برگزینید؛ نوعِ قرینه و کارکرد آن را جداگانه بسنجید و اعتبارِ قرائت را فقط به سیاق فرو نکاهید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-qiraat-02",
+      "category": "qiraat-reading",
+      "title": "قرائت‌های معتبر و دامنهٔ معناییِ یک آیه",
+      "titleAr": "القراءات المعتبرة واتساع الدلالة في آية مختارة",
+      "titleEn": "Canonical Readings and Semantic Range in a Selected Verse",
+      "question": "در یک آیهٔ محدود، اختلافِ قرائت‌های معتبر چه دامنه‌هایی از معنا را پدید می‌آورد و مفسران آن‌ها را چگونه توضیح می‌دهند؟",
+      "approach": "یک آیه با دست‌کم دو قرائتِ مستند انتخاب کنید؛ متنِ قرائت، منبعِ انتساب، تحلیلِ زبانی و بازتابِ تفسیری را در چهار ستونِ جدا مقایسه کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-qiraat-03",
+      "category": "qiraat-reading",
+      "title": "وقف و ابتدا و پیوندِ نحوی و معناییِ آیات",
+      "titleAr": "الوقف والابتداء وأثرهما في التعلق النحوي والدلالة",
+      "titleEn": "Pausing and Resuming: Syntax and Meaning in Qur’anic Recitation",
+      "question": "در چند موضعِ منتخب، تغییرِ وقف و ابتدا چه اثری بر پیوندِ نحوی و خوانشِ آیه دارد؟",
+      "approach": "سه موضع را از کتاب‌های معتبرِ وقف و ابتدا برگزینید؛ وجه‌های نحوی و دیدگاه‌های تفسیری را کنار هم بیاورید و تفاوتِ امکانِ قرائت با ترجیحِ تفسیری را روشن کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-qiraat-04",
+      "category": "qiraat-reading",
+      "title": "رسمِ مصحف و حدودِ استدلال به شکلِ نوشتاری در قرائات",
+      "titleAr": "الرسم المصحفي وحدود الاحتجاج به في القراءات",
+      "titleEn": "Mushaf Orthography and the Evidentiary Limits of Qur’anic Readings",
+      "question": "رسمِ مصحف در نمونه‌های منتخب چه نقشی در گزارش یا سنجشِ قرائت‌ها دارد و کجا برای داوری کافی نیست؟",
+      "approach": "مواضعِ دارای اختلاف را از یک منبعِ قرائات و یک تفسیر بررسی کنید؛ رسم، نقلِ قرائت و استدلالِ نحوی را از هم جدا نگه دارید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-qiraat-05",
+      "category": "qiraat-reading",
+      "title": "بازتابِ اختلافِ قرائت در ترجمه‌های فارسی و انگلیسی",
+      "titleAr": "أثر اختلاف القراءات في الترجمات الفارسية والإنجليزية",
+      "titleEn": "How Variant Readings Shape Persian and English Qur’an Translations",
+      "question": "مترجمان در مواضعی که قرائتِ معتبر تفاوتِ نحوی یا معنایی دارد، کدام خوانش را برمی‌گزینند و انتخابشان را چگونه نشان می‌دهند؟",
+      "approach": "دو تا سه آیه و شش ترجمهٔ فارسی و انگلیسی را محدود کنید؛ با رجوع به منابعِ قرائات، ترجمهٔ اصلی، یادداشتِ مترجم و حذفِ احتمالیِ اختلاف را مقایسه کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-qiraat-06",
+      "category": "qiraat-reading",
+      "title": "گزارش‌های قرائتِ منسوب به ابن‌مسعود در تفاسیرِ کهن",
+      "titleAr": "روايات القراءات المنسوبة إلى ابن مسعود في كتب التفسير المبكرة",
+      "titleEn": "Reports of Readings Attributed to Ibn Masʿūd in Early Tafsir",
+      "question": "مفسرانِ منتخب کدام قرائت‌ها را به ابن‌مسعود نسبت می‌دهند و وضعیتِ نقل و کارکردِ تفسیریِ این گزارش‌ها چیست؟",
+      "approach": "یک سورهٔ محدود را در طبری و دو تفسیرِ کهن مقابله کنید؛ انتساب، صورتِ نقل، اختلاف نسخه و کاربردِ مفسر را جدا ثبت کنید و از تعمیمِ یک گزارش به مصحفِ کامل بپرهیزید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-qiraat-07",
+      "category": "qiraat-reading",
+      "title": "قرائت‌های قرآنی و استدلال‌های صرفی و نحویِ مفسران",
+      "titleAr": "القراءات القرآنية والاستدلالات الصرفية والنحوية عند المفسرين",
+      "titleEn": "Qur’anic Readings and Exegetes’ Grammatical Reasoning",
+      "question": "مفسران برای توضیح یا ترجیحِ قرائت‌های یک آیه چگونه از ساختِ صرفی و نحوی بهره می‌گیرند؟",
+      "approach": "یک مجموعهٔ کوچک از آیاتِ دارای اختلاف را در دو تفسیر مقایسه کنید؛ شاهدِ نحوی را با نقلِ قرائت و ارزیابیِ سندیِ آن یکی نگیرید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-qiraat-08",
+      "category": "qiraat-reading",
+      "title": "ویژگی‌های آواییِ قرائت و آموزشِ ادایِ حروف در زبان‌آموزان",
+      "titleAr": "الخصائص الصوتية للقراءة القرآنية وتعليم مخارج الحروف لغير الناطقين بالعربية",
+      "titleEn": "Qur’anic Recitation Phonetics and Articulation among Non-Native Arabic Speakers",
+      "question": "کدام دشواری‌های آوایی در ادایِ چند واجِ منتخبِ عربی برای فارسی‌زبانان گزارش می‌شود و آموزشِ تجوید چگونه آن‌ها را توضیح می‌دهد؟",
+      "approach": "یک مطالعهٔ آموزشیِ محدود با دادهٔ روشن طراحی کنید؛ توصیفِ آوایی را از داوریِ دینی جدا کنید و نتیجه را به نمونهٔ بررسی‌شده محدود نگه دارید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-qiraat-09",
+      "category": "qiraat-reading",
+      "title": "تفاوتِ قرائت و دلالتِ افعال در داستانِ موسی",
+      "titleAr": "اختلاف القراءات ودلالة الأفعال في قصة موسى",
+      "titleEn": "Variant Readings and Verb Meaning in Qur’anic Narratives about Moses",
+      "question": "در چند موضعِ رواییِ منتخب، تفاوتِ صورتِ فعل در قرائات چه اثری بر زمان، فاعل یا جهتِ رخداد دارد؟",
+      "approach": "فقط مواضعی را برگزینید که منابعِ معتبر اختلاف ثبت کرده‌اند؛ نحو، سیاقِ روایت و دیدگاهِ مفسران را جداگانه بسنجید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-qiraat-10",
+      "category": "qiraat-reading",
+      "title": "از کتاب‌های قرائات تا تفسیر: دگرگونیِ شیوهٔ گزارشِ یک قرائت",
+      "titleAr": "من كتب القراءات إلى التفسير: تحولات عرض قراءة مختارة",
+      "titleEn": "From Qirāʾāt Manuals to Tafsir: The Changing Presentation of a Reading",
+      "question": "یک قرائتِ مشخص در منابعِ قرائات و تفاسیرِ دوره‌های متفاوت چگونه نقل و تفسیر می‌شود؟",
+      "approach": "یک قرائت و سه منبعِ تاریخ‌دار را انتخاب کنید؛ صورتِ نقل، اسنادِ مورد استفاده و نتیجهٔ تفسیری را با ثبتِ دقیقِ اختلاف‌ها مقایسه کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-qiraat-11",
+      "category": "qiraat-reading",
+      "title": "تجوید و آموزشِ قرائت در کتاب‌های درسیِ قرآن",
+      "titleAr": "التجويد وتعليم القراءة في المناهج المدرسية للقرآن",
+      "titleEn": "Tajwīd and Qur’an Recitation in School Curricula",
+      "question": "کتاب‌های درسیِ یک پایهٔ تحصیلی چه مهارت‌هایی از تجوید را آموزش می‌دهند و شواهدِ میدانی از فهمِ دانش‌آموزان چه می‌گوید؟",
+      "approach": "کتاب‌ها و یک گروهِ آموزشیِ مشخص را بررسی کنید؛ تحلیلِ محتوا را با مشاهده یا مصاحبهٔ محدود تکمیل و میانِ متنِ برنامه و تجربهٔ یادگیرنده فرق بگذارید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-qiraat-12",
+      "category": "qiraat-reading",
+      "title": "قرائت‌های ده‌گانه و بازتابِ آن‌ها در تفسیرِ آیاتِ احکام",
+      "titleAr": "القراءات العشر وأثرها في تفسير آيات الأحكام",
+      "titleEn": "The Ten Readings in the Exegesis of Selected Legal Verses",
+      "question": "در آیاتِ احکامِ منتخب، مفسران اختلافِ قرائت را چگونه در صورت‌بندیِ دلالتِ آیه دخالت می‌دهند؟",
+      "approach": "دو یا سه آیهٔ محدود را در آثارِ تفسیری و قرائات بسنجید؛ دلالتِ متن، استنباطِ فقهی و اختلافِ فقیهان را از هم متمایز کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-manuscript-01",
+      "category": "manuscript-tafsir-history",
+      "title": "قطعاتِ کهنِ مصحفِ حجازی و سنجشِ تاریخ‌گذاریِ نسخه‌ها",
+      "titleAr": "الرقوق القرآنية الحجازية المبكرة ومناهج تأريخ المخطوطات",
+      "titleEn": "Early Ḥijāzī Qur’an Fragments and the Dating of Manuscripts",
+      "question": "فهرست‌نویسان و پژوهشگران برای تاریخ‌گذاریِ چند قطعهٔ حجازی از چه شواهدِ خطی، مادی و تاریخی بهره برده‌اند؟",
+      "approach": "دو یا سه قطعهٔ دارای تصویر و شناسنامهٔ عمومی را با فهرست‌های کتابخانه‌ای مقایسه کنید؛ تاریخ‌گذاریِ کربن، خط‌شناسی و فرضیهٔ تاریخی را یکی نگیرید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-manuscript-02",
+      "category": "manuscript-tafsir-history",
+      "title": "گردشِ تفسیرهای پرخواننده در تاریخ بر پایهٔ فهرست‌های نسخه",
+      "titleAr": "انتشار التفاسير وكثرة تداولها تاريخياً في ضوء فهارس المخطوطات",
+      "titleEn": "The Historical Circulation of Tafsirs through Manuscript Catalogues",
+      "question": "فهرست‌های نسخه دربارهٔ گردشِ چند تفسیرِ منتخب چه شواهدی می‌دهند و محدودیتِ این شواهد چیست؟",
+      "approach": "یک منطقه و سه اثرِ تفسیری را برگزینید؛ نسخه‌های فهرست‌شده، تاریخِ کتابت و مالکیت‌نامه را استخراج کنید و شمارِ نسخه را معادلِ مستقیمِ شمارِ خوانندگان ندانید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-manuscript-03",
+      "category": "manuscript-tafsir-history",
+      "title": "حاشیه‌ها و یادداشت‌های خوانندگان در نسخه‌های تفسیری",
+      "titleAr": "الحواشي وتعليقات القراء في مخطوطات التفسير",
+      "titleEn": "Readers’ Marginalia in Tafsir Manuscripts",
+      "question": "حاشیه‌های نسخه‌های یک تفسیر چه نشانه‌هایی از پرسش، تدریس یا استفادهٔ خوانندگان به دست می‌دهند؟",
+      "approach": "یک اثر و مجموعه‌ای محدود از نسخه‌های دیجیتال را انتخاب کنید؛ نوعِ یادداشت، دست‌خطِ احتمالی و پیوندش با متنِ اصلی را با احتیاط توصیف کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-manuscript-04",
+      "category": "manuscript-tafsir-history",
+      "title": "مهرها، وقف‌نامه‌ها و انجامه‌ها در نسخه‌های تفسیرِ فارسی",
+      "titleAr": "الأختام والوقفيات والخواتيم في مخطوطات التفاسير الفارسية",
+      "titleEn": "Ownership Marks and Colophons in Persian Tafsir Manuscripts",
+      "question": "انجامه‌ها و نشانه‌های مالکیت در نسخه‌های یک تفسیرِ فارسی چه اطلاعاتی دربارهٔ کاتبان، کتابخانه‌ها و گردشِ اثر دارند؟",
+      "approach": "یک تفسیر و دو مجموعهٔ کتابخانه‌ای را محدود کنید؛ اطلاعاتِ انجامه را عیناً ثبت و آنچه از آن استنباط می‌شود از دادهٔ صریح جدا کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-manuscript-05",
+      "category": "manuscript-tafsir-history",
+      "title": "تحولِ نقطه‌گذاری و نشانه‌های وقف در نسخه‌های قرآن",
+      "titleAr": "تطور الإعجام وعلامات الوقف في المصاحف المخطوطة",
+      "titleEn": "The Development of Dots and Pause Marks in Qur’anic Manuscripts",
+      "question": "در نمونه‌های نسخه‌ایِ تاریخ‌دار، نشانه‌های نقطه‌گذاری و وقف چه تفاوت‌هایی دارند و پژوهشگران چه تبیینی پیشنهاد می‌کنند؟",
+      "approach": "نسخه‌های تصویرشده از دو بازهٔ تاریخی را کنار هم بگذارید؛ ویژگیِ مادیِ صفحه را از قضاوت دربارهٔ قرائت یا متن تفکیک کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-manuscript-06",
+      "category": "manuscript-tafsir-history",
+      "title": "تاریخِ کتابت و ویرایشِ یک تفسیرِ فارسیِ پیشامدرن",
+      "titleAr": "تاريخ نسخ وتحرير تفسير فارسي من العصر ما قبل الحديث",
+      "titleEn": "The Manuscript and Editorial History of a Premodern Persian Tafsir",
+      "question": "نسخه‌های باقی‌ماندهٔ یک تفسیرِ فارسی چه اختلاف‌هایی در عنوان، ترتیب یا عبارت‌های آغاز و پایان دارند؟",
+      "approach": "سه نسخهٔ قابل دسترس را با نسخهٔ چاپی مقابله کنید؛ اختلافِ کاتب، ویرایش و تصحیحِ جدید را جداگانه گزارش دهید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-manuscript-07",
+      "category": "manuscript-tafsir-history",
+      "title": "عنوان، مقدمه و انجامه به‌مثابهٔ شواهدِ تاریخِ تفسیر",
+      "titleAr": "العنوان والمقدمة والخاتمة شواهد على تاريخ التأليف التفسيري",
+      "titleEn": "Titles, Prefaces, and Colophons as Evidence for Tafsir History",
+      "question": "عناصرِ پیرامتنیِ نسخه‌های یک اثر چه اطلاعاتی دربارهٔ نام‌گذاری، مخاطب و مقصودِ مؤلف می‌دهند؟",
+      "approach": "یک اثر و چند نسخه یا چاپِ معتبر را انتخاب کنید؛ اختلافِ عنوان و مقدمه را با ارجاعِ نسخه‌شناختی ثبت کنید و از آن‌ها به‌تنهایی نتیجهٔ قطعی نسازید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-manuscript-08",
+      "category": "manuscript-tafsir-history",
+      "title": "جغرافیای نسخه‌های یک تفسیر و شبکهٔ انتقالِ دانش",
+      "titleAr": "جغرافيا مخطوطات تفسير مختار وشبكات انتقال المعرفة",
+      "titleEn": "The Geography of a Tafsir’s Manuscripts and the Transmission of Knowledge",
+      "question": "نسخه‌های یک تفسیر در چه کتابخانه‌ها و منطقه‌هایی ثبت شده‌اند و چه مسیرهای انتقالی را می‌توان با احتیاط پیشنهاد کرد؟",
+      "approach": "فهرست‌های معتبرِ چند کتابخانه را برای یک اثر مقابله کنید؛ محلِ نگهداری را از محلِ کتابت و مسیرِ انتقال جدا ثبت کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-manuscript-09",
+      "category": "manuscript-tafsir-history",
+      "title": "ارجاع‌های درون‌متنی و شناساییِ منابعِ یک مفسر",
+      "titleAr": "الإحالات الداخلية والتعرف على مصادر المفسر",
+      "titleEn": "Internal Citations and the Identification of an Exegete’s Sources",
+      "question": "مفسرِ منتخب چگونه به آثارِ پیشین ارجاع می‌دهد و کدام ارجاع‌ها با متنِ منابعِ شناخته‌شده قابل تطبیق‌اند؟",
+      "approach": "یک سوره و دو اثرِ منبعِ محتمل را محدود کنید؛ عبارتِ نقل‌شده و جایگاهش را مقابله کنید و ارجاعِ مشابه را بدون شاهد، اقتباس قطعی ننامید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-manuscript-10",
+      "category": "manuscript-tafsir-history",
+      "title": "ترجمه‌های کهنِ قرآن و مرزِ میانِ ترجمه و تفسیر",
+      "titleAr": "الترجمات القرآنية القديمة والحد الفاصل بين الترجمة والتفسير",
+      "titleEn": "Early Qur’an Translations: Where Translation Meets Exegesis",
+      "question": "در یک ترجمهٔ کهنِ مشخص، افزوده‌ها و انتخاب‌های واژگانی تا چه حد تفسیرِ مترجم را بازتاب می‌دهند؟",
+      "approach": "یک ترجمهٔ تاریخ‌دار و چند موضعِ محدود را در برابرِ متنِ عربی و پژوهش‌های نسخه‌شناختی بخوانید؛ بازسازیِ متنِ مفقود را نتیجهٔ قطعی اعلام نکنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-manuscript-11",
+      "category": "manuscript-tafsir-history",
+      "title": "اختلافِ نسخه‌های خطی و اثرِ آن بر تصحیحِ یک متنِ تفسیری",
+      "titleAr": "اختلاف النسخ الخطية وأثره في تحقيق نص تفسيري مختار",
+      "titleEn": "Manuscript Variants and the Editing of a Selected Tafsir Text",
+      "question": "کدام اختلاف‌های نسخه‌ای در یک قطعهٔ تفسیری بر فهمِ عبارت یا ارجاع اثر می‌گذارد؟",
+      "approach": "یک قطعهٔ کوتاه و دست‌کم دو نسخهٔ قابل مقابله برگزینید؛ شیوهٔ تصحیح و مواردِ نامطمئن را در دستگاهِ توضیحی آشکار کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-manuscript-12",
+      "category": "manuscript-tafsir-history",
+      "title": "کتابخانه‌های شخصی و آموزشِ تفسیر در یک دورهٔ تاریخی",
+      "titleAr": "المكتبات الخاصة وتعليم التفسير في فترة تاريخية مختارة",
+      "titleEn": "Private Libraries and the Teaching of Tafsir in a Selected Period",
+      "question": "فهرستِ یک کتابخانهٔ شخصی چه تصویری از کتاب‌های تفسیریِ در دسترس و محیطِ آموزشیِ صاحبِ آن به دست می‌دهد؟",
+      "approach": "یک فهرستِ تاریخیِ منتشرشده را با شرحِ حالِ صاحبِ کتابخانه بسنجید؛ نبودِ اثری در فهرست را دلیلِ ناآشنایی با آن نگیرید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-translation-01",
+      "category": "translation-reception",
+      "title": "چندمعناییِ واژه‌های قرآنی در ترجمه‌های فارسی و انگلیسی",
+      "titleAr": "تعدد المعنى في المفردات القرآنية بين الترجمات الفارسية والإنجليزية",
+      "titleEn": "Polysemy in Qur’anic Vocabulary across Persian and English Translations",
+      "question": "مترجمان برای یک واژهٔ چندمعنا در سیاق‌های متفاوت چه برابرنهادهایی برمی‌گزینند؟",
+      "approach": "یک واژه و چهار تا شش موضع را انتخاب کنید؛ متنِ عربی، دو تفسیر و مجموعه‌ای متوازن از ترجمه‌ها را با ذکرِ سیاق مقایسه کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-translation-02",
+      "category": "translation-reception",
+      "title": "بازتابِ تقابل‌های معناییِ قرآنی در ترجمه‌های چندزبانه",
+      "titleAr": "تمثيل الأضداد الدلالية القرآنية في الترجمات متعددة اللغات",
+      "titleEn": "Rendering Qur’anic Semantic Antonyms across Languages",
+      "question": "ترجمه‌های فارسی و انگلیسی چگونه تقابلِ واژگانیِ یک جفتِ قرآنی را در بافت‌های متفاوت بازمی‌نمایانند؟",
+      "approach": "دو جفتِ واژگانی و چند آیهٔ محدود را بررسی کنید؛ تقابلِ متن را از تقابلِ افزوده‌شده در ترجمه جدا کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-translation-03",
+      "category": "translation-reception",
+      "title": "ترجمهٔ حروفِ ربط و اثرِ آن بر پیوستگیِ گفتارِ قرآن",
+      "titleAr": "ترجمة أدوات الربط وأثرها في ترابط الخطاب القرآني",
+      "titleEn": "Translating Qur’anic Connectives and Discourse Cohesion",
+      "question": "ترجمه‌های فارسی و انگلیسی برای «ثمّ»، «فاء» و «لکن» در بافت‌های منتخب چه انتخاب‌هایی دارند؟",
+      "approach": "یک حرفِ ربط و ۱۰ تا ۱۵ موضع را در سه ترجمه بررسی کنید؛ تحلیلِ نحوی و سیاقی را با نتیجهٔ ترجمه مقایسه کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-translation-04",
+      "category": "translation-reception",
+      "title": "جنسِ دستوری و انتخابِ برابرنهاد در ترجمهٔ ضمیرهای قرآنی",
+      "titleAr": "الجنس النحوي واختيار المقابل في ترجمة الضمائر القرآنية",
+      "titleEn": "Grammatical Gender and Pronoun Choices in Qur’an Translation",
+      "question": "مترجمان در چند موضعِ دارای تفاوتِ جنسِ دستوری چه تصمیم‌هایی دربارهٔ ضمیر و مرجع می‌گیرند؟",
+      "approach": "مواضعی را برگزینید که دستورِ عربی و زبانِ مقصد تفاوت دارد؛ نحو، سیاق و تفسیرهای مرتبط را پیش از ارزیابیِ ترجمه مقابله کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-translation-05",
+      "category": "translation-reception",
+      "title": "تغییرِ گوینده و مخاطب در ترجمهٔ گفت‌وگوهای قرآنی",
+      "titleAr": "تحول المتكلم والمخاطب في ترجمة الحوارات القرآنية",
+      "titleEn": "Shifts in Speaker and Addressee in Qur’anic Dialogue Translation",
+      "question": "ترجمه‌ها تغییرِ گوینده، مخاطب و زاویهٔ خطاب را در یک گفت‌وگوی قرآنی چگونه نشان می‌دهند؟",
+      "approach": "یک گفت‌وگوی کوتاه از یک قصه را با متنِ عربی و سه ترجمه بخوانید؛ هر تغییرِ ضمیر را با قرینهٔ نحوی یا تفسیری بسنجید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-translation-06",
+      "category": "translation-reception",
+      "title": "اختلافِ قرائت و انتخابِ مترجم در یک آیهٔ چندخوانش",
+      "titleAr": "اختلاف القراءات واختيار المترجم في آية متعددة القراءة",
+      "titleEn": "Variant Readings and Translator Choice in a Multi-Reading Verse",
+      "question": "مترجمان در آیه‌ای با چند قرائتِ معتبر کدام خوانش را مبنا می‌گیرند و آیا انتخابشان را آشکار می‌کنند؟",
+      "approach": "آیه و منابعِ قرائات را تعیین کنید؛ ترجمه، مقدمه و پانوشتِ مترجمان را با هم بخوانید و سکوت را به معنای ناآگاهی نگیرید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-translation-07",
+      "category": "translation-reception",
+      "title": "تصویرهای استعاریِ نور و راه در ترجمه‌های قرآن",
+      "titleAr": "الصور الاستعارية للنور والطريق في ترجمات القرآن",
+      "titleEn": "Translating Qur’anic Metaphors of Light and the Path",
+      "question": "ترجمه‌های فارسی و انگلیسی کدام بخش از تصویرِ «نور» یا «راه» را حفظ یا توضیح می‌دهند؟",
+      "approach": "یک تصویر و چند موضعِ محدود را برگزینید؛ استعارهٔ پیشنهادی را با قرائنِ متن و تفسیرها بیازمایید و ترجمهٔ توضیحی را از ترجمهٔ لفظی جدا کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-translation-08",
+      "category": "translation-reception",
+      "title": "ترجمهٔ اصطلاح‌های حقوقیِ قرآن و مرزِ تفسیرِ فقهی",
+      "titleAr": "ترجمة المصطلحات القانونية القرآنية وحدود التفسير الفقهي",
+      "titleEn": "Translating Qur’anic Legal Terms and the Limits of Juristic Interpretation",
+      "question": "برابرنهادهای فارسی و انگلیسیِ چند اصطلاحِ حقوقی چه تفاوت‌هایی دارند و این تفاوت‌ها چه پیش‌فرضی را وارد ترجمه می‌کنند؟",
+      "approach": "دو اصطلاح و چند آیه را با تفاسیر و ترجمه‌های مشخص مقایسه کنید؛ واژه‌نامهٔ حقوقیِ امروز را معادلِ خودکارِ کاربردِ تاریخی نگیرید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-translation-09",
+      "category": "translation-reception",
+      "title": "پانویس‌های مترجمان و آشکارشدنِ اختلافِ تفسیری",
+      "titleAr": "حواشي المترجمين وإظهار الاختلاف التفسيري",
+      "titleEn": "Translator’s Notes and the Visibility of Exegetical Disagreement",
+      "question": "پانویس‌های ترجمه‌های منتخب کدام اختلاف‌های تفسیری را بازمی‌نمایانند و کدام را کنار می‌گذارند؟",
+      "approach": "یک سورهٔ محدود و چهار ترجمه را انتخاب کنید؛ پانویس‌ها را بر پایهٔ نوعِ اختلاف دسته‌بندی و با منابعِ تفسیری مقابله کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-translation-10",
+      "category": "translation-reception",
+      "title": "پیش‌فرض‌های تفسیری در ترجمهٔ یک آیهٔ مورد اختلاف",
+      "titleAr": "الافتراضات التفسيرية في ترجمة آية مختلف في دلالتها",
+      "titleEn": "Exegetical Presuppositions in Translating a Contested Verse",
+      "question": "ترجمه‌های یک آیهٔ محلِ اختلاف کدام خوانش را به متنِ مقصد وارد می‌کنند؟",
+      "approach": "دو یا سه خوانشِ مستند را بازسازی کنید؛ سپس واژه‌گزینی و افزوده‌های ترجمه را با ارجاعِ روشن ارزیابی کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-translation-11",
+      "category": "translation-reception",
+      "title": "ترجمهٔ ندا و ادبِ خطاب در آیاتِ گفت‌وگومحور",
+      "titleAr": "ترجمة النداء وأدب الخطاب في الآيات الحوارية",
+      "titleEn": "Translating Address and Politeness in Qur’anic Dialogue",
+      "question": "مترجمان لحنِ ندا، درخواست و پاسخ را در گفت‌وگوهای قرآنی چگونه بازآفرینی می‌کنند؟",
+      "approach": "دو گفت‌وگوی کوتاه از سوره‌های متفاوت را مقایسه کنید؛ نشانگرهای خطابِ عربی و انتخاب‌های زبانیِ مقصد را با تفسیرهای منتخب بسنجید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-translation-12",
+      "category": "translation-reception",
+      "title": "ارجاع‌های فرهنگی و تاریخی در ترجمه‌های قرآن",
+      "titleAr": "الإحالات الثقافية والتاريخية في ترجمات القرآن",
+      "titleEn": "Cultural and Historical References in Qur’an Translations",
+      "question": "ترجمه‌های منتخب با واژه‌ها یا تعبیرهایی که پشتوانهٔ تاریخیِ خاص دارند چگونه برخورد می‌کنند؟",
+      "approach": "چهار تا شش تعبیر و چند ترجمه را محدود کنید؛ فرهنگ‌نامه‌ها، تفسیرها و شواهد تاریخیِ معتبر را پیش از داوری دربارهٔ برابرنهاد بررسی کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-living-01",
+      "category": "living-quran-hadith",
+      "title": "قرآنِ زنده در آیین‌های خانوادگیِ یک جامعهٔ محلی",
+      "titleAr": "القرآن الحي في الممارسات الأسرية لمجتمع محلي مختار",
+      "titleEn": "Living Qur’an in the Family Practices of a Selected Community",
+      "question": "یک جامعهٔ محلی در چه موقعیت‌هایی آیات یا سوره‌های معینی را می‌خواند و مردم برای آن چه معناهایی بیان می‌کنند؟",
+      "approach": "پژوهشِ میدانیِ کوچک با رضایتِ آگاهانه طراحی کنید؛ مشاهده و مصاحبه را از داوری دربارهٔ صحتِ اعتقادِ افراد جدا نگه دارید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-living-02",
+      "category": "living-quran-hadith",
+      "title": "بازگوییِ حدیث در شبکه‌های اجتماعی و حفظِ زمینهٔ روایت",
+      "titleAr": "إعادة تداول الحديث في وسائل التواصل وحفظ سياقه",
+      "titleEn": "Hadith Circulation on Social Media and the Preservation of Context",
+      "question": "پست‌های پربازنشرِ یک بازهٔ زمانی چگونه متن و منبعِ حدیث را نقل می‌کنند و چه زمینه‌هایی حذف می‌شود؟",
+      "approach": "یک سکوی عمومی و دوره‌ای مشخص را نمونه‌گیری کنید؛ متن را با منبعِ حدیثی مقابله و تعدادِ نمونه را از داوری دربارهٔ کل جامعه جدا کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-living-03",
+      "category": "living-quran-hadith",
+      "title": "حلقه‌های آموزشِ تلاوت و تجربهٔ یادگیریِ قرآن",
+      "titleAr": "حلقات تعليم التلاوة وتجربة تعلم القرآن",
+      "titleEn": "Qur’an Recitation Circles and Learners’ Experience",
+      "question": "شرکت‌کنندگان در یک حلقهٔ تلاوت چه تجربه‌ای از یادگیری، بازخورد و ارتباط با متن گزارش می‌کنند؟",
+      "approach": "یک گروهِ آموزشی و سطحِ تحصیلی را محدود کنید؛ مصاحبه و مشاهده را با حفظِ حریمِ افراد انجام دهید و از نتیجه‌گیریِ درمانی بپرهیزید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-living-04",
+      "category": "living-quran-hadith",
+      "title": "سوره‌های پُرخوانش در آیین‌های دینی و روایتِ جامعه از آن‌ها",
+      "titleAr": "السور كثيرة التلاوة في الشعائر الدينية وتمثلات المجتمع لها",
+      "titleEn": "Frequently Recited Surahs in Religious Practices and Community Memory",
+      "question": "اعضای یک جامعه چرا سوره‌های مشخصی را در آیین‌های خاص می‌خوانند و این معنا را به کدام منابع پیوند می‌دهند؟",
+      "approach": "یک آیین و جامعهٔ محدود را بررسی کنید؛ روایتِ مردم، منبعِ روایی و تاریخِ عمل را جدا ثبت کنید و باورِ محلی را به همه تعمیم ندهید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-living-05",
+      "category": "living-quran-hadith",
+      "title": "انتقالِ روایت و مرجعیتِ زنان در آموزشِ حدیث",
+      "titleAr": "نقل الحديث ومرجعية النساء في التعليم الحديثي",
+      "titleEn": "Women’s Authority and the Transmission of Hadith in Teaching",
+      "question": "در یک محیطِ آموزشیِ حدیث، زنانِ آموزگار چگونه به منابع، اسناد و شرحِ روایت ارجاع می‌دهند؟",
+      "approach": "یک دوره یا مرکزِ آموزشی را با اجازهٔ مشارکت‌کنندگان مطالعه کنید؛ گفت‌وگوها را با منابعِ مورد استناد مقابله و نقش‌های تاریخی را از وضعیتِ امروز جدا کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-living-06",
+      "category": "living-quran-hadith",
+      "title": "آموزشِ قصه‌های قرآن به کودکان و فهمِ روایت",
+      "titleAr": "تعليم القصص القرآني للأطفال وفهم السرد",
+      "titleEn": "Teaching Qur’anic Narratives to Children and Narrative Understanding",
+      "question": "در یک گروهِ سنیِ مشخص، کتاب‌های آموزشی چگونه قصهٔ قرآنی را روایت می‌کنند و کودکان چه جزئیاتی را بازمی‌گویند؟",
+      "approach": "موادِ آموزشی و نمونهٔ کوچکِ مصاحبه یا فعالیت را با مجوز بررسی کنید؛ فهمِ کودک را با پاسخِ درست/نادرستِ اعتقادی یکی نگیرید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-living-07",
+      "category": "living-quran-hadith",
+      "title": "جوانان و تغییرِ شیوه‌های دریافتِ قرآن در رسانه‌های دیجیتال",
+      "titleAr": "الشباب وتحول أنماط تلقي القرآن في الوسائط الرقمية",
+      "titleEn": "Youth and Changing Modes of Qur’an Reception in Digital Media",
+      "question": "جوانانِ یک گروهِ مشخص قرآن را از چه قالب‌هایی می‌شنوند یا می‌خوانند و چه معیارهایی برای اعتماد به شرحِ همراه دارند؟",
+      "approach": "نمونه‌گیریِ محدود و رضایت‌مندانه داشته باشید؛ استفادهٔ گزارش‌شده را از اثرِ اثبات‌نشدهٔ رسانه بر باور یا رفتار جدا کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-living-08",
+      "category": "living-quran-hadith",
+      "title": "ترجمهٔ فارسی در گفت‌وگوهای روزمره دربارهٔ آیات",
+      "titleAr": "الترجمة الفارسية في التداول اليومي لمعاني الآيات",
+      "titleEn": "Persian Qur’an Translation in Everyday Discussions of Verses",
+      "question": "افراد در گفت‌وگوهای روزمره به کدام ترجمه یا توضیح تکیه می‌کنند و عبارت‌های ترجمه چگونه در حافظه می‌ماند؟",
+      "approach": "یک موقعیتِ اجتماعیِ محدود را با مصاحبه و مشاهده مطالعه کنید؛ متنِ ترجمه و برداشتِ مصاحبه‌شونده را در تحلیل جدا نگه دارید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-living-09",
+      "category": "living-quran-hadith",
+      "title": "از سند تا صفحهٔ نمایش: مرجعیتِ حدیث در رسانه‌های نو",
+      "titleAr": "من الإسناد إلى الشاشة: مرجعية الحديث في الإعلام الجديد",
+      "titleEn": "From Isnād to Screen: Hadith Authority in New Media",
+      "question": "گویندگانِ محتوای دینی در رسانه‌های نو برای اعتبارِ حدیث به چه مرجع‌هایی استناد می‌کنند؟",
+      "approach": "محتوای عمومیِ یک رسانه و بازهٔ محدود را تحلیل کنید؛ ادعای سند را با مأخذِ مکتوب مقابله و میزانِ دسترسی به شواهد را گزارش کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-living-10",
+      "category": "living-quran-hadith",
+      "title": "اخلاقِ محیط‌زیستِ قرآنی و کنش‌های روزمرهٔ جامعه",
+      "titleAr": "أخلاقيات البيئة القرآنية والممارسات اليومية للمجتمع",
+      "titleEn": "Qur’anic Environmental Ethics and Everyday Community Practice",
+      "question": "مفاهیمِ امانت، اسراف و اصلاح چگونه در گفتار یا عملِ یک گروهِ محلی دربارهٔ محیط‌زیست به‌کار می‌روند؟",
+      "approach": "یک مسئله و جامعهٔ مشخص را انتخاب کنید؛ متنِ آیات و تفسیر را با مشاهدهٔ رفتار و زبانِ مشارکت‌کنندگان مقایسه کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-living-11",
+      "category": "living-quran-hadith",
+      "title": "تلاوتِ قرآن و احساسِ آرامش: سنجشِ تجربه بدون ادعای درمان",
+      "titleAr": "تلاوة القرآن وتجربة السكينة: دراسة ميدانية دون ادعاء علاجي",
+      "titleEn": "Qur’an Recitation and Reported Calm: Studying Experience without Therapeutic Claims",
+      "question": "شرکت‌کنندگان در یک موقعیتِ تلاوت چه تجربه‌ای از آرامش گزارش می‌کنند و این تجربه را چگونه توصیف می‌کنند؟",
+      "approach": "مطالعه‌ای توصیفی و اخلاق‌مدار با رضایتِ آگاهانه انجام دهید؛ تجربهٔ شخصی را از اثباتِ اثرِ پزشکی یا درمانی متمایز کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-living-12",
+      "category": "living-quran-hadith",
+      "title": "قرآن و حدیث در تجربهٔ مهاجرت و حفظِ پیوندِ زبانی",
+      "titleAr": "القرآن والحديث في تجربة الهجرة وحفظ الصلة اللغوية",
+      "titleEn": "Qur’an and Hadith in Migration and the Maintenance of Linguistic Belonging",
+      "question": "یک جامعهٔ مهاجر چگونه از تلاوت، ترجمه یا روایت برای پیوندِ میان‌نسلی و زبانی بهره می‌گیرد؟",
+      "approach": "یک جامعه و نسل‌بندیِ روشن را با مصاحبه‌های رضایت‌مندانه بررسی کنید؛ تجربهٔ افراد را نمایندهٔ همهٔ مهاجران ندانید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-historyling-01",
+      "category": "historical-linguistics",
+      "title": "واژگانِ هم‌ریشهٔ سامی در قرآن: اشتراکِ زبانی یا مسیرِ وام‌گیری؟",
+      "titleAr": "الألفاظ السامية المشتركة في القرآن: قرابة لغوية أم اقتراض؟",
+      "titleEn": "Shared Semitic Vocabulary in the Qur’an: Cognacy or Borrowing?",
+      "question": "برای چند واژهٔ قرآنیِ منتخب، شواهدِ زبان‌های سامی چه چیزی دربارهٔ خویشاوندیِ واژگانی یا احتمالِ وام‌گیری نشان می‌دهد؟",
+      "approach": "ریشه‌ها را در فرهنگ‌های تخصصی و پیکره‌های تاریخ‌دار مقابله کنید؛ شباهتِ صوری را به‌تنهایی شاهدِ وام‌گیری ندانید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-historyling-02",
+      "category": "historical-linguistics",
+      "title": "تحولِ معناییِ یک ریشهٔ قرآنی در متونِ عربیِ آغازین",
+      "titleAr": "التطور الدلالي لجذر قرآني في النصوص العربية المبكرة",
+      "titleEn": "Semantic Change in a Qur’anic Root across Early Arabic Texts",
+      "question": "کاربردهای یک ریشهٔ منتخب در قرآن و متن‌های عربیِ آغازین چه پیوستگی‌ها یا تفاوت‌هایی دارند؟",
+      "approach": "دامنهٔ متنی و تاریخِ منابع را محدود و روشن کنید؛ کاربردِ پساقرآنی را از معنای احتمالیِ زمانِ نزول جداگانه بسنجید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-historyling-03",
+      "category": "historical-linguistics",
+      "title": "کتیبه‌های عربستان و حدودِ استناد به واژگانِ دینیِ پیشااسلامی",
+      "titleAr": "نقوش الجزيرة العربية وحدود الاستدلال بالمفردات الدينية قبل الإسلام",
+      "titleEn": "Arabian Inscriptions and the Limits of Evidence for Pre-Islamic Religious Vocabulary",
+      "question": "کتیبه‌های تاریخ‌دار چه شواهدی برای فهمِ چند واژهٔ دینیِ قرآنی فراهم می‌کنند و کجا داده کافی نیست؟",
+      "approach": "چند کتیبهٔ منتشرشده و خوانشِ ویرایش‌شده را برگزینید؛ قرائتِ کتیبه، ترجمه و تفسیرِ پژوهشگر را تفکیک کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-historyling-04",
+      "category": "historical-linguistics",
+      "title": "فرهنگ‌های لغویِ کهن و تاریخِ نقلِ معنا برای واژه‌های قرآن",
+      "titleAr": "المعاجم القديمة وتاريخ نقل المعنى للمفردات القرآنية",
+      "titleEn": "Classical Lexicons and the Transmission of Qur’anic Word Meanings",
+      "question": "فرهنگ‌های کهن برای یک واژهٔ قرآنی چه اقوالی نقل می‌کنند و این اقوال از چه راه‌هایی به تفسیرها می‌رسند؟",
+      "approach": "سه مدخلِ لغوی را در فرهنگ‌های تاریخ‌دار و دو تفسیر دنبال کنید؛ نقلِ متأخر را بی‌واسطه به زبانِ پیشاقرآنی نسبت ندهید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-historyling-05",
+      "category": "historical-linguistics",
+      "title": "ریشه‌شناسی و مغالطهٔ انتقالِ معنای ریشه به کاربردِ قرآنی",
+      "titleAr": "الاشتقاق ومغالطة نقل معنى الجذر إلى الاستعمال القرآني",
+      "titleEn": "Etymology and the Fallacy of Transferring Root Meaning to Qur’anic Usage",
+      "question": "مفسران و زبان‌شناسان در چند نمونه چگونه از ریشه‌شناسی بهره می‌گیرند و چه شواهدی آن را محدود می‌کند؟",
+      "approach": "چهار نمونهٔ اختلافی را بررسی کنید؛ ساختِ واژه، کاربردِ سیاقی، شواهدِ تاریخی و نتیجهٔ تفسیری را جداگانه بنویسید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-historyling-06",
+      "category": "historical-linguistics",
+      "title": "دگرگونیِ معنا در ترجمه‌های تاریخ‌دارِ یک اصطلاحِ قرآنی",
+      "titleAr": "تحول الدلالة في الترجمات المؤرخة لمصطلح قرآني مختار",
+      "titleEn": "Semantic Change across Dated Translations of a Qur’anic Term",
+      "question": "ترجمه‌های تاریخ‌دارِ یک اصطلاح در دوره‌های متفاوت چه تغییرهایی در برابرنهاد و توضیحِ معنایی نشان می‌دهند؟",
+      "approach": "چند ترجمهٔ دارای تاریخ و مقدمهٔ معتبر را محدود کنید؛ تحولِ زبانِ مقصد را از تحولِ فهمِ تفسیری جدا بسنجید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-psychology-01",
+      "category": "human-psychology",
+      "title": "ارزیابیِ اخلاقیِ کنش و انگیزه در روایت‌های قرآنی",
+      "titleAr": "تقييم الفعل والدافع في القصص القرآني",
+      "titleEn": "Moral Evaluation of Action and Motive in Qur’anic Narratives",
+      "question": "راوی و گفت‌وگوهای شخصیت‌ها در یک قصه چه شواهدی برای نسبتِ انگیزه، انتخاب و پیامد عرضه می‌کنند؟",
+      "approach": "یک قصه و چند صحنهٔ محدود را با روایت‌شناسی و تفاسیرِ منتخب بررسی کنید؛ انگیزهٔ پنهان را بدون شاهد به شخصیت نسبت ندهید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-psychology-02",
+      "category": "human-psychology",
+      "title": "همدلی و مسئولیت در آیاتِ حمایت از آسیب‌پذیران",
+      "titleAr": "التعاطف والمسؤولية في الآيات المتعلقة برعاية المستضعفين",
+      "titleEn": "Empathy and Responsibility in Verses on Care for Vulnerable People",
+      "question": "آیاتِ منتخب چگونه از توصیفِ نیازمند به بیانِ مسئولیتِ فرد یا جمع می‌رسند؟",
+      "approach": "یک گروهِ واژگانی و چند آیه را به همراهِ تفسیرِ کهن و معاصر مقایسه کنید؛ مفهومِ جدیدِ همدلی را معادلِ مستقیمِ اصطلاحِ قرآنی نگیرید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-psychology-03",
+      "category": "human-psychology",
+      "title": "اندوه، امید و دعا در روایت‌های قرآنی",
+      "titleAr": "الحزن والرجاء والدعاء في القصص القرآني",
+      "titleEn": "Grief, Hope, and Prayer in Qur’anic Narratives",
+      "question": "گفتار و کنشِ شخصیت‌های یک روایت چگونه اندوه و امید را بازنمایی می‌کند؟",
+      "approach": "یک روایتِ محدود را با توجه به واژگان، توالیِ رخداد و تفسیرهای منتخب تحلیل کنید؛ از تشخیص‌گذاریِ بالینی برای شخصیت‌ها بپرهیزید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-psychology-04",
+      "category": "human-psychology",
+      "title": "اختیار و مسئولیتِ اخلاقی در گفت‌وگوهای قرآنی",
+      "titleAr": "الاختيار والمسؤولية الأخلاقية في الحوارات القرآنية",
+      "titleEn": "Agency and Moral Responsibility in Qur’anic Dialogues",
+      "question": "شخصیت‌ها چگونه انتخابِ خود را توجیه می‌کنند و متن چه نسبتی میان اختیار و پیامد برقرار می‌سازد؟",
+      "approach": "چند گفت‌وگوی هم‌موضوع را برگزینید؛ افعالِ ارادی و قیدهای گفتار را با دیدگاه‌های تفسیریِ متفاوت مقابله کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-psychology-05",
+      "category": "human-psychology",
+      "title": "یادآوری و فراموشی در زبانِ قرآن و تجربهٔ عبادی",
+      "titleAr": "الذكر والنسيان في لغة القرآن والتجربة التعبدية",
+      "titleEn": "Remembrance and Forgetting in Qur’anic Language and Devotional Experience",
+      "question": "کاربردهای «ذکر» و «نسیان» در سیاق‌های منتخب چه تفاوتی دارند و کاربرانِ یک آیین آن‌ها را چگونه تجربه می‌کنند؟",
+      "approach": "بخشِ زبانیِ متن را جدا از مطالعهٔ میدانی انجام دهید؛ در بخشِ میدانی، جامعه و شیوهٔ گردآوریِ تجربه را دقیق محدود کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-psychology-06",
+      "category": "human-psychology",
+      "title": "تاب‌آوری و شبکهٔ حمایت در قصه‌های قرآنی",
+      "titleAr": "الصمود وشبكات الدعم في القصص القرآني",
+      "titleEn": "Resilience and Support Networks in Qur’anic Narratives",
+      "question": "در یک قصهٔ منتخب، چه روابط و کنش‌هایی به پایداریِ شخصیت‌ها کمک می‌کنند و متن چگونه آن‌ها را ارزیابی می‌کند؟",
+      "approach": "مفهومِ تاب‌آوری را عملیاتی و محدود تعریف کنید؛ شواهدِ خودِ روایت را با تفسیرها بسنجید و نتیجه را توصیهٔ درمانی جلوه ندهید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-hadith-01",
+      "category": "hadith",
+      "title": "اختلافِ نسخه‌های یک حدیث و اثرِ آن بر فهمِ متن",
+      "titleAr": "اختلاف روايات الحديث الواحد وأثره في فهم المتن",
+      "titleEn": "Textual Variants of a Hadith and Their Interpretive Consequences",
+      "question": "اختلافِ لفظیِ یک حدیث در منابعِ منتخب چه اثری بر فهمِ عبارت و شرحِ محدثان دارد؟",
+      "approach": "یک حدیث و چند طریق یا نسخه را با ارجاعِ دقیق گرد آورید؛ تصحیف، اختصار و نقل به معنا را از اختلافِ محتوایی جدا کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-hadith-02",
+      "category": "hadith",
+      "title": "نقدِ متنِ حدیث در روایت‌های منقول از عایشه",
+      "titleAr": "نقد المتن في مرويات عائشة",
+      "titleEn": "Matn Criticism in Reports Transmitted by ʿĀʾishah",
+      "question": "در نمونه‌ای محدود، عایشه چه قرائنِ متنی یا تاریخی برای نقدِ روایت به کار می‌گیرد؟",
+      "approach": "چند گزارشِ مستند را با منابعِ حدیثی و شرح‌های معتبر بررسی کنید؛ داوریِ متأخر را به راویِ نخستین نسبت ندهید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-hadith-03",
+      "category": "hadith",
+      "title": "زمینهٔ تاریخی و فهمِ حدیث در یک بابِ اخلاقی",
+      "titleAr": "السياق التاريخي وفهم الحديث في باب أخلاقي مختار",
+      "titleEn": "Historical Context and the Interpretation of Hadith in a Selected Ethical Chapter",
+      "question": "گزارش‌های زمینه‌ای چگونه در شرحِ یک حدیثِ اخلاقی اثر می‌گذارند و کدام بخش از بازسازی محل اختلاف است؟",
+      "approach": "یک بابِ محدود و شرح‌های متفاوت را انتخاب کنید؛ سند، متن، گزارشِ تاریخی و برداشتِ شارح را جداگانه ارزیابی کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-hadith-04",
+      "category": "hadith",
+      "title": "روایت‌های تفسیری و نقشِ آن‌ها در فهمِ یک آیه",
+      "titleAr": "الروايات التفسيرية ودورها في فهم آية مختارة",
+      "titleEn": "Exegetical Hadith and the Interpretation of a Selected Verse",
+      "question": "مفسران در تفسیرِ یک آیه به کدام روایت‌ها تکیه می‌کنند و ارزیابیِ حدیثیِ آن‌ها چه تفاوت‌هایی دارد؟",
+      "approach": "یک آیه و مجموعه‌ای کوچک از روایاتِ ذیلِ آن را در منابعِ حدیث و تفسیر مقابله کنید؛ اعتبارِ سند را از دلالتِ متن جدا بنویسید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-hadith-05",
+      "category": "hadith",
+      "title": "تاریخِ تدوین و تبویبِ روایات در دو مجموعهٔ حدیثی",
+      "titleAr": "تاريخ تدوين الروايات وتبويبها في مجموعتين حديثيتين",
+      "titleEn": "Compilation and Chaptering in Two Hadith Collections",
+      "question": "ترتیبِ باب‌ها و گزینشِ روایت در دو مجموعهٔ هم‌موضوع چه تفاوتی در صورت‌بندیِ مسئله پدید می‌آورد؟",
+      "approach": "دو کتابِ مشخص و یک موضوع را محدود کنید؛ تاریخِ تألیف، عنوانِ باب، جایگاهِ روایت و معیارِ مؤلف را با شواهدِ مقدمه و متن بررسی کنید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-hadith-06",
+      "category": "hadith",
+      "title": "انتسابِ جمله‌های مشهور به پیامبر: بررسیِ یک نمونهٔ رایج",
+      "titleAr": "نسبة الأقوال المشهورة إلى النبي: دراسة مقولة متداولة",
+      "titleEn": "Attributing Popular Sayings to the Prophet: A Case Study",
+      "question": "یک جملهٔ رایج در رسانه‌ها از چه زمانی و در کدام منابع به پیامبر نسبت داده شده است؟",
+      "approach": "صورت‌های لفظیِ جمله را در منابعِ قدیم و پایگاه‌های معتبر جست‌وجو کنید؛ نیافتنِ یک عبارت را به‌تنهایی دلیلِ جعل ندانید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-hadith-07",
+      "category": "hadith",
+      "title": "جایگاهِ حدیث در استدلالِ مفسران دربارهٔ آیاتِ خانواده",
+      "titleAr": "مكانة الحديث في استدلال المفسرين حول آيات الأسرة",
+      "titleEn": "The Role of Hadith in Exegetes’ Reasoning on Family Verses",
+      "question": "مفسرانِ منتخب برای تفسیرِ یک آیهٔ خانواده از حدیث به‌عنوانِ شاهد، توضیح یا قرینهٔ ترجیح چگونه استفاده می‌کنند؟",
+      "approach": "یک آیه و دو تفسیر از دو دوره یا سنتِ علمی را انتخاب کنید؛ نقلِ روایت و نقشِ استدلالیِ آن را با ارزیابیِ حدیثیِ مستقل بسنجید.",
+      "sourceSet": "journal-informed-curation"
+    },
+    {
+      "id": "add-hadith-08",
+      "category": "hadith",
+      "title": "تفاوتِ رویکردِ جرح و تعدیل در نقدِ یک راویِ اثرگذار",
+      "titleAr": "اختلاف مناهج الجرح والتعديل في نقد راوٍ مؤثر",
+      "titleEn": "Differences in Jarḥ wa-Taʿdīl Approaches to a Key Transmitter",
+      "question": "ناقدانِ حدیث دربارهٔ یک راویِ اثرگذار چه داوری‌های متفاوتی دارند و اختلافِ اصطلاحی چگونه باید فهمیده شود؟",
+      "approach": "یک راوی و بازهٔ زمانیِ محدود را در چند منبعِ رجالی بررسی کنید؛ عبارتِ ناقد، تاریخِ داوری و اثرِ آن بر یک روایت را جدا ثبت کنید.",
+      "sourceSet": "journal-informed-curation"
     }
   ],
   "todayTopics": [
@@ -1741,6 +2441,56 @@
         "بقره ۲:۲۶۰",
         "انعام ۶:۷۶–۷۹"
       ]
+    }
+  ],
+  "researchSources": [
+    {
+      "language": "فارسی",
+      "title": "مطالعات قرآن و حدیث",
+      "publisher": "دانشگاه امام صادق",
+      "url": "https://qhs.isu.ac.ir/"
+    },
+    {
+      "language": "فارسی",
+      "title": "مطالعات و تحقیقات حدیثی",
+      "publisher": "دانشگاه قرآن و حدیث",
+      "url": "https://hsr.qhu.ac.ir/"
+    },
+    {
+      "language": "فارسی",
+      "title": "جستارهای ثقلین",
+      "publisher": "دانشگاه تربیت مدرس",
+      "url": "https://qhts.modares.ac.ir/"
+    },
+    {
+      "language": "العربية",
+      "title": "مجلة جامعة القرآن الكريم والعلوم الإسلامية",
+      "publisher": "جامعة القرآن الكريم والعلوم الإسلامية",
+      "url": "https://journals.uqs-ye.info/"
+    },
+    {
+      "language": "العربية",
+      "title": "منصة ASJP للمجلات العلمية",
+      "publisher": "بوابة الدوريات العلمية الجزائرية",
+      "url": "https://asjp.cerist.dz/"
+    },
+    {
+      "language": "العربية · English",
+      "title": "Journal of Qur’anic Studies",
+      "publisher": "Edinburgh University Press · تنشر بالعربية والإنجليزية",
+      "url": "https://www.euppublishing.com/journal/jqs"
+    },
+    {
+      "language": "English",
+      "title": "Journal of Qur’an and Hadith Studies",
+      "publisher": "UIN Syarif Hidayatullah Jakarta",
+      "url": "https://journal.uinjkt.ac.id/index.php/journal-of-quran-and-hadith"
+    },
+    {
+      "language": "English · العربية",
+      "title": "QURANICA: International Journal of Quranic Research",
+      "publisher": "Universiti Malaya",
+      "url": "https://ejournal.um.edu.my/index.php/quranica"
     }
   ]
 }

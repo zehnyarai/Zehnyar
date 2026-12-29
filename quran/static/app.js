@@ -22,7 +22,7 @@ const TOPIC_PROPOSALS_KEY = "quran-pazhuheh-topic-proposals-v1";
 const ADMIN_TOKEN_KEY = "zehnyar-admin-token-session";
 const REMOTE_RESEARCH_API = "https://zehnyar-research-api.onrender.com";
 const PAGE_SIZE = 12;
-const RESEARCH_BANK_PAGE_SIZE = 24;
+const RESEARCH_BANK_PAGE_SIZE = 8;
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -144,7 +144,7 @@ function saveFieldNote(input) {
   state.fieldNotes[key] = input.value.slice(0, 3000);
   localStorage.setItem(FIELD_NOTES_KEY, JSON.stringify(state.fieldNotes));
   const status = input.parentElement.querySelector(".field-note-status");
-  if (status) status.textContent = "ذخیره شد؛ فقط روی همین دستگاه.";
+  if (status) status.textContent = "یادداشت فقط روی همین دستگاه ذخیره شد.";
 }
 
 function loadVerseProposals() {
@@ -297,7 +297,7 @@ async function loadVerseStudies(manifestResponse) {
   if (manifest.verses) return manifest.verses;
   const shards = await Promise.all((manifest.shards || []).map(async (path) => {
     const response = await fetch(path);
-    if (!response.ok) throw new Error("پیکرهٔ محلی یا فهرست پژوهش در دسترس نیست.");
+    if (!response.ok) throw new Error("متنِ قرآن یا فهرستِ پژوهش در دسترس نیست؛ دوباره تلاش کنید.");
     return response.json();
   }));
   const verses = {};
@@ -310,7 +310,7 @@ async function loadData() {
     fetch(CORPUS_URL), fetch(LEXICON_URL), fetch(STORY_INDEX_URL), fetch(STORY_DOSSIERS_URL), fetch(TOPIC_CATALOG_URL), fetch(RESEARCH_TOPIC_BANK_URL), fetch(TAFSIR_SOURCES_URL), fetch(TAFSIR_CATALOG_URL), fetch(VERSE_STUDIES_URL), fetch(SURAH_DOSSIERS_URL),
   ]);
   if (!corpusResponse.ok || !lexiconResponse.ok || !storyResponse.ok || !storyDossiersResponse.ok || !catalogResponse.ok || !topicBankResponse.ok || !tafsirRegistryResponse.ok || !tafsirCatalogResponse.ok || !studiesResponse.ok || !surahDossiersResponse.ok) {
-    throw new Error("پیکرهٔ محلی یا فهرست پژوهش در دسترس نیست.");
+    throw new Error("متنِ قرآن یا فهرستِ پژوهش در دسترس نیست؛ دوباره تلاش کنید.");
   }
   const corpus = await corpusResponse.json();
   state.lexicon = await lexiconResponse.json();
@@ -407,6 +407,25 @@ function renderResearchDesignPrompts() {
   host.innerHTML = prompts.map((prompt, index) => `<article><span>${faNumber(index + 1)}</span><p>${escapeHTML(prompt)}</p></article>`).join("");
 }
 
+function renderResearchBankSources() {
+  const host = $("#research-bank-source-list");
+  if (!host) return;
+  const sources = state.researchTopicBank?.researchSources || [];
+  const groups = new Map();
+  for (const source of sources) {
+    const language = source.language || "سایر منابع";
+    if (!groups.has(language)) groups.set(language, []);
+    groups.get(language).push(source);
+  }
+  host.innerHTML = [...groups.entries()].map(([language, items]) => `<section class="research-source-group"><h4>${escapeHTML(language)}</h4><ul>${items.map((source) => {
+    const url = String(source.url || "");
+    const safeUrl = /^https:\/\/[a-z0-9.-]+(?:\/|$)/i.test(url) ? url : "";
+    const title = escapeHTML(source.title || "نشریهٔ پژوهشی");
+    const link = safeUrl ? `<a href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener noreferrer">${title} ↗</a>` : `<b>${title}</b>`;
+    return `<li>${link}${source.publisher ? `<small>${escapeHTML(source.publisher)}</small>` : ""}</li>`;
+  }).join("")}</ul></section>`).join("");
+}
+
 function renderResearchTopicBank() {
   const bank = state.researchTopicBank;
   const list = $("#research-topic-list");
@@ -416,7 +435,7 @@ function renderResearchTopicBank() {
   if ((bank.todayTopics || []).length) categories.push({ id: "current", title: `مسائلِ امروز · ${faNumber(bank.todayTopics.length)}` });
   if (state.communityTopicProposals.length) categories.push({ id: "community", title: "پیشنهادهای تأییدشدهٔ کاربران" });
   const selectedCategory = state.researchTopicCategory;
-  categorySelect.innerHTML = '<option value="all">همهٔ مسیرها</option>' + categories.map((category) => `<option value="${escapeHTML(category.id)}">${escapeHTML(category.title)}</option>`).join("");
+  categorySelect.innerHTML = '<option value="all">همهٔ محورها</option>' + categories.map((category) => `<option value="${escapeHTML(category.id)}">${escapeHTML(category.title)}</option>`).join("");
   state.researchTopicCategory = categories.some((category) => category.id === selectedCategory) || selectedCategory === "all" ? selectedCategory : "all";
   categorySelect.value = state.researchTopicCategory;
   const query = normalize(state.researchTopicSearch);
@@ -424,20 +443,21 @@ function renderResearchTopicBank() {
   const allTopics = researchBankTopics();
   const filtered = allTopics.filter((topic) => {
     if (state.researchTopicCategory !== "all" && topic.category !== state.researchTopicCategory) return false;
-    const haystack = normalize(`${topic.title} ${topic.question} ${topic.approach} ${topic.theme || ""} ${(topic.anchors || []).join(" ")} ${categoryById.get(topic.category) || ""}`);
-    return !query || haystack.includes(query);
+    const searchableText = [topic.title, topic.titleAr, topic.titleEn, topic.question, topic.approach, topic.theme, ...(topic.keywords || []), ...(topic.anchors || []), categoryById.get(topic.category)].filter(Boolean).join(" ");
+    return !query || normalize(searchableText).includes(query);
   });
   const coreCount = (bank.topics || []).length;
   const currentCount = (bank.todayTopics || []).length;
-  $("#research-topic-count").textContent = `${faNumber(filtered.length)} نتیجه از ${faNumber(allTopics.length)} مسیر · ${faNumber(coreCount)} عنوان در ${faNumber((bank.categories || []).length)} محور و ${faNumber(currentCount)} مسئلهٔ روز`;
+  $("#research-topic-count").textContent = `${faNumber(filtered.length)} عنوانِ منطبق · ${faNumber(coreCount)} عنوان در ${faNumber((bank.categories || []).length)} محور${currentCount ? ` · ${faNumber(currentCount)} پرسشِ امروز` : ""}`;
   const totalBadge = $("#research-bank-total");
-  if (totalBadge) totalBadge.textContent = `${faNumber(allTopics.length)} مسیرِ باز`;
+  if (totalBadge) totalBadge.textContent = `${faNumber(coreCount)} عنوان پژوهشی`;
   const homeCount = $("#research-bank-shortcut-count");
-  if (homeCount) homeCount.textContent = `${faNumber(coreCount)} عنوان + ${faNumber(currentCount)} مسئلهٔ روز`;
+  if (homeCount) homeCount.textContent = `${faNumber(coreCount)} عنوان · ${faNumber((bank.categories || []).length)} محور`;
   renderResearchDesignPrompts();
+  renderResearchBankSources();
   const loadMore = $("#research-topic-load-more");
   if (!filtered.length) {
-    list.innerHTML = '<div class="empty-state"><b>موضوعی با این عبارت پیدا نشد.</b><span>عبارتِ کوتاه‌تری بنویسید یا مسیرِ دیگری را انتخاب کنید.</span></div>';
+    list.innerHTML = '<div class="empty-state"><b>موضوعی با این عبارت پیدا نشد.</b><span>عبارتِ کوتاه‌تری را به فارسی، عربی یا انگلیسی امتحان کنید.</span></div>';
     if (loadMore) loadMore.hidden = true;
     return;
   }
@@ -448,8 +468,9 @@ function renderResearchTopicBank() {
     const number = sourceIndex >= 0 ? faNumber(sourceIndex + 1) : isToday ? "امروز" : "کاربر";
     const category = isToday ? topic.theme : categoryById.get(topic.category) || "پیشنهادِ تأییدشده";
     const anchors = (topic.anchors || []).length ? `<p class="research-topic-anchors"><b>سرنخِ متنی برای آغاز</b>${topic.anchors.map(escapeHTML).join(" · ")}</p>` : "";
+    const alternateTitles = topic.titleAr || topic.titleEn ? `<div class="research-topic-alternate-titles">${topic.titleAr ? `<p lang="ar" dir="rtl"><b>العربية</b>${escapeHTML(topic.titleAr)}</p>` : ""}${topic.titleEn ? `<p lang="en" dir="ltr"><b>English</b>${escapeHTML(topic.titleEn)}</p>` : ""}</div>` : "";
     const cardClass = `research-topic-card${isToday ? " is-today" : topic.sourceType === "community" ? " is-community" : ""}`;
-    return `<article class="${cardClass}"><header><span class="research-topic-number">${number}</span><span class="research-topic-category">${escapeHTML(category)}</span></header><h3>${escapeHTML(topic.title)}</h3><p><b>${isToday ? "پرسشِ مسئلهٔ امروز" : "پرسشِ آغازین"}</b>${escapeHTML(topic.question || "پیشنهادِ تأییدشدهٔ کاربر؛ آن را به پرسشی محدود و آزمون‌پذیر تبدیل کنید.")}</p><p><b>راهِ پژوهش</b>${escapeHTML(topic.approach || "پیشینه، پیکره، روش و شاهدِ رقیب را پیش از نتیجه‌گیری روشن کنید.")}</p>${anchors}<button type="button" data-topic-suggestion="${escapeHTML(topic.id)}">شروع با این ایده</button></article>`;
+    return `<article class="${cardClass}"><header><span class="research-topic-number">${number}</span><span class="research-topic-category">${escapeHTML(category)}</span></header><h3>${escapeHTML(topic.title)}</h3><details class="research-topic-details"><summary>پرسش و مسیرِ پژوهش</summary><div>${alternateTitles}<p><b>${isToday ? "پرسشِ مسئلهٔ امروز" : "پرسشِ آغازین"}</b>${escapeHTML(topic.question || "پیشنهادِ تأییدشدهٔ کاربر؛ آن را به پرسشی محدود و آزمون‌پذیر تبدیل کنید.")}</p><p><b>راهِ پژوهش</b>${escapeHTML(topic.approach || "پیشینه، روش و شاهدِ رقیب را پیش از نتیجه‌گیری روشن کنید.")}</p>${anchors}</div></details><button type="button" data-topic-suggestion="${escapeHTML(topic.id)}">شروع با این ایده</button></article>`;
   }).join("");
   if (loadMore) {
     const remaining = filtered.length - visible.length;
@@ -462,11 +483,11 @@ function renderLocalTopicSubmissions() {
   const host = $("#local-topic-submissions");
   if (!host) return;
   if (!state.topicProposalQueue.length) {
-    host.innerHTML = '<p>هنوز پیشنهادی روی این دستگاه ذخیره نشده است.</p>';
+    host.innerHTML = '<p>هنوز پیشنهادی ثبت نکرده‌اید.</p>';
     return;
   }
   host.innerHTML = state.topicProposalQueue.slice(0, 10).map((proposal) => {
-    const status = proposal.status === "pending" ? "برای بازبینی آنلاین ثبت شده" : "روی این دستگاه ذخیره شده؛ ارسالِ سروری در انتظار اتصال است";
+    const status = proposal.status === "pending" ? "برای بازبینی ثبت شده" : "در انتظار ارسال برای بازبینی";
     return `<article class="local-topic-submission"><small>${escapeHTML(new Date(proposal.submittedAt).toLocaleString("fa-IR"))} · ${escapeHTML(status)}</small><ol>${proposal.topics.map((topic) => `<li>${escapeHTML(topic)}</li>`).join("")}</ol></article>`;
   }).join("");
 }
@@ -537,7 +558,7 @@ async function transmitTopicSubmission(submission) {
     body: JSON.stringify({ submission_id: submission.id, topics: submission.topics }),
   });
   const payload = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(payload.detail || "ارسالِ سروری انجام نشد.");
+  if (!response.ok) throw new Error("ارسالِ پیشنهاد برای بازبینی انجام نشد.");
   submission.status = "pending";
   submission.serverId = payload.id;
   submission.syncedAt = new Date().toISOString();
@@ -615,7 +636,7 @@ async function submitResearchTopicProposals(event) {
     return;
   }
   if (topics.some((topic) => topic.length < 12 || topic.length > 500)) {
-    status.textContent = "هر موضوع باید دست‌کم ۱۲ و حداکثر ۵۰۰ نویسه داشته باشد.";
+    status.textContent = "هر موضوع باید دست‌کم ۱۲ و حداکثر ۵۰۰ حرف داشته باشد.";
     status.dataset.status = "rejected";
     return;
   }
@@ -639,12 +660,12 @@ async function submitResearchTopicProposals(event) {
   storeTopicSubmissionLocally(submission);
   form.reset();
   status.dataset.status = "accepted";
-  status.textContent = "روی این دستگاه ذخیره شد؛ در حال تلاش برای ثبتِ آنلاین…";
+  status.textContent = "پیشنهاد ثبت شد؛ در حال فرستادن برای بازبینی…";
   try {
     const payload = await transmitTopicSubmission(submission);
     status.textContent = payload.message || "سه موضوع برای بازبینی ثبت شد.";
   } catch {
-    status.textContent = "پیشنهادها روی همین دستگاه ثبت شدند؛ اگر سرور در دسترس نباشد، ارسال دوباره هنگامِ اتصال تلاش می‌شود.";
+    status.textContent = "ارتباط برقرار نشد؛ پیشنهادها پس از وصل‌شدن دوباره برای بازبینی فرستاده می‌شوند.";
   }
 }
 
@@ -934,7 +955,7 @@ async function buildNetworkGraphProgressively() {
     if (progress === total || progress - reported >= 384) {
       const status = $("#network-status");
       if (status && state.screen === "network") {
-        status.textContent = `ساختِ نقشهٔ هم‌آیی · ${faNumber(progress)} از ${faNumber(total)} آیه`;
+        status.textContent = "در حال بررسی آیه‌ها برای یافتن واژه‌های هم‌نشین…";
       }
       reported = progress;
     }
@@ -959,8 +980,8 @@ function networkBranchFromEdge(edge, rootNode, graph, customRoot = null) {
       evidence: [{
         type: hints.length ? "suggested" : "collocation",
         label: `${rootNode.title} [${rootTerms.map((term) => term.label).join("، ")}] ↔ ${neighbor.title} [${neighborTerms.map((term) => term.label).join("، ")}]`,
-        source: customRoot ? `${evidence.source || "متن عربی"} · هم‌آیی در یک آیه` : "متن عربی · هم‌آیی در یک آیه",
-        origin: hints.length ? `هم‌آییِ مشاهده‌شده؛ سرنخ واژه‌نامه‌ای: ${hints.join("؛ ")}` : "هم‌آییِ مشاهده‌شده در یک آیه",
+        source: customRoot ? `${evidence.source || "متن عربی"} · هم‌نشینی در یک آیه` : "متن عربی · هم‌نشینی در یک آیه",
+        origin: hints.length ? `هم‌نشینیِ مشاهده‌شده؛ سرنخ واژه‌نامه: ${hints.join("؛ ")}` : "هم‌نشینیِ مشاهده‌شده در یک آیه",
       }],
       type: hints.length ? "suggested" : "collocation",
       score: edge.weight,
@@ -973,7 +994,7 @@ function networkBranchFromEdge(edge, rootNode, graph, customRoot = null) {
     rawTerm: neighbor.title,
     kind: hints.length ? "suggested" : "collocation",
     type: hints.length ? "suggested" : "collocation",
-    origin: hints.length ? `هم‌آیی در یک آیه؛ سرنخ واژه‌نامه‌ای: ${hints.join("؛ ")}` : "هم‌آیی واژگانی در یک آیه",
+    origin: hints.length ? `هم‌نشینی در یک آیه؛ سرنخ واژه‌نامه: ${hints.join("؛ ")}` : "هم‌نشینی واژگانی در یک آیه",
     dictionaryHints: hints,
     edge,
     metrics: edge.metrics,
@@ -1075,19 +1096,19 @@ function openNetwork(query = "صبر", shouldNavigate = true) {
   const cleaned = String(query || "").trim();
   const status = $("#network-status");
   if (!cleaned) {
-    if (status) status.textContent = "یک گره یا واژه برای ساخت نقشه وارد کنید.";
+    if (status) status.textContent = "یک واژه یا مفهوم برای بررسی وارد کنید.";
     return;
   }
   if (!state.corpus.length) {
     state.network = { query: cleaned };
-    if (status) status.textContent = "پیکره در حال بارگیری است؛ نقشه پس از آماده‌شدن داده‌ها باز می‌شود.";
+    if (status) status.textContent = "متن قرآن در حال آماده‌شدن است؛ کمی بعد دوباره تلاش کنید.";
     if (shouldNavigate) navigate("network");
     else showScreen("network");
     return;
   }
   if (!state.networkGraph) {
     state.network = { query: cleaned };
-    if (status) status.textContent = "در حال ساخت شبکهٔ هم‌آیی از پیکرهٔ محلی و واژه‌نامه…";
+    if (status) status.textContent = "در حال آماده‌کردنِ پیوندهای واژگانی…";
     if (shouldNavigate) navigate("network");
     else showScreen("network");
     if (!state.networkGraphLoading) {
@@ -1100,7 +1121,7 @@ function openNetwork(query = "صبر", shouldNavigate = true) {
         } catch (error) {
           state.networkGraphLoading = false;
           const networkStatus = $("#network-status");
-          if (networkStatus) networkStatus.textContent = error.message || "ساخت شبکهٔ هم‌آیی ناموفق بود.";
+          if (networkStatus) networkStatus.textContent = "نمایشِ هم‌نشینی‌های واژگانی آماده نشد. دوباره تلاش کنید.";
         }
       }, 25);
     }
@@ -1122,10 +1143,10 @@ function currentNetworkMatches() {
 function networkVerseCard(match) {
   const evidence = match.evidence || [];
   const chips = evidence.slice(0, 4).map((item) => {
-    const relation = item.type === "suggested" ? "هم‌آیی + سرنخ واژه‌نامه‌ای" : "هم‌آیی در یک آیه";
+    const relation = item.type === "suggested" ? "هم‌نشینی و پیوندِ واژگانی" : "هم‌نشینی در یک آیه";
     return `<span class="network-evidence-chip ${item.type === "suggested" ? "strategic" : "direct"}">${relation}: ${escapeHTML(item.label)} · ${escapeHTML(item.source)}</span>`;
   }).join("");
-  const extra = evidence.length > 4 ? `<span class="network-evidence-chip">+${faNumber(evidence.length - 4)} یال دیگر</span>` : "";
+  const extra = evidence.length > 4 ? `<span class="network-evidence-chip">+${faNumber(evidence.length - 4)} پیوند دیگر</span>` : "";
   return `<button class="network-verse-node" type="button" data-network-verse="${escapeHTML(match.id)}">
     <span class="network-verse-node-head"><bdi dir="ltr">${escapeHTML(faNumber(match.surah))}:${escapeHTML(faNumber(match.ayah))}</bdi><i>${escapeHTML(match.revelation)}</i></span>
     <span class="network-verse-arabic" lang="ar" dir="rtl">${escapeHTML(compactSourceText(match.arabic, 175))}</span>
@@ -1179,13 +1200,13 @@ function renderNetworkResults() {
   state.network.visibleGroups = [...groups.values()].sort((a, b) => a.surah - b.surah);
   const metrics = networkMetrics(matches);
   const branch = state.network.branches.find((item) => item.id === state.network.selectedBranch);
-  const selectedLabel = branch ? `هم‌آیی با «${branch.label}»` : `هم‌آیی‌های «${state.network.title}»`;
+  const selectedLabel = branch ? `هم‌نشینی با «${branch.label}»` : `هم‌نشینی‌های «${state.network.title}»`;
   $("#network-results-description").textContent = matches.length
-    ? `${faNumber(metrics.verses)} آیهٔ شاهد در ${faNumber(metrics.surahs)} سوره · ${faNumber(metrics.makki)} مکی و ${faNumber(metrics.madani)} مدنی؛ مسیرِ فعال: ${selectedLabel}. هر آیه برای هر زوج مفهوم یک‌بار شمرده می‌شود.`
-    : `برای ${selectedLabel} در واژه‌نامهٔ محلی هم‌آییِ هم‌آیه‌ای پیدا نشد؛ این محدودیت پوشش است، نه اثباتِ نبودِ رابطه.`;
+    ? `${faNumber(metrics.verses)} آیهٔ هم‌شاهد در ${faNumber(metrics.surahs)} سوره · ${selectedLabel}.`
+    : `برای ${selectedLabel} آیهٔ هم‌شاهدی پیدا نشد؛ مفهومِ دیگری را هم امتحان کنید.`;
   const container = $("#network-results");
   if (!state.network.visibleGroups.length) {
-    container.innerHTML = `<div class="network-empty"><b>شاهدِ هم‌آیی پیدا نشد.</b><span>گرهٔ دیگری را امتحان کنید؛ نبودِ یال در این نمای واژه‌نامه‌ای، نبودِ پیوند معنایی را ثابت نمی‌کند.</span></div>`;
+    container.innerHTML = `<div class="network-empty"><b>آیهٔ هم‌نشینی پیدا نشد.</b><span>واژهٔ دیگری را امتحان کنید؛ نبودِ شاهد در این مسیر، نبودِ پیوندِ معنایی را ثابت نمی‌کند.</span></div>`;
     return;
   }
   container.innerHTML = state.network.visibleGroups.map((group, index) => `<details class="network-surah-cluster" data-network-surah="${group.surah}" ${index === 0 ? "open" : ""}>
@@ -1220,57 +1241,52 @@ function networkSvgMap(network) {
     const point = positions.get(branch.id);
     const shortLabel = [...branch.label].length > 8 ? `${[...branch.label].slice(0, 8).join("")}…` : branch.label;
     const selected = network.selectedBranch === branch.id;
-    return `<g class="network-svg-node ${branch.kind === "suggested" ? "suggested" : ""} ${selected ? "selected" : ""}" data-network-branch="${escapeHTML(branch.id)}" role="button" tabindex="0" aria-label="${escapeHTML(branch.label)}، ${faNumber(branch.metrics.verses)} آیهٔ هم‌آیی" aria-pressed="${selected}">
-      <title>${escapeHTML(branch.label)} · ${faNumber(branch.metrics.verses)} آیهٔ شاهد · رتبهٔ بینابینی ${faNumber(branch.neighbor.betweennessRank)}</title>
+    return `<g class="network-svg-node ${branch.kind === "suggested" ? "suggested" : ""} ${selected ? "selected" : ""}" data-network-branch="${escapeHTML(branch.id)}" role="button" tabindex="0" aria-label="${escapeHTML(branch.label)}، ${faNumber(branch.metrics.verses)} آیهٔ هم‌نشینی" aria-pressed="${selected}">
+      <title>${escapeHTML(branch.label)} · ${faNumber(branch.metrics.verses)} آیهٔ شاهد</title>
       <circle cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="21"></circle>
       <text class="network-svg-label" x="${point.x.toFixed(1)}" y="${(point.y + 3).toFixed(1)}" text-anchor="middle" direction="rtl">${escapeHTML(shortLabel)}</text>
     </g>`;
   }).join("");
   const rootPressed = network.selectedBranch === "all";
-  return `<div class="network-radial-scroll"><svg class="network-radial-svg" viewBox="0 0 1000 700" role="group" aria-label="نقشهٔ شعاعیِ هم‌آیی‌ها">
+  return `<div class="network-radial-scroll"><svg class="network-radial-svg" viewBox="0 0 1000 700" role="group" aria-label="هم‌نشینی واژه‌ها در آیات">
     <g aria-hidden="true">${crossEdges}${rootEdges}</g>
-    <g class="network-svg-root ${rootPressed ? "selected" : ""}" data-network-branch="all" role="button" tabindex="0" aria-label="${escapeHTML(network.title)}، نمایش همهٔ هم‌آیی‌ها" aria-pressed="${rootPressed}">
-      <title>مرکزِ موقت: ${escapeHTML(network.title)}</title><circle cx="${centerX}" cy="${centerY}" r="42"></circle>
+    <g class="network-svg-root ${rootPressed ? "selected" : ""}" data-network-branch="all" role="button" tabindex="0" aria-label="${escapeHTML(network.title)}، نمایش همهٔ هم‌نشینی‌ها" aria-pressed="${rootPressed}">
+      <title>مفهومِ کانونی: ${escapeHTML(network.title)}</title><circle cx="${centerX}" cy="${centerY}" r="42"></circle>
       <text class="network-svg-root-label" x="${centerX}" y="${centerY + 4}" text-anchor="middle" direction="rtl">${escapeHTML([...network.title].slice(0, 12).join("") + ([...network.title].length > 12 ? "…" : ""))}</text>
     </g>
     <g>${nodes}</g>
-  </svg></div><p class="network-svg-caption">نمای شعاعیِ ${faNumber(visibleBranches.length)} همسایهٔ پُرشاهدتر از ${faNumber(network.branches.length)} همسایه؛ خط‌چین‌ها پیوندهای متقاطع‌اند. فهرست کاملِ گره‌ها پایین‌تر آمده است.</p>`;
+  </svg></div><p class="network-svg-caption">هم‌نشینی‌های هر واژه را در آیه‌های شاهد و فهرستِ پایین‌تر بررسی کنید.</p>`;
 }
 
 function renderNetwork() {
   if (!state.network) return;
   const network = state.network;
   const evidenceMetrics = networkMetrics(network.matches);
-  const graphMetrics = network.graphMetrics;
-  const rootNode = network.rootNode;
-  const crossPeriodEdges = network.branches.filter((branch) => branch.metrics.makki && branch.metrics.madani).length;
   const rootProfile = network.concept
-    ? `گرهٔ «${escapeHTML(network.title)}»: ${faNumber(network.branches.length)} همسایه، ${faNumber(evidenceMetrics.verses)} آیهٔ شاهد، ${faNumber(crossPeriodEdges)} یال با شاهد در هر دو دورهٔ مکی و مدنی؛ مرکزیت بینابینیِ نرمال‌شده ${faDecimal(rootNode.betweenness, 3)}، رتبهٔ ${faNumber(rootNode.betweennessRank)} از ${faNumber(graphMetrics.nodeCount)} و خوشه‌بندی محلی ${faDecimal(rootNode.localClustering, 2)}.`
-    : `این عبارت در واژه‌نامه گرهٔ نام‌گذاری‌شده ندارد؛ هم‌آیی‌های متنیِ آن در همان آیه با گره‌های واژه‌نامه‌ای سنجیده می‌شوند و مرکزیت برای این گرهٔ موقت محاسبه نشده است.`;
+    ? `«${escapeHTML(network.title)}» با ${faNumber(network.branches.length)} واژهٔ هم‌نشین پیوند دارد. هر واژه را باز کنید تا آیه‌های شاهد را ببینید.`
+    : `برای این عبارت، واژه‌های هم‌نشین در آیاتِ شاهد نمایش داده می‌شوند. برای بررسیِ دقیق‌تر، متن و سیاقِ هر آیه را بخوانید.`;
   $("#network-query").value = network.query;
   $("#network-overview").innerHTML = `<div class="network-stat-grid">
-    <article><b>${faNumber(graphMetrics.connectedNodeCount)} / ${faNumber(graphMetrics.nodeCount)}</b><span>گرهٔ فعال / مدخلِ واژه‌نامه</span></article>
-    <article><b>${faNumber(graphMetrics.edgeCount)}</b><span>یالِ هم‌آییِ هم‌آیه</span></article>
-    <article><b>${faDecimal(graphMetrics.averageShortestPath)}</b><span>میانگین گام در بزرگ‌ترین مؤلفهٔ متصل</span></article>
-    <article><b>${faDecimal(graphMetrics.averageClustering)}</b><span>میانگین خوشه‌بندی محلی</span></article>
-  </div><p class="network-node-profile">${rootProfile}</p><p class="network-data-note">گراف فعلی از ${faNumber(state.concepts.length)} مدخلِ محلی ساخته می‌شود؛ نه از پیکرهٔ کاملِ ۱٬۶۴۴ ریشه؛ ${faNumber(graphMetrics.componentCount)} مؤلفه دارد و بزرگ‌ترین مؤلفه ${faNumber(graphMetrics.largestComponentSize)} گره است. مرکزیت و طول مسیر بر گرافِ ساده و بدون‌وزن محاسبه می‌شوند؛ خوشه‌بندی میانگینِ گره‌هاست و برای گرهٔ منزوی صفر منظور می‌شود. تا مقایسه با مدلِ تصادفیِ هم‌ساخت انجام نشود، این آمار به‌تنهایی ویژگی «جهان‌کوچک» را اثبات نمی‌کند.</p>`;
+    <article><b>${faNumber(evidenceMetrics.verses)}</b><span>آیهٔ هم‌شاهد</span></article>
+    <article><b>${faNumber(evidenceMetrics.surahs)}</b><span>سورهٔ مرتبط</span></article>
+    <article><b>${faNumber(network.branches.length)}</b><span>واژهٔ هم‌نشین</span></article>
+  </div><p class="network-node-profile">${rootProfile}</p>`;
 
   const branches = network.branches.map((branch) => {
     const selected = network.selectedBranch === branch.id;
-    const edgeLabel = branch.kind === "suggested" ? "هم‌آیی + سرنخ واژه‌نامه‌ای" : "هم‌آیی در یک آیه";
+    const edgeLabel = branch.kind === "suggested" ? "هم‌نشینی و پیوندِ واژگانی" : "هم‌نشینی در یک آیه";
     return `<article class="network-branch-card ${branch.kind === "suggested" ? "strategic" : "direct"}">
       <button class="network-branch-node ${selected ? "active" : ""}" type="button" data-network-branch="${escapeHTML(branch.id)}" aria-pressed="${selected}">
         <span class="network-edge-type">${escapeHTML(edgeLabel)}</span><b>${escapeHTML(branch.label)}</b>
         <small>${faNumber(branch.metrics.verses)} آیهٔ مشترک · ${faNumber(branch.metrics.surahs)} سوره</small>
         <span class="network-period-counts"><i>مکی ${faNumber(branch.metrics.makki)}</i><i>مدنی ${faNumber(branch.metrics.madani)}</i></span>
-        <span class="network-centrality-badge">مرکزیت بینابینی: رتبهٔ ${faNumber(branch.neighbor.betweennessRank)} · خوشه‌بندی ${faDecimal(branch.neighbor.localClustering, 2)}</span>
       </button>
       <p class="network-branch-source">${escapeHTML(branch.origin)}</p>
       <details class="network-branch-verses" data-network-branch-verses="${escapeHTML(branch.id)}">
-        <summary><span>آیه‌های شاهدِ یال</span><bdi>${faNumber(branch.metrics.verses)} آیه</bdi></summary>
+        <summary><span>آیه‌های هم‌نشینی</span><bdi>${faNumber(branch.metrics.verses)} آیه</bdi></summary>
         <div class="network-branch-verse-nodes" data-rendered="false"></div>
       </details>
-      <button class="network-focus-button" type="button" data-network-focus="${escapeHTML(branch.rawTerm)}">این مفهوم را مرکز کن ←</button>
+      <button class="network-focus-button" type="button" data-network-focus="${escapeHTML(branch.rawTerm)}">آیه‌های این مفهوم را ببین ←</button>
     </article>`;
   }).join("");
   const crossLinks = network.crossLinks.map((edge) => {
@@ -1280,16 +1296,16 @@ function renderNetwork() {
     return `<button class="network-cross-link" type="button" data-network-focus="${escapeHTML(left.title)}"><b>${escapeHTML(left.title)} ↔ ${escapeHTML(right.title)}</b><span>${faNumber(edge.weight)} آیهٔ شاهد · ${faNumber(edge.metrics.surahs)} سوره</span></button>`;
   }).join("");
   const crossLinkPanel = network.crossLinkCount ? `<details class="network-cross-links">
-    <summary><b>پیوندهای متقاطع میان همسایه‌ها</b><span>${faNumber(network.crossLinkCount)} یالِ دیگر؛ تا ۲۰ موردِ پُرشاهدتر در فهرست</span></summary>
+    <summary><b>پیوندهای دیگر میان واژه‌های هم‌نشین</b><span>${faNumber(network.crossLinkCount)} پیوند</span></summary>
     <div class="network-cross-link-list">${crossLinks}</div>
-    <p>این پیوندها نشان می‌دهند که نقشه سلسله‌مراتبی و درختی نیست؛ با انتخاب هر مفهوم می‌توان مرکز دید را جابه‌جا کرد.</p>
+    <p>هر واژه را انتخاب کنید تا آیه‌های هم‌نشینِ آن را جداگانه ببینید.</p>
   </details>` : "";
   $("#network-map").innerHTML = `<div class="network-map-canvas">
-    <p class="network-map-caption">مرکز این نقشه موقت است و با انتخاب هر گره جابه‌جا می‌شود؛ خط پیوسته هم‌آییِ دو مفهوم در آیه و خط‌چین پیوند متقاطعِ همسایه‌ها را نشان می‌دهد.</p>
+    <p class="network-map-caption">واژه‌ای را برگزینید تا آیه‌های هم‌نشین و پیوندهای معناییِ آن را ببینید.</p>
     ${networkSvgMap(network)}
-    <div class="network-branch-grid">${branches || `<p class="network-empty">برای این گره در مدخل‌های محلی هم‌آییِ هم‌آیه‌ای پیدا نشد؛ این خلأ پوشش است، نه نفیِ پیوند.</p>`}</div>
+    <div class="network-branch-grid">${branches || `<p class="network-empty">برای این واژه، آیهٔ هم‌نشینی پیدا نشد؛ این نبودِ نتیجه به‌تنهایی نبودِ پیوندِ معنایی را ثابت نمی‌کند.</p>`}</div>
     ${crossLinkPanel}
-    <p class="network-map-limit">روش فعلی: واحدِ بافتار یک آیه است؛ هر زوج مفهوم با دو شاهدِ جدا از هم در همان آیه یک یال می‌گیرد و وزن یال، شمار آیه‌های یکتاست. الگوهای یک/دوحرفی فقط به‌صورت واژهٔ کامل پس از حذف چند پیشوند رایج تطبیق می‌شوند؛ الگوهای بلندتر زیررشته‌ای در توکن‌ها هستند، نه ریشه‌یابی یا تحلیل صرفی. واژهٔ related به‌تنهایی یال نمی‌سازد و فقط روی هم‌آییِ مشاهده‌شده یادداشت می‌گذارد. گستردگی در سوره‌ها و مکی/مدنی برای بررسی افزونگی نشان داده می‌شود، اما آستانهٔ «راهبردی» هنوز تعریف نشده است.</p>
+    <p class="network-map-limit">این هم‌نشینی‌ها سرنخی برای پژوهش‌اند، نه داوریِ نهایی دربارهٔ معنا؛ متن، سیاق و دیدگاه‌های تفسیری را هم بسنجید.</p>
   </div>`;
   renderNetworkResults();
 }
@@ -1461,7 +1477,7 @@ function closeReadingPrompts(verse) {
   return [
     `«${label}» در جملهٔ این آیه چه چیزی را توصیف می‌کند و چه نشانه‌ای در خودِ عبارت برای آن دارید؟`,
     "رابطهٔ آیه با جمله یا آیهٔ پیش و پس چیست: توضیح، تقابل، نتیجه، نمونه یا موضوعی تازه؟",
-    occurrence ? `این صورتِ جست‌وجو در پیکرهٔ فعلی ${faNumber(occurrence)} بار بازیابی شده است؛ پیش از تعمیم، همهٔ مواضع آن را مقایسه کنید.` : "برای سنجش ظرفیت معنایی، مواضع دیگرِ واژه و سیاق هر موضع را جداگانه مقایسه کنید.",
+    occurrence ? `این صورتِ واژه در ${faNumber(occurrence)} موضع دیده می‌شود؛ پیش از هر تعمیم، کاربرد و سیاقِ مواضع را مقایسه کنید.` : "برای سنجشِ معنا، کاربردهای دیگرِ واژه و سیاقِ هر موضع را نیز مقایسه کنید.",
   ];
 }
 
@@ -1484,12 +1500,12 @@ function renderContextStudy() {
   container.hidden = false;
   container.innerHTML = `<section class="context-workspace" aria-labelledby="context-reading-title">
     <div class="context-workspace-head"><div><p class="eyebrow">فهم آیه در سیاق</p><h3 id="context-reading-title">خوانشِ متن‌محورِ ${escapeHTML(verse.reference)}</h3></div><span>${faNumber(verse.surah)}:${faNumber(verse.ayah)} · ${escapeHTML(verse.revelation)}</span></div>
-    <p class="reading-notice">این نما «تفسیر خودکار» نیست: دادهٔ دقیقِ بازیابی، پنجرهٔ پیش و پس، و پرسش‌های کنترلِ استنتاج را کنار هم می‌گذارد تا ظرفیت معناییِ آیه در متن آزموده شود.</p>
+    <p class="reading-notice">این مطالعه جای تفسیرِ نهایی را نمی‌گیرد؛ آیه، آیاتِ پیش و پس و چند پرسشِ راهنما را کنار هم می‌آورد تا معنای متن سنجیده شود.</p>
     ${chooser.length > 1 ? `<div class="context-selector" role="list" aria-label="انتخاب آیه برای خوانش سیاق">${chooser.map((item) => `<button type="button" data-context-study-id="${escapeHTML(item.id)}" class="${item.id === verse.id ? "active" : ""}" role="listitem">${escapeHTML(item.reference)}</button>`).join("")}</div>` : ""}
     <div class="context-window">${localContext.map((item) => `<article class="context-window-verse ${item.id === verse.id ? "current" : ""}"><b>${escapeHTML(item.reference)}${item.id === verse.id ? " · آیهٔ پژوهش" : ""}</b><p lang="ar" dir="rtl">${escapeHTML(item.arabic)}</p><small>${escapeHTML(item.persian)}</small></article>`).join("")}</div>
     <div class="semantic-reading-grid">
       <section><h4>شاهدِ بازیابی</h4><ul>${distributions.map((item) => `<li><b>${escapeHTML(item.label)}</b><span>${escapeHTML(item.source || "متن")}</span></li>`).join("")}</ul></section>
-      <section><h4>دامنهٔ قابل سنجش در پیکره</h4><ul>${distributions.map((item) => item.count ? `<li><b>${faNumber(item.count)} آیه در ${faNumber(item.surahs)} سوره</b><span>${escapeHTML(item.references.join("، "))}${item.count > item.references.length ? " …" : ""}</span></li>` : `<li><b>${escapeHTML(item.label)}</b><span>این مسیر روایی/پرونده‌ای است؛ آمارِ تطابق واژگانی ندارد.</span></li>`).join("")}</ul></section>
+      <section><h4>گسترهٔ کاربردِ واژه</h4><ul>${distributions.map((item) => item.count ? `<li><b>${faNumber(item.count)} آیه در ${faNumber(item.surahs)} سوره</b><span>${escapeHTML(item.references.join("، "))}${item.count > item.references.length ? " …" : ""}</span></li>` : `<li><b>${escapeHTML(item.label)}</b><span>این آیه از مسیرِ موضوعی برگزیده شده است؛ پیوندِ آن را در متن و تفسیر بررسی کنید.</span></li>`).join("")}</ul></section>
       <section class="reading-questions"><h4>پرسش‌های ظرفیت معنایی</h4><ol>${closeReadingPrompts(verse).map((prompt) => `<li>${escapeHTML(prompt)}</li>`).join("")}</ol></section>
     </div>
   </section>`;
@@ -1505,7 +1521,7 @@ function renderResults() {
     ? `این فهرست از مسیر پژوهشیِ «${state.query}» آمده است. برای تفسیر یا پیامِ داستان، آیه‌ها را در پروندهٔ مستقل و منابعِ ارجاع‌دار بررسی کنید.`
     : state.concept
       ? `برای «${title}»، ${faNumber(equivalentCount)} شاهدِ واژگانیِ عربی و ${faNumber(relatedCount)} پیوندِ مرتبط پیدا شد. هر پیوند مرتبط از معادل قرآنی جدا نگه داشته شده است.`
-      : `نتایجِ عبارت «${state.query}» فقط بر پایهٔ مسیرِ انتخاب‌شده در جست‌وجو بازیابی شده‌اند.`;
+      : `آیه‌های زیر برای عبارتِ «${state.query}» یافته شده‌اند؛ متن و سیاقِ هر آیه را برای بررسیِ دقیق‌تر بخوانید.`;
   renderTermGroups();
   renderVerseList();
 }
@@ -1572,7 +1588,8 @@ function directCommandItems(verse) {
   const found = tokens.filter(({ key }) => STUDY_COMMANDS.has(key));
   return [...new Set(found.map(({ raw, key }) => JSON.stringify({ raw, key })))].map((value) => JSON.parse(value)).map(({ raw, key }) => ({
     title: `امرِ صریحِ قابل بررسی: «${raw}»`,
-    text: `این صورت با فهرستِ محدودِ فعل‌های امرِ برنامه تطبیق دارد. فقط در صورت تأییدِ صرف، مخاطب و دامنه با سیاق و تفسیر می‌توان آن را به اصلِ زندگی صورت‌بندی کرد؛ خودِ تطبیق به‌تنهایی فتوا یا قاعدهٔ عام نیست.`,
+    text: `این صورت را از نظرِ فعلِ امر، مخاطب و دامنه با سیاق و تفسیر بسنجید؛ تنها پس از این بررسی می‌توان دربارهٔ دلالتِ رفتاریِ آن داوری کرد. این خوانش به‌تنهایی فتوا یا قاعدهٔ عام نیست.`,
+
     evidence: `شاهد عربی: ${raw}`,
     evidenceKind: "provisional-imperative",
   }));
@@ -1585,7 +1602,7 @@ function studyItems(verse, kind) {
     const items = [...observations, ...sources.slice(0, 5)];
     return items.length ? items : [{
       title: "نیازمند خوانشِ منبع‌دار",
-      text: "در این دادهٔ محلی، شاهدِ تفسیریِ فعال یا نشانگرِ ساختاریِ قابل استفاده پیدا نشد؛ بنابراین نکته‌ای فراتر از ترجمه جعل نمی‌شود.",
+      text: "در آیه یا منابعِ ارجاع‌شده شاهدِ کافی برای افزودنِ نکته‌ای فراتر از ترجمه نیافتیم؛ این موضوع نیازمندِ بررسیِ بیشتر است.",
       evidence: `آیهٔ بررسی‌شده: ${verse.reference}`,
       evidenceKind: "unavailable",
     }];
@@ -1604,8 +1621,8 @@ function studyItems(verse, kind) {
     const commands = directCommandItems(verse);
     return commands.length ? commands : [{
       title: "اصلِ زندگیِ مستقیم استخراج نشد",
-      text: "در این آیه فعلِ امری از فهرستِ محدودِ برنامه شناسایی نشد. این نتیجه نمی‌گوید آیه فاقد دلالت اخلاقی است؛ فقط اصلِ رفتاریِ بی‌پشتوانه از آن ساخته نمی‌شود.",
-      evidence: `بررسی متن عربی و ترجمهٔ ${verse.reference}; بررسی صرفیِ انسانی همچنان لازم است.`,
+      text: "در این آیه شاهدِ روشنی از فعلِ امر نیافتیم. این نتیجه دلالتِ اخلاقیِ آیه را نفی نمی‌کند؛ هر برداشت باید با متن، صرف، مخاطب و تفسیر سنجیده شود.",
+      evidence: `متنِ عربی و ترجمهٔ ${verse.reference}؛ بررسیِ صرفی و سیاقیِ دقیق همچنان لازم است.`,
       evidenceKind: "unavailable",
     }];
   }
@@ -1633,7 +1650,7 @@ function validateVerseProposal(verse, claim, witness) {
   const content = proposalContent(verse);
   const cleanClaim = String(claim || "").trim();
   const cleanWitness = String(witness || "").trim();
-  if (cleanClaim.length < 18) return { accepted: false, reason: "متن پیشنهاد باید دست‌کم ۱۸ نویسه داشته باشد." };
+  if (cleanClaim.length < 18) return { accepted: false, reason: "متن پیشنهاد را دست‌کم ۱۸ حرف بنویسید." };
   if (!cleanWitness || !normalize(content).includes(normalize(cleanWitness))) return { accepted: false, reason: "رد شد: شاهد دقیق در متن همین آیه، ترجمه یا تفسیرهای بارگیری‌شده پیدا نشد." };
   const evidenceTerms = new Set(meaningfulProposalTokens(content));
   const overlap = meaningfulProposalTokens(cleanClaim).filter((token) => evidenceTerms.has(token));
@@ -1645,7 +1662,7 @@ function proposalForm(verse, kind) {
   const labels = { notes: "نکته", messages: "پیام", principles: "اصل زندگی", research: "موضوع پژوهشی" };
   const label = labels[kind];
   const accepted = state.verseProposals.filter((item) => item.verseId === verse.id && item.kind === kind);
-  const saved = accepted.map((item, index) => `<article><b>${label} پیشنهادیِ کاربر ${faNumber(index + 1)}</b><p>${escapeHTML(item.claim)}</p><small>شاهد: «${escapeHTML(item.witness)}» · ${item.storage === "server" ? "تأیید و منتشرشده" : "ذخیرۀ محلیِ این مرورگر"}</small>${item.storage === "local" ? `<button type="button" data-delete-proposal="${escapeHTML(item.id)}">حذفِ محلی</button>` : ""}</article>`).join("");
+  const saved = accepted.map((item, index) => `<article><b>${label} پیشنهادیِ کاربر ${faNumber(index + 1)}</b><p>${escapeHTML(item.claim)}</p><small>شاهد: «${escapeHTML(item.witness)}» · ${item.storage === "server" ? "تأیید و منتشرشده" : "در انتظار بازبینی"}</small>${item.storage === "local" ? `<button type="button" data-delete-proposal="${escapeHTML(item.id)}">حذفِ این پیشنهاد</button>` : ""}</article>`).join("");
   const claimLabel = kind === "research" ? "موضوع یا پرسش پژوهشی" : "صورت‌بندی";
   const witnessLabel = kind === "research" ? "واژه یا عبارت دقیق از متن/ترجمهٔ همین آیه" : "شاهدِ دقیق از همین آیه";
   return `<section class="proposal-workspace"><h4>پیشنهادِ پژوهشگر: ${label}</h4><p>پیشنهاد پس از بررسیِ شاهد ثبت و تا تأییدِ مدیر منتشر نمی‌شود؛ پیش‌فیلتر، تأییدِ علمی را تضمین نمی‌کند.</p>${saved ? `<div class="user-proposal-list">${saved}</div>` : ""}<form data-proposal-form data-proposal-kind="${kind}" data-proposal-verse-id="${escapeHTML(verse.id)}"><label>${claimLabel}<textarea name="claim" maxlength="1600" required></textarea></label><label>${witnessLabel}<input name="witness" maxlength="600" required></label><button type="submit">ارسال برای بازبینی</button><output class="proposal-status" aria-live="polite"></output></form></section>`;
@@ -1663,7 +1680,7 @@ async function submitVerseProposal(form) {
   try {
     const response = await fetch("/api/proposals", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ verse_id: verse.id, kind: form.dataset.proposalKind, claim: claim.trim(), witness: witness.trim() }) });
     const payload = await response.json();
-    if (!response.ok) throw new Error(payload.detail || "ثبتِ پیشنهاد ناموفق بود.");
+    if (!response.ok) throw new Error("ثبتِ پیشنهاد برای بازبینی انجام نشد.");
     status.textContent = payload.message || "پیشنهاد برای بازبینی مدیر ثبت شد.";
     status.dataset.status = "accepted";
     form.reset();
@@ -1674,7 +1691,7 @@ async function submitVerseProposal(form) {
       renderDetailPanel();
       return;
     }
-    status.textContent = error.message || "ثبتِ پیشنهاد ناموفق بود.";
+    status.textContent = "ثبتِ پیشنهاد برای بازبینی انجام نشد؛ دوباره تلاش کنید.";
     status.dataset.status = "rejected";
   }
 }
@@ -1685,26 +1702,30 @@ function deleteVerseProposal(id) {
   if (state.screen === "detail") renderDetailPanel(); else renderVerseList();
 }
 
+function proposalStatusLabel(status) {
+  return ({ pending: "در انتظار بازبینی", approved: "تأییدشده و منتشرشده", rejected: "ردشده" })[status] || "وضعیت نامشخص";
+}
+
 function renderAdminProposals(items) {
   const host = $("#admin-proposals");
   if (!items.length) { host.innerHTML = '<p class="empty-state">پیشنهادی برای بازبینی نیست.</p>'; return; }
   const labels = { notes: "نکته", messages: "پیام", principles: "اصل زندگی", research: "موضوع پژوهشی" };
-  host.innerHTML = items.map((item) => `<article class="admin-proposal" data-admin-proposal-id="${escapeHTML(item.id)}"><header><b>${escapeHTML(item.verse_id)} · ${labels[item.kind] || escapeHTML(item.kind)}</b><small>${escapeHTML(item.status)} · ${escapeHTML(item.submitted_at || "")}</small></header><label>متن<textarea name="claim" maxlength="1600">${escapeHTML(item.claim)}</textarea></label><label>شاهد از همان آیه<input name="witness" maxlength="600" value="${escapeHTML(item.witness)}" /></label><label>وضعیت<select name="status"><option value="pending" ${item.status === "pending" ? "selected" : ""}>در انتظار</option><option value="approved" ${item.status === "approved" ? "selected" : ""}>تأیید و انتشار</option><option value="rejected" ${item.status === "rejected" ? "selected" : ""}>رد</option></select></label><div class="admin-actions"><button type="button" data-admin-save>ذخیرهٔ اصلاح</button><button type="button" class="danger-button" data-admin-delete>حذف</button></div></article>`).join("");
+  host.innerHTML = items.map((item) => `<article class="admin-proposal" data-admin-proposal-id="${escapeHTML(item.id)}"><header><b>${escapeHTML(item.verse_id)} · ${labels[item.kind] || escapeHTML(item.kind)}</b><small>${proposalStatusLabel(item.status)} · ${escapeHTML(item.submitted_at || "")}</small></header><label>متن<textarea name="claim" maxlength="1600">${escapeHTML(item.claim)}</textarea></label><label>شاهد از همان آیه<input name="witness" maxlength="600" value="${escapeHTML(item.witness)}" /></label><label>وضعیت<select name="status"><option value="pending" ${item.status === "pending" ? "selected" : ""}>در انتظار</option><option value="approved" ${item.status === "approved" ? "selected" : ""}>تأیید و انتشار</option><option value="rejected" ${item.status === "rejected" ? "selected" : ""}>رد</option></select></label><div class="admin-actions"><button type="button" data-admin-save>ذخیرهٔ اصلاح</button><button type="button" class="danger-button" data-admin-delete>حذف</button></div></article>`).join("");
 }
 
 async function loadAdminProposals() {
   const token = $("#admin-token").value.trim() || sessionStorage.getItem(ADMIN_TOKEN_KEY) || "";
   const status = $("#admin-status");
-  if (!token) { status.textContent = "توکن مدیر را وارد کنید."; return; }
+  if (!token) { status.textContent = "اطلاعاتِ ورودِ مدیر را وارد کنید."; return; }
   try {
     const response = await fetch("/api/admin/proposals", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
     const payload = await response.json();
-    if (!response.ok) throw new Error(payload.detail || "دسترسی مدیر تأیید نشد.");
+    if (!response.ok) throw new Error("اطلاعاتِ ورودِ مدیر تأیید نشد.");
     sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
     $("#admin-token").value = token;
     renderAdminProposals(payload.proposals || []);
     status.textContent = `تعداد پیشنهادها: ${faNumber((payload.proposals || []).length)}؛ مواردِ تأییدشده برای کاربران منتشر می‌شوند.`;
-  } catch (error) { status.textContent = error.message || "ارتباط با سرور ناموفق بود."; }
+  } catch { status.textContent = "ارتباط برقرار نشد؛ دوباره تلاش کنید."; }
 }
 
 async function moderateAdminProposal(card, remove = false) {
@@ -1718,11 +1739,11 @@ async function moderateAdminProposal(card, remove = false) {
       ...(remove ? {} : { body: JSON.stringify({ claim: card.querySelector('[name="claim"]').value, witness: card.querySelector('[name="witness"]').value, status: card.querySelector('[name="status"]').value }) }),
     });
     const payload = await response.json();
-    if (!response.ok) throw new Error(payload.detail || "ذخیرۀ تغییرات ناموفق بود.");
+    if (!response.ok) throw new Error("ذخیرهٔ تغییرات انجام نشد.");
     status.textContent = remove ? "پیشنهاد حذف شد." : "اصلاح و وضعیت ذخیره شد.";
     await Promise.all([loadAdminProposals(), refreshPublicProposals()]);
     if (state.screen === "detail") renderDetailPanel(); else renderVerseList();
-  } catch (error) { status.textContent = error.message || "ارتباط با سرور ناموفق بود."; }
+  } catch { status.textContent = "ارتباط برقرار نشد؛ دوباره تلاش کنید."; }
 }
 
 function renderAdminTopicProposals(items) {
@@ -1731,24 +1752,24 @@ function renderAdminTopicProposals(items) {
     host.innerHTML = '<p class="empty-state">پیشنهادِ موضوعی برای بازبینی نیست.</p>';
     return;
   }
-  host.innerHTML = items.map((item) => `<article class="admin-proposal admin-topic-proposal" data-admin-topic-proposal-id="${escapeHTML(item.id)}"><header><b>${faNumber((item.topics || []).length)} موضوعِ پیشنهادی</b><small>${escapeHTML(item.status)} · ${escapeHTML(item.submitted_at || "")}</small></header><ol>${(item.topics || []).map((topic) => `<li>${escapeHTML(topic)}</li>`).join("")}</ol><label>وضعیتِ نمایش<select name="status"><option value="pending" ${item.status === "pending" ? "selected" : ""}>در انتظار بازبینی</option><option value="approved" ${item.status === "approved" ? "selected" : ""}>تأیید و افزودن به بانک</option><option value="rejected" ${item.status === "rejected" ? "selected" : ""}>رد</option></select></label><div class="admin-actions"><button type="button" data-admin-topic-save>ذخیرهٔ وضعیت</button><button type="button" class="danger-button" data-admin-topic-delete>حذف</button></div></article>`).join("");
+  host.innerHTML = items.map((item) => `<article class="admin-proposal admin-topic-proposal" data-admin-topic-proposal-id="${escapeHTML(item.id)}"><header><b>${faNumber((item.topics || []).length)} موضوعِ پیشنهادی</b><small>${proposalStatusLabel(item.status)} · ${escapeHTML(item.submitted_at || "")}</small></header><ol>${(item.topics || []).map((topic) => `<li>${escapeHTML(topic)}</li>`).join("")}</ol><label>وضعیتِ نمایش<select name="status"><option value="pending" ${item.status === "pending" ? "selected" : ""}>در انتظار بازبینی</option><option value="approved" ${item.status === "approved" ? "selected" : ""}>تأیید و افزودن به بانک</option><option value="rejected" ${item.status === "rejected" ? "selected" : ""}>رد</option></select></label><div class="admin-actions"><button type="button" data-admin-topic-save>ذخیرهٔ وضعیت</button><button type="button" class="danger-button" data-admin-topic-delete>حذف</button></div></article>`).join("");
 }
 
 async function loadAdminTopicProposals() {
   const token = $("#admin-token").value.trim() || sessionStorage.getItem(ADMIN_TOKEN_KEY) || "";
   const status = $("#admin-topic-status");
   if (!token) {
-    status.textContent = "ابتدا توکنِ مدیر را وارد و در بخشِ پیشنهادهای آیه روی «ورود و بارگیری» بزنید.";
+    status.textContent = "ابتدا اطلاعاتِ ورودِ مدیر را وارد کنید و وارد بخشِ بازبینی شوید.";
     return;
   }
   try {
     const response = await fetch(topicProposalApiUrl("admin/topic-proposals"), { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
     const payload = await response.json();
-    if (!response.ok) throw new Error(payload.detail || "بارگیری پیشنهادهای موضوعی ناموفق بود.");
+    if (!response.ok) throw new Error("دریافتِ پیشنهادهای موضوعی انجام نشد.");
     renderAdminTopicProposals(payload.proposals || []);
     status.textContent = `پیشنهادهای موضوعی: ${faNumber((payload.proposals || []).length)}؛ فقط مواردِ تأییدشده در بانکِ عمومی نمایش داده می‌شوند.`;
-  } catch (error) {
-    status.textContent = error.message || "ارتباط با سرور ناموفق بود.";
+  } catch {
+    status.textContent = "ارتباط برقرار نشد؛ دوباره تلاش کنید.";
   }
 }
 
@@ -1763,12 +1784,12 @@ async function moderateAdminTopicProposal(card, remove = false) {
       ...(remove ? {} : { body: JSON.stringify({ status: card.querySelector('[name="status"]').value }) }),
     });
     const payload = await response.json();
-    if (!response.ok) throw new Error(payload.detail || "ذخیرهٔ وضعیت ناموفق بود.");
+    if (!response.ok) throw new Error("ذخیرهٔ وضعیت انجام نشد.");
     status.textContent = remove ? "پیشنهادِ موضوعی حذف شد." : "وضعیتِ پیشنهاد ذخیره شد.";
     await loadAdminTopicProposals();
     await refreshApprovedTopicProposals();
-  } catch (error) {
-    status.textContent = error.message || "ارتباط با سرور ناموفق بود.";
+  } catch {
+    status.textContent = "ارتباط برقرار نشد؛ دوباره تلاش کنید.";
   }
 }
 
@@ -1804,10 +1825,10 @@ function reviewedStudyField(verse, field) {
   const value = annotation[field];
   const sourceLine = reviewedStudySources(annotation, verse).map((source) => `<span>${escapeHTML(source.title)} · ${escapeHTML(source.author)} · نسخهٔ ${escapeHTML(source.version)}</span>`).join("");
   if (field === "framework") {
-    const cards = [["izutsu", "ایزوتسو: شبکهٔ واژگان و جهان‌بینی"], ["fillmore", "فیلمور: قاب و نقش‌های صحنه"], ["cognitive", "معناشناسی شناختی: طرح‌واره و نگاشت"]];
-    return `<p class="reviewed-badge">تحلیلِ تحریریِ آیه · ${escapeHTML(annotation.status)}</p><div class="semantic-model-grid">${cards.map(([key,title]) => { const model=value[key]; return `<section class="semantic-model-card"><h4>${title}</h4><p><b>دادهٔ این آیه:</b> ${escapeHTML(model.input)}</p><p><b>عملیات مدل:</b> ${escapeHTML(model.operation)}</p><p><b>معنا/اثر ارتباطی:</b> ${escapeHTML(model.meaning)}</p><p><b>حدّ استنباط:</b> ${escapeHTML(model.limit)}</p>${model.cite ? `<small>منبعِ روش/چارچوب: ${escapeHTML(model.cite)}</small>` : ""}</section>`; }).join("")}</div><div class="reviewed-sources">${sourceLine}</div>`;
+    const cards = [["izutsu", "ایزوتسو: پیوندِ واژه‌ها و جهان‌بینی"], ["fillmore", "فیلمور: قاب و نقش‌های صحنه"], ["cognitive", "معناشناسی شناختی: طرح‌واره و نگاشت"]];
+    return `<p class="reviewed-badge">تحلیلِ تحریریِ آیه · ${escapeHTML(annotation.status)}</p><div class="semantic-model-grid">${cards.map(([key,title]) => { const model=value[key]; return `<section class="semantic-model-card"><h4>${title}</h4><p><b>شاهد از آیه:</b> ${escapeHTML(model.input)}</p><p><b>خوانش:</b> ${escapeHTML(model.operation)}</p><p><b>معنا/اثر ارتباطی:</b> ${escapeHTML(model.meaning)}</p><p><b>حدودِ برداشت:</b> ${escapeHTML(model.limit)}</p>${model.cite ? `<small>منبعِ این رویکرد: ${escapeHTML(model.cite)}</small>` : ""}</section>`; }).join("")}</div><div class="reviewed-sources">${sourceLine}</div>`;
   }
-  const label = { notes: "نکته", messages: "پیام", principles: "اصلِ زندگی", foundations: "مبنای خوانش", quran: "نسبت با قرآن", thematic: "پیوند موضوعی", context: "پیوند سیاقی", network: "پیوند شبکه‌ای" }[field] || "یافته";
+  const label = { notes: "نکته", messages: "پیام", principles: "اصلِ زندگی", foundations: "مبنای خوانش", quran: "نسبت با قرآن", thematic: "پیوند موضوعی", context: "پیوند سیاقی", network: "هم‌نشینیِ واژگانی" }[field] || "یافته";
   const entries = Array.isArray(value) ? value : [];
   const list = entries.length ? `<ol class="inline-study-list">${entries.map((item,index) => `<li><b>${label} ${faNumber(index+1)}${item.level ? ` · ${escapeHTML(item.level)}` : ""}</b><span>${escapeHTML(item.text || item.relation || "")}</span>${item.relationType ? `<small>نوعِ پیوند/شاهد: ${escapeHTML(item.relationType)}</small>` : ""}${item.evidence ? `<small>شاهد/مبنا: ${escapeHTML(item.evidence)}</small>` : ""}${item.reference ? (item.verseId ? `<button class="related-verse" type="button" data-related-id="${escapeHTML(item.verseId)}">${escapeHTML(item.reference)} · بازکردنِ موضع</button>` : `<small>آیهٔ پیوندی: ${escapeHTML(item.reference)}</small>`) : ""}${item.limit ? `<small>حدّ پیوند: ${escapeHTML(item.limit)}</small>` : ""}</li>`).join("")}</ol>` : "";
   return `<p class="reviewed-badge">تحلیلِ تحریریِ آیه · ${escapeHTML(annotation.status)}</p>${list}<div class="reviewed-sources">${sourceLine}</div>`;
@@ -1823,16 +1844,16 @@ function inlineStudyBody(verse, tab) {
   const principles = studyItems(verse, "principles").slice(0, 20);
   const anchors = quranicAnchorTerms(verse, 6).map(anchorDistribution);
   const panels = {
-    notes: `<p class="inline-study-intro">نکته‌ها از ساختِ قابل مشاهده و شرحِ تفسیریِ همین آیه می‌آیند؛ نقلِ مفسر با تحلیلِ پژوهشگر یکی نیست و منبع هر نقل کنار آن آمده است.</p>${inlineStudyItems(notes, "نکته")}${proposalForm(verse, "notes")}`,
-    messages: `<p class="inline-study-intro">پیامِ مستقل را فقط وقتی نشان می‌دهیم که جهتِ گفتار یا تفسیرِ منبع‌دار شاهد داشته باشد؛ متنِ مفسر صریحاً به‌عنوان خوانشِ همان منبع برچسب می‌خورد.</p>${inlineStudyItems(messages, "پیام / خوانشِ منبع")}${proposalForm(verse, "messages")}`,
-    principles: `<p class="inline-study-intro">اصولِ رفتاری از فهرستِ محدودِ فعل‌های امرِ متن نامزد می‌شوند؛ هر مورد نیازمند کنترلِ صرف، مخاطب، قید و سیاق است. تعدادِ کم بهتر از تعمیمِ بی‌شاهد است.</p>${inlineStudyItems(principles, "اصلِ نیازمندِ بازبینی")}${proposalForm(verse, "principles")}`,
-    foundations: `<p class="inline-study-intro">این‌ها واژه‌های لنگر برای آغازِ پژوهش‌اند، نه «مبنای اندیشه»ی اثبات‌شده؛ بسامدِ پیکره هم معنای واژه را به‌تنهایی تعیین نمی‌کند.</p>${inlineStudyItems(anchors.map((item) => ({ title: `واژهٔ لنگر «${item.token}»`, text: `این صورت در ${faNumber(item.count)} آیه از پیکره دیده می‌شود؛ برای تعیینِ نقش مفهومی باید کاربردهای سیاقی و شرح تفاسیر مقایسه شوند.`, evidence: `شاهد عربیِ همین آیه: ${item.token}` })), "واژه")}`,
-    framework: `<p class="inline-study-intro">سه مدل پرسش‌های متفاوتی می‌پرسند و از همین آیه شاهد می‌گیرند.</p>${semanticModelCards(verse)}`,
+    notes: `<p class="inline-study-intro">نکته‌ها با توجه به عبارت‌های آیه و شرح‌های تفسیریِ یادشده طرح شده‌اند؛ نقلِ مفسر با تحلیلِ پژوهشگر یکی نیست و منبع هر نقل کنار آن آمده است.</p>${inlineStudyItems(notes, "نکته")}${proposalForm(verse, "notes")}`,
+    messages: `<p class="inline-study-intro">پیامِ آیه باید به عبارت‌ها و سیاق یا تفسیرِ منبع‌دار تکیه داشته باشد؛ دیدگاهِ مفسر از برداشتِ پژوهشگر جدا شده است.</p>${inlineStudyItems(messages, "پیام / خوانشِ منبع")}${proposalForm(verse, "messages")}`,
+    principles: `<p class="inline-study-intro">هر اصلِ رفتاری را با صورتِ فعل، مخاطب، قید و سیاقِ آیه بسنجید؛ از تعمیمِ بی‌شاهد بپرهیزید.</p>${inlineStudyItems(principles, "اصلِ نیازمندِ بازبینی")}${proposalForm(verse, "principles")}`,
+    foundations: `<p class="inline-study-intro">این واژه‌ها سرنخ‌هایی برای آغازِ پژوهش‌اند، نه نتیجهٔ قطعی؛ بسامد به‌تنهایی معنای واژه را تعیین نمی‌کند.</p>${inlineStudyItems(anchors.map((item) => ({ title: `واژهٔ کلیدی «${item.token}»`, text: `این صورت در ${faNumber(item.count)} آیه دیده می‌شود؛ برای فهمِ نقشِ آن، کاربردهای سیاقی و شرحِ تفاسیر را مقایسه کنید.`, evidence: `شاهد عربیِ همین آیه: ${item.token}` })), "واژه")}`,
+    framework: `<p class="inline-study-intro">سه رویکردِ معناشناختی از زاویه‌های گوناگون به همین آیه می‌نگرند.</p>${semanticModelCards(verse)}`,
     thematic: detailPanelThematic(verse),
     context: detailPanelContext(verse),
     network: detailPanelNetwork(verse),
   };
-  const draftNotice = `<p class="reading-notice draft-study-notice">پیش‌نویسِ متن‌محورِ خودکار؛ هنوز خوانشِ تحریریِ اختصاصیِ این آیه نیست. نقل‌ها و نشانگرها شاهد پژوهش‌اند، نه نتیجهٔ قطعی.</p>`;
+  const draftNotice = `<p class="reading-notice draft-study-notice">این خوانش، نقطهٔ آغازِ پژوهش است و هنوز بررسیِ تحریریِ ویژهٔ همین آیه نیست. نقل‌ها و شاهدها را با منابع بسنجید و نتیجهٔ قطعی نگیرید.</p>`;
   return `${draftNotice}${panels[tab] || panels.notes}`;
 }
 
@@ -1857,16 +1878,16 @@ function emptyLayerNotice() {
   if (state.filter === "equivalent") {
     const equivalents = state.terms.filter((term) => term.type === "equivalent");
     const body = equivalents.length
-      ? `واژه‌های معادلِ فعال بررسی شدند، اما در پیکرهٔ فعلی برای «${topicName}» شاهدی در این لایه بازنگشت.`
-      : `این جست‌وجو با ریشه یا صورتِ عربی آغاز شده است. برای «${topicName}» هنوز معادلِ قرآنیِ بازبینی‌شده‌ای در واژه‌نامهٔ محلی ثبت نشده؛ برنامه به‌جای ساختنِ مترادفِ حدسی، این مرز را آشکار می‌کند.`;
-    return `<section class="layer-notice"><p class="eyebrow">لایهٔ معادل قرآنی</p><h3>این لایه بررسی شد؛ شاهدِ مستقلی ندارد.</h3><p>${escapeHTML(body)}</p><p>برای خودِ آیه، «فهم آیه در سیاق» را باز کنید؛ برای گسترش موضوع، از نقشهٔ موضوعات یک مسیر واژگانیِ صریح برگزینید.</p></section>`;
+      ? `برای «${topicName}» با این برابرهای قرآنی آیه‌ای پیدا نشد؛ واژه‌ای نزدیک یا صورتِ دیگری را هم بیازمایید.`
+      : `برای «${topicName}» برابرِ قرآنیِ مشخصی در دست نیست؛ می‌توانید صورتِ عربیِ دیگری وارد کنید یا یکی از موضوع‌های پیشنهادی را برگزینید.`;
+    return `<section class="layer-notice"><p class="eyebrow">برابرهای قرآنی</p><h3>آیه‌ای با این عبارت پیدا نشد.</h3><p>${escapeHTML(body)}</p><p>برای مطالعهٔ آیه، متن و سیاقِ آن را باز کنید؛ برای گسترشِ موضوع، یکی از مسیرهای واژگانی را برگزینید.</p></section>`;
   }
   if (state.filter === "related") {
     const related = state.terms.filter((term) => term.type === "related");
     const body = related.length
-      ? `پیوندهای مرتبطِ فعال برای «${topicName}» جست‌وجو شدند، ولی در پیکرهٔ فعلی شاهدی بازنگشت.`
-      : `برای «${topicName}» پیوندِ مرتبطِ بازبینی‌شده‌ای فعال نشده است. این نتیجه، خلأ داده را نشان می‌دهد و از افزودنِ ارتباط معناییِ بی‌دلیل جلوگیری می‌کند.`;
-    return `<section class="layer-notice"><p class="eyebrow">لایهٔ پیوندهای مرتبط</p><h3>پیوند حدسی جای داده را نگرفته است.</h3><p>${escapeHTML(body)}</p><p>در نقشهٔ موضوعات، موضوع‌های گسترده‌تر با واژه‌های عربیِ آشکار در دسترس‌اند؛ هر پیوند مرتبط در آن‌ها جداگانه برچسب می‌خورد.</p></section>`;
+      ? `برای «${topicName}» در جست‌وجوی حاضر آیهٔ هم‌شاهدی پیدا نشد.`
+      : `برای «${topicName}» پیوندِ معناییِ مستندی در دست نیست؛ از نسبت‌دادنِ رابطهٔ بی‌شاهد پرهیز کنید.`;
+    return `<section class="layer-notice"><p class="eyebrow">پیوندهای معنایی</p><h3>پیوندِ بی‌شاهد پیشنهاد نمی‌شود.</h3><p>${escapeHTML(body)}</p><p>برای ادامه، در فهرستِ موضوعات، واژه‌ها و مسیرهای نزدیک را بررسی کنید.</p></section>`;
   }
   return `<section class="layer-notice"><p class="eyebrow">نتیجه‌ای در این لایه نیست</p><h3>دامنهٔ جست‌وجو را بررسی کنید.</h3><p>می‌توانید یک صورت عربی، کلیدواژهٔ دقیق یا مسیر موضوعی دیگر وارد کنید.</p></section>`;
 }
@@ -1911,7 +1932,7 @@ function renderDetail() {
   if (backButton) {
     const returnToNetwork = state.detailReturnScreen === "network";
     backButton.dataset.go = returnToNetwork ? "network" : "results";
-    backButton.textContent = returnToNetwork ? "← بازگشت به نقشهٔ شبکه‌ای" : "← فهرست آیه‌ها";
+    backButton.textContent = returnToNetwork ? "← بازگشت به هم‌نشینیِ واژه‌ها" : "← فهرست آیه‌ها";
   }
   $("#detail-reference").textContent = `${verse.reference} · ${verse.revelation}`;
   $("#detail-title").textContent = verse.arabic;
@@ -1952,7 +1973,7 @@ function tafsirCitation(source) {
 
 function sourceEvidenceNotice(verse) {
   const entries = tafsirEntries(verse);
-  return entries.length ? `<p class="source-availability">برای این آیه ${faNumber(entries.length)} متن تفسیریِ منبع‌دار موجود است؛ هنگام نتیجه‌گیری، آن‌ها را در تب «منابع تفسیری آیه» با انتساب کامل مقایسه کنید.</p>` : "";
+  return entries.length ? `<p class="source-availability">برای این آیه ${faNumber(entries.length)} متنِ تفسیریِ منبع‌دار در دسترس است؛ هنگام نتیجه‌گیری، آن‌ها را در بخشِ «منابع تفسیری آیه» با انتسابِ کامل مقایسه کنید.</p>` : "";
 }
 
 function tenMajorTafsirLinks(verse) {
@@ -1971,24 +1992,23 @@ function tenMajorTafsirLinks(verse) {
     const verseUrl = template.replaceAll("{surah}", encodeURIComponent(String(verse.surah))).replaceAll("{ayah}", encodeURIComponent(String(verse.ayah)));
     const safeVerseUrl = /^https?:\/\//i.test(verseUrl) ? verseUrl : "";
     const libraryUrl = /^https?:\/\//i.test(String(item.libraryUrl || "")) ? item.libraryUrl : "";
-    return `<article class="tafsir-catalog-card"><h4>${escapeHTML(item.title)}</h4><p>${escapeHTML(item.author)}</p><small>${escapeHTML(item.tradition)} · ${escapeHTML(item.language)} · ${escapeHTML(item.era || "")}</small><span class="catalog-method">${escapeHTML(item.method || "")}</span><b>پیوند بیرونی؛ متن داخل اپ نیست</b>${safeVerseUrl ? `<a class="catalog-source-link" href="${escapeHTML(safeVerseUrl)}" target="_blank" rel="noopener noreferrer">مطالعهٔ آیهٔ ${faNumber(verse.surah)}:${faNumber(verse.ayah)} ↗</a>` : ""}${libraryUrl ? `<a class="catalog-source-link" href="${escapeHTML(libraryUrl)}" target="_blank" rel="noopener noreferrer">مطالعهٔ متن در کتابخانهٔ مدرسهٔ فقاهت ↗</a>` : ""}</article>`;
+    return `<article class="tafsir-catalog-card"><h4>${escapeHTML(item.title)}</h4><p>${escapeHTML(item.author)}</p><small>${escapeHTML(item.tradition)} · ${escapeHTML(item.language)} · ${escapeHTML(item.era || "")}</small><span class="catalog-method">${escapeHTML(item.method || "")}</span><b>برای مطالعهٔ متن، منبع را دنبال کنید</b>${safeVerseUrl ? `<a class="catalog-source-link" href="${escapeHTML(safeVerseUrl)}" target="_blank" rel="noopener noreferrer">مطالعهٔ آیهٔ ${faNumber(verse.surah)}:${faNumber(verse.ayah)} ↗</a>` : ""}${libraryUrl ? `<a class="catalog-source-link" href="${escapeHTML(libraryUrl)}" target="_blank" rel="noopener noreferrer">مطالعهٔ متن در کتابخانهٔ مدرسهٔ فقاهت ↗</a>` : ""}</article>`;
   }).join("")}</div></div>`).join("")}</section>`;
 }
 
 function tafsirCatalogCards() {
   const requested = state.tafsirCatalog.find((collection) => collection.id === "requested-comparative");
   if (!requested?.items?.length) return "";
-  return `<section class="tafsir-catalog"><p class="eyebrow">فهرستِ مقایسه‌ایِ درخواستی</p><h3>${escapeHTML(requested.title)}</h3><p class="reading-notice">فهرست، وضعیت واقعی هر متن را نشان می‌دهد؛ متنِ بدون انتساب یا نسخه به آیه نسبت داده نمی‌شود.</p><div class="tafsir-catalog-grid">${requested.items.map((item) => `<article class="tafsir-catalog-card"><h4>${escapeHTML(item.title)}</h4><p>${escapeHTML(item.author)}</p><small>${escapeHTML(item.language)} · ${escapeHTML(item.era || "")}</small><b>${item.status === "available" ? "متن در برنامه موجود است" : item.status === "needs-permission" ? "نیازمند اجازهٔ بازنشر" : item.status === "excerpt-only" ? "خلاصهٔ منتسب؛ متن کامل در بسته نیست" : "نیازمند نسخهٔ محقق و بازبینی‌شده"}</b><span>${item.status === "available" ? "متن آیه‌به‌آیه در پروندهٔ تفاسیر همین آیه قابل مشاهده است." : item.status === "excerpt-only" ? "برای نقل مستقیم، نسخهٔ منبع را بررسی کنید؛ متن محلی تنها به شکل خلاصهٔ منتسب به‌کار رفته است." : "متن این اثر هنوز در برنامه وارد نشده است."}</span><em>${escapeHTML(item.basis)}</em></article>`).join("")}</div></section>`;
+  return `<section class="tafsir-catalog"><p class="eyebrow">فهرستِ مقایسه‌ایِ درخواستی</p><h3>${escapeHTML(requested.title)}</h3><p class="reading-notice">وضعیتِ هر اثر جداگانه آمده است؛ هیچ متنی بدونِ انتساب یا نسخهٔ روشن به آیه نسبت داده نمی‌شود.</p><div class="tafsir-catalog-grid">${requested.items.map((item) => `<article class="tafsir-catalog-card"><h4>${escapeHTML(item.title)}</h4><p>${escapeHTML(item.author)}</p><small>${escapeHTML(item.language)} · ${escapeHTML(item.era || "")}</small><b>${item.status === "available" ? "متن در دسترس است" : item.status === "needs-permission" ? "نیازمند اجازهٔ بازنشر" : item.status === "excerpt-only" ? "گزیدهٔ منسوب؛ متن کامل در دسترس نیست" : "نیازمند نسخهٔ محقق و بازبینی‌شده"}</b><span>${item.status === "available" ? "متنِ آیه‌به‌آیه را در پروندهٔ تفاسیر همین آیه ببینید." : item.status === "excerpt-only" ? "برای نقلِ مستقیم، نسخهٔ منبع را بررسی کنید؛ در این‌جا فقط خلاصهٔ منسوب آمده است." : "متنِ این اثر در این مجموعه فراهم نشده است."}</span><em>${escapeHTML(item.basis)}</em></article>`).join("")}</div></section>`;
 }
 
-const MODERN_RESEARCH_LENSES = [
-  { terms: ["عدل", "قسط", "ميزان", "حكم", "حق"], title: "عدالت، حقوق و داوری", question: "مفهومِ شاهد را با معیارهای معاصرِ انصاف و رویهٔ عادلانه مقایسه کنید؛ مرز میان معنای تاریخیِ آیه و چارچوب حقوقی امروز را صریح نگه دارید." },
-  { terms: ["مال", "ربو", "انفق", "تجر", "كيل", "وزن"], title: "اقتصاد و توزیع منابع", question: "زبانِ مال، مبادله یا بخشش در این آیه چه مسئله‌ای را طرح می‌کند و با کدام داده‌های اقتصادیِ امروز می‌توان آن را فقط به‌عنوان پرسش مقایسه‌ای سنجید؟" },
-  { terms: ["ارض", "ماء", "مطر", "نبت", "بحر", "سماء", "زرع"], title: "محیط زیست و منابع طبیعی", question: "عنصر طبیعیِ یادشده در بافت آیه چه نقشی دارد؟ آن را با یک مسئلهٔ محیط‌زیستی امروز مقایسه کنید، بی‌آنکه از آیه ادعای علمیِ پیش‌بینی‌گر بسازید." },
-  { terms: ["علم", "عقل", "نظر", "بصر", "سمع", "نبأ", "خبر"], title: "دانش، شواهد و سواد اطلاعاتی", question: "آیه چه نسبتی میان دانستن، مشاهده یا دریافت خبر برقرار می‌کند؟ این پرسش را با معیارهای امروزِ ارزیابی شاهد و اطلاعات مقایسه کنید." },
-  { terms: ["قول", "شهد", "كتب", "نبأ", "خبر"], title: "گفتار عمومی و مسئولیت رسانه‌ای", question: "صورتِ گفتار، گواهی یا خبر در آیه چه پیامدی دارد؟ آن را با اخلاق ارتباطات امروز بسنجید، اما حکمی دربارهٔ رسانهٔ جدید را بی‌واسطه به آیه نسبت ندهید." },
-  { terms: ["نفس", "قلب", "خوف", "حزن", "امن", "طمأن"], title: "تجربهٔ انسانی و سلامت روان", question: "واژگانِ تجربهٔ درونی در آیه چه چیزی را واقعاً توصیف می‌کنند؟ آن‌ها را با مطالعات روان‌شناختیِ امروز در سطح پرسش مقایسه کنید، نه به‌عنوان تشخیص یا درمان." },
-  { terms: ["ناس", "قوم", "أهل", "والد", "زوج", "يتيم", "ضعف"], title: "جامعه، خانواده و گروه‌های آسیب‌پذیر", question: "چه گروه‌ها یا رابطه‌هایی در آیه نام برده می‌شوند و نقش آن‌ها در استدلال چیست؟ با پژوهش اجتماعی امروز مقایسه کنید، بدون تعمیمِ بی‌سیاق." },
+const QURANIC_RESEARCH_LENSES = [
+  { terms: ["هدى", "ضلل", "حق", "بين", "علم"], title: "معنای واژه در قرآن", question: "این صورتِ واژه در کدام آیه‌های دیگر آمده و در هر سیاق چه تفاوتی دارد؟ ساختِ واژه و بافت را جدا بررسی کنید؛ هم‌ریشه‌بودن به‌تنهایی یکی‌بودن معنا را ثابت نمی‌کند." },
+  { terms: ["قال", "يقول", "قول", "يا", "إن", "ألا"], title: "گفتار و مخاطب", question: "گوینده، مخاطب و مرزِ نقلِ قول را از کدام نشانه‌های آیه می‌توان شناخت؟ آن‌ها را با آیاتِ پیرامون و تفسیرهای ارجاع‌دار بسنجید." },
+  { terms: ["مثل", "كأن", "نور", "ظلمات", "قلب", "يد"], title: "تصویر و بیان", question: "چه تصویری در خودِ آیه آمده و مفسران آن را چگونه توضیح داده‌اند؟ تصویرِ بیانی را از واقعیتِ مادی جدا نگه دارید." },
+  { terms: ["كتاب", "آية", "آيات", "رسول", "نبي", "هدى"], title: "پیوند آیات قرآن", question: "آیاتِ هم‌واژه را همراه سیاقشان مقایسه کنید. آیا پیوندِ لفظی برای یکی‌دانستنِ معنا کافی است؟ هر موضع را جداگانه با تفسیرش بخوانید." },
+  { terms: ["قرأ", "كتاب", "كتب", "تنزيل", "نزل"], title: "قرائت و نوشتار قرآن", question: "اگر منبعی اختلافِ قرائت یا رسم را در این آیه ثبت کرده، صورت‌ها و ارجاع‌ها را مقایسه کنید؛ بدونِ شاهدِ معتبر، اختلافِ تازه‌ای فرض نکنید." },
+  { terms: ["ترجم", "عرب", "عجم", "بيّن", "أعجمي", "قول"], title: "بررسی ترجمه‌ها", question: "ترجمه‌های فارسی این واژه را چگونه برگردانده‌اند؟ معنای واژه را از توضیحِ مفسر و افزودهٔ مترجم جدا کنید." },
 ];
 
 function detailPanelResearch(verse) {
@@ -2000,16 +2020,19 @@ function detailPanelResearch(verse) {
   const lexical = tokens.map((token) => {
     const matches = state.corpus.filter((record) => record.arabicNormalized.split(" ").includes(token.key));
     const refs = matches.slice(0, 5).map((record) => record.reference).join("، ");
-    return `<li><b>پرسش پیکره‌ای دربارهٔ «${escapeHTML(token.raw)}»</b><p>صورتِ دقیقِ این واژه در پیکره در ${faNumber(matches.length)} آیه دیده می‌شود. آیا با مقایسهٔ سیاقِ مواضع ${escapeHTML(refs || verse.reference)} می‌توان کارکردهای متفاوتش را از هم تفکیک کرد؟ شمارش، ریشه‌یابی صرفی نیست.</p><small>شاهد: متن عربی ${escapeHTML(verse.reference)}؛ جست‌وجوی صورت دقیق در پیکرهٔ محلی.</small></li>`;
+    return `<li><b>پرسش دربارهٔ واژهٔ «${escapeHTML(token.raw)}»</b><p>این صورتِ واژه در ${faNumber(matches.length)} آیه دیده می‌شود. با مقایسهٔ سیاقِ مواضعِ ${escapeHTML(refs || verse.reference)}، چه تفاوت‌هایی در کاربردِ آن آشکار می‌شود؟ شمارشِ صورتِ واژه، جای بررسیِ ریشه و ساختِ صرفی را نمی‌گیرد.</p><small>شاهد: متنِ عربیِ ${escapeHTML(verse.reference)}؛ مواضعِ دیگر را نیز با سیاق بخوانید.</small></li>`;
   }).join("");
   const thematicItems = (annotation.thematic || []).slice(0, 3).map((item) => `<li><b>مقایسهٔ موضوعی با ${escapeHTML(item.reference || "موضع مرتبط")}</b><p>${escapeHTML(item.relation || "پیوند پیشنهادی در پروندهٔ تحریری")}</p><small>پرسش پژوهشی: این پیوند بر اشتراک واژه، سیاق یا تفسیر استوار است؟ دو موضع را جداگانه بخوانید و نوع شاهد را مشخص کنید.</small></li>`).join("");
   const contextItems = (annotation.context || []).slice(0, 2).map((item) => `<li><b>خوانش سیاقی با ${escapeHTML(item.reference || "آیات پیرامون")}</b><p>${escapeHTML(item.relation || "پیوند سیاقیِ ثبت‌شده")}</p><small>پرسش پژوهشی: تغییر مخاطب، موضوع یا ساختار گفتار در این بازه چه اثری بر خوانش آیه می‌گذارد؟</small></li>`).join("");
   const sources = tafsirEntries(verse);
   const sourceQuestion = sources.length >= 2 ? `<li><b>پژوهش تطبیقی در خوانش مفسران</b><p>${sources.map((entry) => escapeHTML(entry.source.title)).join(" و ")} را در شرح همین آیه کنار هم بگذارید. کدام واژه یا گزاره را برجسته می‌کنند و کجا اختلاف روش دارند؟</p><small>${sources.map((entry) => `${escapeHTML(entry.source.title)}، نسخه ${escapeHTML(entry.source.version)}`).join("؛ ")}</small></li>` : "";
   const keys = new Set(tokens.map((token) => token.key));
-  const modern = MODERN_RESEARCH_LENSES.filter((lens) => lens.terms.some((term) => [...keys].some((key) => key.includes(term)))).slice(0, 2).map((lens) => `<li><b>زاویهٔ معاصر: ${escapeHTML(lens.title)}</b><p>${escapeHTML(lens.question)}</p><small>پیوند پیشنهادی فقط از واژهٔ «${escapeHTML(tokens.find((token) => lens.terms.some((term) => token.key.includes(term)))?.raw || "متن آیه")}» آغاز می‌شود؛ این مقایسه ادعای کاربرد قطعی یا پیش‌بینی علمی نیست.</small></li>`).join("");
-  const items = [curated, lexical, thematicItems, contextItems, sourceQuestion, modern].filter(Boolean).join("");
-  return `<section class="detail-panel research-panel"><p class="eyebrow">کارگاه پرسش‌سازی</p><h3>پژوهش در آیهٔ ${escapeHTML(verse.reference)}</h3><p class="reading-notice">این‌ها سرنخ و طرحِ اولیهٔ پژوهش بر اساس واژهٔ آیه، سیاقِ ثبت‌شده و متن‌های منبع‌دارند؛ پاسخ یا نتیجهٔ قطعی نیستند. برای زاویهٔ معاصر، ابتدا معنای آیه در بافت خودش و سپس حدود قیاس امروز را روشن کنید.</p><ol class="research-question-list">${items || `<li><b>پرسش متن‌محور</b><p>واژه‌های محوریِ همین آیه را در متن عربی، ترجمه، آیات مجاور و شرح‌های منبع‌دار ردیابی کنید؛ هر نتیجه را به شاهد مشخص پیوند دهید.</p></li>`}</ol></section>`;
+  const quranic = QURANIC_RESEARCH_LENSES.filter((lens) => lens.terms.some((term) => [...keys].some((key) => key.includes(normalize(term))))).slice(0, 2).map((lens) => {
+    const matchedToken = tokens.find((token) => lens.terms.some((term) => token.key.includes(normalize(term))));
+    return `<li><b>پرسشِ قرآنی: ${escapeHTML(lens.title)}</b><p>${escapeHTML(lens.question)}</p><small>این پرسش از واژهٔ «${escapeHTML(matchedToken?.raw || "متن آیه")}» آغاز می‌شود؛ اشتراکِ واژه به‌تنهایی یکی‌بودنِ معنا را ثابت نمی‌کند.</small></li>`;
+  }).join("");
+  const items = [curated, sourceQuestion, lexical, thematicItems, contextItems, quranic].filter(Boolean).join("");
+  return `<section class="detail-panel research-panel"><p class="eyebrow">کارگاه پرسش‌سازی</p><h3>پژوهش در آیهٔ ${escapeHTML(verse.reference)}</h3><p class="reading-notice">این پرسش‌ها نقطهٔ آغازِ بررسی‌اند، نه پاسخِ قطعی. هر برداشت را به واژه، سیاق و منبعِ روشن پیوند دهید؛ شباهتِ لفظی به‌تنهایی معنای یکسان را ثابت نمی‌کند.</p><ol class="research-question-list">${items || `<li><b>پرسش متن‌محور</b><p>واژه‌های محوریِ همین آیه را در متن عربی، ترجمه، آیات مجاور و شرح‌های منبع‌دار ردیابی کنید؛ هر نتیجه را به شاهد مشخص پیوند دهید.</p></li>`}</ol></section>`;
 }
 
 function detailPanelTafsir(verse) {
@@ -2021,19 +2044,19 @@ function detailPanelTafsir(verse) {
     const loading = state.tafsirLoading === source.id;
     const sourceUrl = /^https?:\/\//i.test(String(source.sourceUrl || "")) ? source.sourceUrl : "";
     const action = loaded ? `<span class="tafsir-loaded">متن بارگیری‌شده</span>`
-      : source.localAvailable === false ? `<span class="study-unavailable">متن کامل در بستهٔ محلی نیست</span>${sourceUrl ? `<a class="catalog-source-link" href="${escapeHTML(sourceUrl)}" target="_blank" rel="noopener noreferrer">مشاهدهٔ منبع ↗</a>` : ""}`
-      : `<button type="button" data-load-tafsir="${escapeHTML(source.id)}" ${state.tafsirLoading ? "disabled" : ""}>${loading ? "در حال بارگیری…" : "نمایش متن کامل"}</button>`;
+      : source.localAvailable === false ? `<span class="study-unavailable">متن کاملِ این اثر در دسترس نیست</span>${sourceUrl ? `<a class="catalog-source-link" href="${escapeHTML(sourceUrl)}" target="_blank" rel="noopener noreferrer">مشاهدهٔ منبع ↗</a>` : ""}`
+      : `<button type="button" data-load-tafsir="${escapeHTML(source.id)}" ${state.tafsirLoading ? "disabled" : ""}>${loading ? "در حال آماده‌سازی…" : "نمایش متن کامل"}</button>`;
     return `<article class="tafsir-choice"><div><b>${escapeHTML(source.title)}</b><small>${escapeHTML(source.author)} · نسخه ${escapeHTML(source.version)}</small></div>${action}</article>`;
   }).join("");
-  const loadingNotice = state.tafsirLoading ? `<p class="source-availability" role="status">در حال دریافت و آماده‌سازی متن انتخاب‌شده؛ به‌دلیل حجم منابع، هر بار یک تفسیر تکمیلی بارگیری می‌شود.</p>` : "";
+  const loadingNotice = state.tafsirLoading ? `<p class="source-availability" role="status">در حال آماده‌کردنِ متنِ انتخاب‌شده…</p>` : "";
   const errorNotice = state.tafsirLoadFailed ? `<p class="study-unavailable">بارگیری کامل نشد؛ اتصال را بررسی و دوباره روی «نمایش متن کامل» بزنید.</p>` : "";
   // دو منبعِ کوتاهِ پیش‌فرض برای همهٔ آیه‌ها یکسان بارگیری می‌شوند؛ به‌جای تکرارِ پرحجم،
   // فقط در یک بخشِ بسته و با برچسبِ روشن نمایش داده می‌شوند.
   const shorts = entries.filter((entry) => entry.source.preload !== false);
   const shortBody = shorts.map(({ source, text, footnotes }) => `<article class="source-card" lang="${escapeHTML(source.language)}" dir="rtl"><div class="source-card-head"><div><h4>${escapeHTML(source.title)}</h4><p>${escapeHTML(source.author)}</p></div><a href="${escapeHTML(source.sourceUrl)}" target="_blank" rel="noreferrer">نسخه و منبع ↗</a></div><p class="source-citation">${escapeHTML(tafsirCitation(source))}${source.license ? ` · ${escapeHTML(source.license)}` : ""}</p><div class="source-text">${escapeHTML(text)}</div>${footnotes ? `<div class="source-footnotes"><b>پانویسِ منبع</b>${escapeHTML(footnotes)}</div>` : ""}</article>`).join("");
-  const shortBlock = shortBody ? `<details class="tafsir-shorts"><summary>متنِ منبعِ تفسیری — برای هر آیه تکرار نمی‌شود</summary><p class="reading-notice">این متن‌ها عینِ منبعِ معرفی‌شده‌اند و خوانشِ تحریریِ همین اپ شمرده نمی‌شوند؛ آن‌ها را با انتساب و زبانِ خودِ منبع بخوانید.</p>${shortBody}</details>` : "";
+  const shortBlock = shortBody ? `<details class="tafsir-shorts"><summary>گزیده‌های تفسیریِ کوتاه</summary><p class="reading-notice">این نقل‌ها دیدگاهِ همان منبع‌اند؛ آن‌ها را با نامِ اثر و انتسابِ دقیق بخوانید.</p>${shortBody}</details>` : "";
   const curated = detailPanelDossier(verse, "classical");
-  return `${curated}<section class="detail-panel tafsir-panel"><p class="eyebrow">منابع تفسیریِ آیه</p><h3>متنِ منبع، انتساب، نسخه و پیوندِ دقیق</h3><p class="reading-notice">متن‌هایی که در بستهٔ محلی موجودند بی‌ویرایش نمایش داده می‌شوند؛ برای منابعی که متن کاملشان در این بسته نیست، پیوند و ارجاع آمده است. هر نظر را به مفسرِ خودش نسبت دهید و با دیگری یکی نگیرید.</p>${loadingNotice}${errorNotice}<div class="tafsir-choices"><h4>تفاسیر تکمیلی و پیوندهای مطالعه</h4>${extended}</div>${major}${catalogue}${shortBlock}</section>`;
+  return `${curated}<section class="detail-panel tafsir-panel"><p class="eyebrow">منابع تفسیریِ آیه</p><h3>متنِ منبع، انتساب، نسخه و پیوندِ دقیق</h3><p class="reading-notice">هر نقل با نامِ اثر و ارجاعِ روشن آمده است؛ برای مطالعهٔ آثارِ دیگر، پیوندِ کتابخانهٔ منبع را دنبال کنید. هر نظر را به مفسرِ خودش نسبت دهید و با دیگری یکی نگیرید.</p>${loadingNotice}${errorNotice}<div class="tafsir-choices"><h4>تفاسیر تکمیلی و پیوندهای مطالعه</h4>${extended}</div>${major}${catalogue}${shortBlock}</section>`;
 }
 
 const DOSSIER_FIELDS = {
@@ -2085,7 +2108,7 @@ function archivedBaseSection(verse) {
     return `<div class="archive-field"><h4>${escapeHTML(labels[fieldId] || fieldId)}</h4><ol>${entries.map((item) => `<li><p>${escapeHTML(item.text || "")}</p><small>${escapeHTML(item.cite || "")}</small></li>`).join("")}</ol></div>`;
   }).join("");
   if (!groups) return "";
-  return `<details class="archive-base"><summary>بایگانیِ نسخهٔ پیشینِ شش فیلدِ پایه (حفظ‌شده، نمایشِ ثانویه)</summary><p class="reading-notice">این بندها از پروندهٔ پنج‌مدخلیِ پیشین می‌آیند و حذف نشده‌اند؛ چون با سیاستِ تنوعِ منابعِ v2 هم‌خوان نیستند، پس از نسخهٔ بازبینی‌شده و در حالتِ بسته نمایش داده می‌شوند.</p>${groups}</details>`;
+  return `<details class="archive-base"><summary>یادداشت‌های پیشینِ همین بخش</summary><p class="reading-notice">این یادداشت‌ها برای تکمیلِ پیشینه نگه داشته شده‌اند؛ پیش از استفاده، آن‌ها را با منبع و سیاقِ آیه بسنجید.</p>${groups}</details>`;
 }
 
 function dossierSource(sourceId) {
@@ -2095,10 +2118,10 @@ function dossierSource(sourceId) {
 function dossierKindLabel(item) {
   const labels = {
     "source-quote": "گزیدهٔ مستقیم از متنِ منبع",
-    "source-coverage-note": "یادداشتِ پوششِ دادهٔ منبع؛ نه نقلِ دیدگاه",
+    "source-coverage-note": "یادداشتِ منابعِ بررسی‌شده؛ نه نقلِ دیدگاه",
     "short-source-excerpt-note": "گزیدهٔ کوتاه؛ بدونِ تعمیم به دیدگاهِ کامل",
     "editorial-inference": "استنباطِ تحریری، نه نقلِ مفسر",
-    "editorial-method-application": "کاربردِ محدودِ مدلِ معنایی",
+    "editorial-method-application": "کاربردِ محدودِ چارچوبِ معناشناختی",
     "editorial-critique": "قید و پرسشِ انتقادیِ تحریری",
     "editorial-question": "پرسشِ تحریری، نه نتیجه",
     "editorial-application": "پیشنهادِ تحریری، نه حکم",
@@ -2128,14 +2151,14 @@ function dossierItems(verse, field) {
   }).join("")}</ol>`;
 }
 
-const CRITICAL_READING_METHOD = "روشِ برنامه در خوانشِ انتقادی: بر اساس دیدگاه‌های مطرح‌شده در منابعِ تفسیری و پژوهش‌های علمی دربارهٔ همین آیه، پرسشِ انتقادی طرح می‌شود تا خواننده به تأمل واداشته شود و در پیِ پاسخ برآید؛ در پایان نیز به منابعِ مرتبط ارجاع داده می‌شود. این پرسش‌ها تحلیل و تفکرِ انتقادی را تقویت می‌کنند: هر پرسش یعنی آزمودنِ پیش‌فرض‌های خوانش، سنجیدنِ دلیل‌های موافق و مخالف و بازخوانیِ خودِ آیه؛ و پاسخِ نهایی بر عهدهٔ خواننده است تا از همان منابعِ ارجاع‌شده و فراتر از آن پیگیری شود.";
+const CRITICAL_READING_METHOD = "خوانشِ انتقادی با توجه به دیدگاه‌های مطرح‌شده در منابعِ تفسیری و پژوهش‌های علمی دربارهٔ همین آیه پرسش‌هایی پیش می‌کشد تا پیش‌فرض‌های خوانش، دلیل‌های موافق و مخالف و نسبتِ برداشت با خودِ آیه سنجیده شود. این پرسش‌ها سرآغازِ مطالعه‌اند؛ پاسخِ نهایی را با رجوع به منابعِ ارجاع‌شده و پژوهش‌های دیگر پیگیری کنید.";
 
 function detailPanelDossier(verse, field) {
   const meta = DOSSIER_FIELDS[field];
   const items = dossierItems(verse, field);
   if (!items) return "";
   const dossier = dossierFor(verse);
-  const badge = dossier && dossier.standard === 2 ? `<span class="standard-badge">نسخهٔ ۲ · نیازمندِ بازبینی تخصصی</span>` : "";
+  const badge = dossier && dossier.standard === 2 ? `<span class="standard-badge">نیازمندِ بازبینی تخصصی</span>` : "";
   const method = field === "critical" ? `<p class="reading-notice critical-method">${escapeHTML(CRITICAL_READING_METHOD)}</p>` : "";
   return `<section class="detail-panel dossier-panel"><p class="eyebrow">${escapeHTML(meta.eyebrow)}</p><h3>${escapeHTML((dossier && dossier.title) || meta.title)}${badge}</h3>${method}${items}</section>`;
 }
@@ -2144,8 +2167,8 @@ function allLegacyFieldSection(verse, field) {
   const meta = DOSSIER_FIELDS[field];
   const dossier = dossierFor(verse);
   const items = dossierItems(verse, field);
-  const list = items || `<p class="field-gap-note">برای ${escapeHTML(verse.reference)} هنوز دادهٔ مستند در این فیلد ثبت نشده است؛ این خلأ با متنِ ساختگی پُر نمی‌شود.</p>`;
-  return `<article class="all-dossier-field"><header><h4>${escapeHTML(meta.title)}</h4><span>${items ? "دادهٔ ثبت‌شده" : "نیازمند ثبت"}</span></header>${list}</article>`;
+  const list = items || `<p class="field-gap-note">برای ${escapeHTML(verse.reference)} هنوز شاهدِ مستندی در این بخش گردآوری نشده است.</p>`;
+  return `<article class="all-dossier-field"><header><h4>${escapeHTML(meta.title)}</h4><span>${items ? "شواهدِ موجود" : "نیازمند پژوهش"}</span></header>${list}</article>`;
 }
 
 function lexicalItemsForVerse(verse) {
@@ -2186,7 +2209,7 @@ function standard3FieldSection(verse, definition, compact = false) {
     const words = String(entry.text || "").trim().split(/\s+/).filter(Boolean).length;
     return words >= minWords && String(entry.cite || "").trim() && String(entry.evidence || "").trim() && String(entry.limit || "").trim();
   });
-  const statusLabel = complete ? "تکمیلِ معیار" : entries.length ? "ناقص · نیازمند تکمیل" : "نیازمند پژوهش";
+  const statusLabel = entries.length ? `${faNumber(entries.length)} مدخلِ ثبت‌شده` : "نیازمند پژوهش";
   const statusClass = complete ? "complete" : entries.length ? "partial" : "pending";
   const entryMarkup = entries.map((entry, index) => {
     const source = entry.sourceId ? dossierSource(entry.sourceId) : null;
@@ -2195,14 +2218,12 @@ function standard3FieldSection(verse, definition, compact = false) {
     const kind = kindLabels[entry.kind] || "";
     return `<li class="standard3-entry"><b>${faNumber(index + 1)}.</b>${kind ? `<small class="standard3-kind">${escapeHTML(kind)}</small>` : ""}<span>${scholarCite(entry.text || "")}</span>${entry.cite ? `<small><b>ارجاع:</b> ${scholarCite(entry.cite)}</small>` : ""}${sourceText ? `<small><b>منبع:</b> ${escapeHTML(sourceText)}</small>` : ""}${entry.evidence ? `<small><b>شاهد:</b> ${scholarCite(entry.evidence)}</small>` : ""}${entry.limit ? `<small><b>حدّ خوانش:</b> ${scholarCite(entry.limit)}</small>` : ""}</li>`;
   }).join("");
-  const coverageNote = record?.sourceCoverageNote || "برای این فیلد هنوز مقابلهٔ مستقلِ منبع انجام نشده است؛ این یادداشت ادعای نبودِ منبع نیست.";
-  const followUp = record?.followUp || `برای ${verse.reference}، پنج بندِ مستقلِ دست‌کم ۱۴واژه‌ای با ارجاعِ مقابله‌شده، شاهدِ دقیق و حدّ خوانش گردآوری شود؛ تا آن زمان این فیلد ناتمام است.`;
   const lexical = definition.id === "linguistics" ? verseLexicalBlock(verse) : "";
   if (compact && !entries.length && !lexical) return "";
   if (compact) {
-    return `<article class="all-dossier-field standard3-field"><header><h4>${escapeHTML(definition.label)}</h4><span class="standard3-status ${statusClass}">${faNumber(entries.length)} از ${faNumber(required)} · ${statusLabel}</span></header>${lexical}${entryMarkup ? `<ol class="standard3-entry-list">${entryMarkup}</ol>` : ""}</article>`;
+    return `<article class="all-dossier-field standard3-field"><header><h4>${escapeHTML(definition.label)}</h4><span class="standard3-status ${statusClass}">${statusLabel}</span></header>${lexical}${entryMarkup ? `<ol class="standard3-entry-list">${entryMarkup}</ol>` : ""}</article>`;
   }
-  return `<article class="all-dossier-field standard3-field"><header><h4>${escapeHTML(definition.label)}</h4><span class="standard3-status ${statusClass}">${faNumber(entries.length)} از ${faNumber(required)} · ${statusLabel}</span></header><p class="standard3-description">${escapeHTML(definition.description || "")}</p>${lexical}${entryMarkup ? `<ol class="standard3-entry-list">${entryMarkup}</ol>` : `<p class="field-gap-note">برای این آیه هنوز بندِ مستند در این فیلد ثبت نشده است. وضعیت: صفر از پنج؛ محتوای پژوهشی عمداً ساخته نشده.</p>`}</article>`;
+  return `<article class="all-dossier-field standard3-field"><header><h4>${escapeHTML(definition.label)}</h4><span class="standard3-status ${statusClass}">${statusLabel}</span></header><p class="standard3-description">${escapeHTML(definition.description || "")}</p>${lexical}${entryMarkup ? `<ol class="standard3-entry-list">${entryMarkup}</ol>` : `<p class="field-gap-note">برای این آیه هنوز شاهدِ پژوهشیِ مستند در این بخش گردآوری نشده است.</p>`}</article>`;
 }
 
 const SOURCE_ROLE_LABELS = {
@@ -2220,22 +2241,12 @@ function sourceMixBlock(verse) {
   const dossier = dossierFor(verse);
   const mix = Array.isArray(dossier?.sourceMix) ? dossier.sourceMix : [];
   if (!mix.length) return "";
-  const tier = dossier?.tier === "core"
-    ? "سطحِ core: سه مدخل در هر فیلدِ پایه"
-    : "سطحِ full: پنج مدخل در هر فیلدِ پایه";
-  const policyVersion = Number(dossier?.sourcePolicyVersion || 1);
-  const diverse = dossier?.requiresDiverseSources
-    ? " · سیاستِ v3: دست‌کم یک منبعِ شیعی (مجمع البيان/التبيان/الميزان/نمونه)، یک منبعِ سنّی و یک مقالهٔ داوری‌شده"
-    : "";
-  const policy = policyVersion >= 2
-    ? "سیاستِ تنوعِ منابع v2: دست‌کم سه اثرِ متمایز، یک تفسیرِ کهن و یک منبعِ معاصر؛ حداکثر یک مدخل از التفسیر المیسّر" + diverse
-    : "سیاستِ پیشین (v1): تنوعِ منابع هنوز به معیار v2 نرسیده است";
   const rows = mix.map((item) => {
     const role = SOURCE_ROLE_LABELS[item.role] || SOURCE_ROLE_LABELS.other;
     return `<li class="dossier-item"><b>${escapeHTML(item.work)}</b><span>${escapeHTML(role)}</span><small>${Number(item.entries) || 0} مدخل</small></li>`;
   }).join("");
   const coverage = dossier?.coverageNote ? `<p class="reading-notice">${escapeHTML(dossier.coverageNote)}</p>` : "";
-  return `<section class="detail-panel source-mix-panel"><p class="eyebrow">شفافیتِ منابع</p><h3>منابعِ همین آیه</h3><p class="reading-notice">${escapeHTML(tier)} · ${escapeHTML(policy)}</p><ol class="dossier-list source-mix-list">${rows}</ol>${coverage}</section>`;
+  return `<section class="detail-panel source-mix-panel"><p class="eyebrow">شفافیتِ منابع</p><h3>منابعِ همین آیه</h3><p class="reading-notice">فهرستِ زیر منابعی را نشان می‌دهد که در مطالعهٔ این آیه به‌کار رفته‌اند؛ برای جزئیاتِ هر نقل، ارجاعِ همان بند را ببینید.</p><ol class="dossier-list source-mix-list">${rows}</ol>${coverage}</section>`;
 }
 
 const LEGACY_STUDY_FIELDS = [
@@ -2244,7 +2255,7 @@ const LEGACY_STUDY_FIELDS = [
   ["principles", "اصول زندگی و مبانی"],
   ["framework", "چارچوب معنایی"],
   ["thematic", "تفسیر موضوعی"],
-  ["network", "نظم شبکه‌ای"],
+  ["network", "هم‌نشینیِ واژگانی"],
   ["context", "سیاق و جایگاه"],
   ["research", "پژوهش در آیه"],
 ];
@@ -2258,7 +2269,7 @@ function legacyStudyGroups(verse) {
     return `<section class="all-dossier-group legacy-study-group" data-legacy-study="${fieldId}"><h3>${escapeHTML(label)}</h3>${body}</section>`;
   }).join("");
   if (!groups) return "";
-  return `<section class="detail-panel legacy-study-panel" data-legacy-study-panel="true"><p class="eyebrow">هشت فیلدِ پیشینِ همین آیه</p><h3>هشت فیلدِ تحریری، در کنارِ شش فیلدِ پایه و ده فیلدِ افزوده</h3><p class="reading-notice">این بندها پیش از افزودنِ ده فیلدِ تازه نوشته شده‌اند و حذف نمی‌شوند؛ هر مدخل شاهد یا پرسشِ خود را دارد و پیش‌نویسِ نیازمندِ بازبینی است. برای دیدنِ هر فیلد در نمای کامل هم می‌توانید از زبانه‌های بالا استفاده کنید.</p></section>${groups}`;
+  return `<section class="detail-panel legacy-study-panel" data-legacy-study-panel="true"><p class="eyebrow">یادداشت‌های پیشینِ همین آیه</p><h3>برداشت‌های تکمیلی</h3><p class="reading-notice">این یادداشت‌ها برای پیگیریِ بیشتر نگه داشته شده‌اند؛ هر مورد را با شاهد و منبعِ خود بسنجید.</p></section>${groups}`;
 }
 
 function fieldIndexItem(tab, label, count) {
@@ -2283,7 +2294,7 @@ function completeDossierPanel(verse) {
   const annotation = reviewedStudyFor(verse);
   const studyItems = [
     ["messages", "پیام‌های آیه"], ["foundations", "اصول زندگی و مبانی"], ["framework", "چارچوب معنایی"],
-    ["thematic", "تفسیر موضوعی"], ["network", "نظم شبکه‌ای"],
+    ["thematic", "تفسیر موضوعی"], ["network", "هم‌نشینیِ واژگانی"],
   ].map(([tab, label]) => {
     const fieldId = tab === "foundations" ? "principles" : tab;
     const value = annotation?.[fieldId];
@@ -2296,7 +2307,7 @@ function completeDossierPanel(verse) {
     if (definition.id === "linguistics") count += lexicalItemsForVerse(verse).length;
     return fieldIndexItem(`standard3_${definition.id}`, definition.label, count);
   }).join("");
-  return `<section class="complete-dossier"><section class="detail-panel complete-dossier-intro"><p class="eyebrow">پروندهٔ آیه</p><h3>فیلدهای ${escapeHTML(verse.reference)}؛ روی هر عنوان بزنید</h3><p class="reading-notice">متن و ترجمهٔ آیه در بالای همین صفحه است. هر عنوان، فیلدِ مستقلِ همین آیه است و فقط مطالبی را نشان می‌دهد که برگرفته از مضمون و محتوای همین آیه و با ارجاعِ منبع‌اند؛ فیلدِ بی‌ماده «نیازمند پژوهش» می‌ماند و با متنِ تکراری پر نمی‌شود.</p></section><section class="all-dossier-group"><h3>شش فیلدِ پایه</h3><div class="field-index-grid">${baseItems}</div></section><section class="all-dossier-group"><h3>هشت فیلدِ پیشین</h3><div class="field-index-grid">${studyItems}</div></section><section class="all-dossier-group"><h3>ده فیلدِ افزودهٔ پژوهشی</h3><div class="field-index-grid">${extendedItems}</div></section></section>`;
+  return `<section class="complete-dossier"><section class="detail-panel complete-dossier-intro"><p class="eyebrow">پروندهٔ آیه</p><h3>مطالعهٔ آیهٔ ${escapeHTML(verse.reference)}</h3><p class="reading-notice">متن و ترجمهٔ آیه در بالای همین صفحه است. برای دیدنِ برداشت‌ها و شواهد، عنوانِ هر بخش را انتخاب کنید؛ بخشِ بی‌شاهد «نیازمند پژوهش» می‌ماند و با متنِ تکراری پُر نمی‌شود.</p></section><section class="all-dossier-group"><h3>متن، سیاق و تفسیر</h3><div class="field-index-grid">${baseItems}</div></section><section class="all-dossier-group"><h3>برداشت‌ها و پیوندهای معنایی</h3><div class="field-index-grid">${studyItems}</div></section><section class="all-dossier-group"><h3>پرسش‌های تکمیلی</h3><div class="field-index-grid">${extendedItems}</div></section></section>`;
 }
 
 function standard3FieldDefinitions() {
@@ -2304,30 +2315,11 @@ function standard3FieldDefinitions() {
   return definitions;
 }
 
-function fieldDesignBlock(definition) {
-  if (!definition || !definition.question) return "";
-  const core = Number(definition.minEntries?.core ?? 1);
-  const full = Number(definition.minEntries?.full ?? 5);
-  return `<div class="field-design"><p><b>پرسشِ پژوهشیِ این فیلد:</b> ${escapeHTML(definition.question)}</p>
-    <p><b>شرطِ پذیرشِ مدخل:</b> ${escapeHTML(definition.acceptance || "")}</p>
-    <p><b>آنچه پذیرفته نمی‌شود:</b> ${escapeHTML(definition.rejection || "")}</p>
-    <p class="reading-notice">آستانهٔ سطحِ core: ${core} مدخلِ مستند · آستانهٔ سطحِ full: ${full} مدخل · هر مدخل باید متن، ارجاع، شاهد و حدِ استنباط را با هم داشته باشد.</p></div>`;
-}
-
-function fieldDesignOverview() {
-  const design = state.standard3Dossier?.criteria?.extendedFieldStandard;
-  const definitions = standard3FieldDefinitions();
-  if (!Array.isArray(definitions) || !definitions.some((field) => field.question)) return "";
-  const rows = definitions.map((field) => `<li class="dossier-item"><b>${escapeHTML(field.label)}</b><span>${escapeHTML(field.question || "")}</span></li>`).join("");
-  const note = design?.note ? `<p class="reading-notice">${escapeHTML(design.note)}</p>` : "";
-  return `<section class="detail-panel field-design-panel"><p class="eyebrow">طراحیِ ده فیلدِ ذیلِ آیه</p><h3>هر فیلد چه پرسشی را پاسخ می‌دهد؟</h3>${note}<ol class="dossier-list field-design-list">${rows}</ol></section>`;
-}
-
 function standard3FieldPanel(verse, fieldId) {
   const definitions = state.standard3Dossier?.fields?.length ? state.standard3Dossier.fields : STANDARD3_FIELD_FALLBACKS;
   const definition = definitions.find((field) => field.id === fieldId) || STANDARD3_FIELD_FALLBACKS.find((field) => field.id === fieldId);
   if (!definition) return completeDossierPanel(verse);
-  return `<section class="detail-panel standard3-field-page"><p class="eyebrow">فیلدِ آیه‌محور · ${escapeHTML(verse.reference)}</p><h3>${escapeHTML(definition.label)}</h3>${standard3FieldSection(verse, definition)}</section>`;
+  return `<section class="detail-panel standard3-field-page"><p class="eyebrow">پرسشِ پژوهشی · ${escapeHTML(verse.reference)}</p><h3>${escapeHTML(definition.label)}</h3>${standard3FieldSection(verse, definition)}</section>`;
 }
 
 function dossierAnchors(verse, kind) {
@@ -2339,24 +2331,32 @@ function dossierAnchors(verse, kind) {
 function detailPanelModern(verse) {
   const curated = detailPanelDossier(verse, "modern");
   if (curated) return curated;
-  const anchors = dossierAnchors(verse, "معاصر");
-  const items = anchors.map((anchor) => `<li class="dossier-item"><b>${escapeHTML(anchor.field)}</b><span>${scholarCite(anchor.claim)}</span><small>${scholarCite(anchor.cite)}</small></li>`).join("");
-  return `<section class="detail-panel dossier-panel"><p class="eyebrow">مطالعات قرآنی و تفسیریِ معاصر</p><h3>مسیرِ پژوهشِ امروز برای این آیه</h3><p class="reading-notice draft-study-notice">برای این آیه هنوز خوانشِ تحریریِ معاصر نوشته نشده است. به‌جای متنِ ساختگی، پژوهش‌های معاصرِ هم‌موضوع و مرزِ استنباطشان نشان داده می‌شود؛ این بندها جانشینِ خوانشِ همین آیه نیستند.</p>${items ? `<ol class="dossier-list">${items}</ol>` : `<p class="dossier-empty">در بانکِ پژوهش، لنگرِ معاصری برای این آیه ثبت نشده است؛ نوشتنِ خوانشِ معاصر باید از پیکره و منابعِ داوری‌شده آغاز شود.</p>`}</section>`;
+  const pilot = state.scholarPilotData?.[verse.id];
+  if (pilot?.modern) {
+    const sources = (pilot.anchors || []).map((id) => state.scholarAnchorById?.get(id)).filter(Boolean);
+    const citations = sources.map((anchor) => escapeHTML(anchor.cite)).join("؛ ");
+    return `<section class="detail-panel dossier-panel"><p class="eyebrow">مطالعات معاصر · نمونهٔ تحریری</p><h3>خوانشِ اختصاصیِ آیهٔ ${escapeHTML(verse.reference)}</h3><p>${scholarCite(pilot.modern)}</p>${citations ? `<small>${citations}</small>` : ""}<p class="scholar-note">این یادداشت به همین آیه اختصاص دارد و به آیاتِ دیگر تعمیم داده نمی‌شود.</p></section>`;
+  }
+  return `<section class="detail-panel dossier-panel"><p class="eyebrow">مطالعات معاصر</p><h3>پژوهش دربارهٔ همین آیه</h3><p class="reading-notice draft-study-notice">خوانشِ معاصرِ اختصاصی نوشته نشده است. به‌جای آوردنِ پژوهشی هم‌موضوع، منبع‌های مربوط به همین آیه را در بخشِ «منابع تفسیری» ببینید.</p>${dossierCoverage()}</section>`;
 }
 
 function detailPanelCritical(verse) {
   const curated = detailPanelDossier(verse, "critical");
   if (curated) return curated;
-  const anchors = [...dossierAnchors(verse, "معاصر"), ...dossierAnchors(verse, "کهن")].slice(0, 3);
-  const items = anchors.map((anchor) => `<li class="dossier-item"><b>${escapeHTML(anchor.field)} · ${escapeHTML(anchor.kind)}</b><span>${scholarCite(anchor.limit)}</span><small>${scholarCite(anchor.cite)} · پرسشِ باز: ${scholarCite(anchor.question)}</small></li>`).join("");
-  return `<section class="detail-panel dossier-panel"><p class="eyebrow">خوانش انتقادی · سنجشِ پیش‌فرض و مرز</p><h3>چه چیزی را می‌توان نقد کرد و چه چیزی را نه</h3><p class="reading-notice draft-study-notice">برای این آیه خوانشِ انتقادیِ تحریری نوشته نشده است. آنچه می‌بینید مرزِ استنباطِ لنگرهای پژوهشی است، نه نقدِ نهایی؛ خوانشِ انتقادی پیش از هر چیز پیش‌فرض‌ها و تبارِ تطبیق‌ها را می‌سنجد.</p><p class="reading-notice critical-method">${escapeHTML(CRITICAL_READING_METHOD)}</p>${items ? `<ol class="dossier-list">${items}</ol>` : `<p class="dossier-empty">لنگرِ پژوهشیِ ثبت‌شده‌ای برای سنجشِ انتقادیِ این آیه در بانک نیست.</p>`}</section>`;
+  const pilot = state.scholarPilotData?.[verse.id];
+  if (pilot?.critique) {
+    const sources = (pilot.anchors || []).map((id) => state.scholarAnchorById?.get(id)).filter(Boolean);
+    const citations = sources.map((anchor) => escapeHTML(anchor.cite)).join("؛ ");
+    return `<section class="detail-panel dossier-panel"><p class="eyebrow">خوانش انتقادی · نمونهٔ تحریری</p><h3>حدودِ برداشت از آیهٔ ${escapeHTML(verse.reference)}</h3><p>${scholarCite(pilot.critique)}</p>${citations ? `<small>${citations}</small>` : ""}<p class="scholar-note">این یادداشت به همین آیه اختصاص دارد و به آیاتِ دیگر تعمیم داده نمی‌شود.</p></section>`;
+  }
+  return `<section class="detail-panel dossier-panel"><p class="eyebrow">خوانش انتقادی</p><h3>سنجشِ برداشت‌ها در آیهٔ ${escapeHTML(verse.reference)}</h3><p class="reading-notice draft-study-notice">برای این آیه هنوز خوانشِ انتقادیِ اختصاصی نوشته نشده است؛ هیچ لنگرِ عمومی یا قیاسِ بیرونی را به‌جای بررسیِ خودِ آیه نمی‌آوریم.</p><p class="reading-notice critical-method">${escapeHTML(CRITICAL_READING_METHOD)}</p>${dossierCoverage()}</section>`;
 }
 
 function detailPanelNotes(verse) {
   const curated = detailPanelDossier(verse, "notes");
   if (curated) return curated;
-  return `<section class="detail-panel"><p class="eyebrow">نکات آیه ـ دادهٔ قابل بازبینی</p><h3>متن، نکته‌های قابل پیگیری و شاهدِ منبع‌دار</h3>
-    <p class="reading-notice">«صورتِ بازیابی» با «معنای نهایی» یکی نیست. نخست نکته‌های متن‌محور و نقلِ آیه را ببینید؛ سپس دادهٔ دقیقِ بازیابی و مرزِ استنتاج را کنترل کنید.</p>
+  return `<section class="detail-panel"><p class="eyebrow">نکته‌های آیه</p><h3>متن، نکته‌های قابل پیگیری و شاهدِ منبع‌دار</h3>
+    <p class="reading-notice">یک واژه یا عبارت به‌تنهایی معنای نهایی را تعیین نمی‌کند. نخست متن و نقلِ آیه را بخوانید؛ سپس شاهدهای دیگر و مرزِ برداشت را بسنجید.</p>
     ${inlineStudyBody(verse, "notes")}
 </section>`;
 }
@@ -2382,16 +2382,16 @@ function semanticModelCards(verse) {
     { title: "بالا/پایین", terms: ["فوق", "تحت", "رفع", "نزل", "سماء", "ارض"] },
     { title: "دادوستد", terms: ["اشترى", "اشتری", "باع", "تجارة", "تجاره", "ربح", "خسر"] },
   ].map((schema) => ({ ...schema, hits: tokens.filter((token) => schema.terms.some((term) => normalize(term) === token.key || token.key.includes(normalize(term)) )).map((token) => token.raw) })).filter((schema) => schema.hits.length);
-  const izutsu = anchors.length ? `<ul>${anchors.map((item) => `<li><b>واژهٔ لنگر:</b> «${escapeHTML(item.token)}»؛ در ${faNumber(item.count)} آیه دیده شده است. <b>هم‌نشین‌های این موضع:</b> ${escapeHTML(anchors.filter((other) => other.token !== item.token).map((other) => other.token).join("، ") || "واژهٔ لنگرِ دیگری شناسایی نشد")}</li>`).join("")}</ul><p><b>عملیات مدل:</b> سنجشِ هم‌نشینی، تقابل و توزیعِ واژه‌ها؛ شمارش به‌تنهایی معنای نهایی نمی‌سازد.</p>` : `<p>واژهٔ محتواییِ قابل اتکا برای این تحلیلِ سطحی پیدا نشد؛ میدان معنایی ساخته نمی‌شود.</p>`;
-  const fillmore = `<ul><li><b>قابِ زبانیِ قابل مشاهده:</b> ${escapeHTML(frameCue?.title || "گزارش/توصیفِ جمله؛ قابِ رویدادیِ قطعی از این لایه استخراج نشد")}</li><li><b>شاهد:</b> ${escapeHTML(frameCue?.evidence || "نشانگرِ روشنِ گفتار یا خطاب در این بررسی سطحی ثبت نشد")}</li><li><b>پرسش نقش‌ها:</b> فاعل، کنش، مخاطب و موضوعِ گفتار باید از نحو و سیاق تعیین شوند؛ در این نسخه نقشِ حذف‌شده حدس زده نمی‌شود.</li></ul><p><b>عملیات مدل:</b> بازسازی قاب/صحنه و نقش‌های معنایی فقط تا جایی که ساختِ متن آشکار می‌کند.</p>`;
-  const cognitive = schemaLexicon.length ? `<ul>${schemaLexicon.map((item) => `<li><b>${escapeHTML(item.title)}:</b> محرک‌های لفظیِ همین آیه: ${escapeHTML([...new Set(item.hits)].join("، "))}.</li>`).join("")}</ul><p>وجودِ محرک فقط امکانِ بررسیِ طرح‌واره را می‌دهد؛ استعاره یا معنای اعتقادیِ نهایی را به‌تنهایی ثابت نمی‌کند.</p>` : `<p>در واژه‌های قابل شناساییِ این آیه، محرکِ لفظیِ طرح‌واره‌های فعالِ این واژه‌نامه پیدا نشد؛ از تصویرسازیِ بی‌شاهد خودداری می‌شود.</p>`;
-  return `<div class="semantic-model-grid"><section class="semantic-model-card"><h4>ایزوتسو: شبکهٔ واژگان و جهان‌بینی</h4><p><b>پرسش مدل:</b> واژه‌های کانونی در این آیه با چه مفاهیم و تقابل‌هایی رابطه دارند؟</p>${izutsu}<p><b>حدّ نتیجه:</b> هم‌نشینی و بسامد، دادهٔ اکتشافی‌اند؛ برای تفسیر باید کاربردهای دیگر و شواهد تفسیری مقایسه شوند.</p></section><section class="semantic-model-card"><h4>فیلمور: قاب و نقش‌های صحنه</h4><p><b>پرسش مدل:</b> چه صحنه‌ای فعال است و چه کسی چه کنشی را نسبت به چه کسی/چیزی انجام می‌دهد؟</p>${fillmore}<p><b>حدّ نتیجه:</b> نقشِ نحوی و نقشِ معنایی همیشه یکی نیست؛ تحلیل نحویِ دقیق‌تر ممکن است لازم باشد.</p></section><section class="semantic-model-card"><h4>معناشناسی شناختی: طرح‌واره و نگاشت</h4><p><b>پرسش مدل:</b> کدام تجربهٔ مکانی/بدنی در صورت‌بندیِ مفهوم فعال شده است؟</p>${cognitive}<p><b>حدّ نتیجه:</b> نبودِ محرک، طرح‌واره را رد نمی‌کند؛ وجودِ واژه هم نگاشت استعاری را به‌تنهایی اثبات نمی‌کند.</p></section></div>`;
+  const izutsu = anchors.length ? `<ul>${anchors.map((item) => `<li><b>واژهٔ کلیدی:</b> «${escapeHTML(item.token)}»؛ در ${faNumber(item.count)} آیه دیده شده است. <b>هم‌نشین‌های این موضع:</b> ${escapeHTML(anchors.filter((other) => other.token !== item.token).map((other) => other.token).join("، ") || "واژهٔ کلیدیِ دیگری شناسایی نشد")}</li>`).join("")}</ul><p><b>خوانشِ واژگانی:</b> هم‌نشینی، تقابل و پراکندگیِ واژه‌ها را بسنجید؛ شمارش به‌تنهایی معنای نهایی نمی‌سازد.</p>` : `<p>در این آیه سرنخِ واژگانیِ کافی برای این پرسش نیافتیم؛ معنا را با سیاق و شواهدِ تفسیری بسنجید.</p>`;
+  const fillmore = `<ul><li><b>قابِ زبانی:</b> ${escapeHTML(frameCue?.title || "گزارش یا توصیفِ جمله")}</li><li><b>شاهد:</b> ${escapeHTML(frameCue?.evidence || "عبارتِ آیه را با نحو و سیاق بررسی کنید")}</li><li><b>پرسشِ نقش‌ها:</b> فاعل، کنش، مخاطب و موضوعِ گفتار را از نحو و سیاق تعیین کنید؛ نقشِ حذف‌شده را بدونِ قرینه حدس نزنید.</li></ul><p><b>خوانشِ صحنه:</b> ببینید متن چه کنش و رابطه‌ای را آشکار می‌کند.</p>`;
+  const cognitive = schemaLexicon.length ? `<ul>${schemaLexicon.map((item) => `<li><b>${escapeHTML(item.title)}:</b> واژه‌هایِ این آیه: ${escapeHTML([...new Set(item.hits)].join("، "))}.</li>`).join("")}</ul><p>این واژه‌ها پرسشی دربارهٔ تصویر یا تجربهٔ بدنی پیش می‌کشند؛ استعاره یا معنای نهایی را به‌تنهایی ثابت نمی‌کنند.</p>` : `<p>برای این آیه سرنخِ روشنی از تصویرهای این حوزه نیافتیم؛ برداشتِ بی‌شاهد نسازید.</p>`;
+  return `<div class="semantic-model-grid"><section class="semantic-model-card"><h4>ایزوتسو: پیوندِ واژه‌ها و جهان‌بینی</h4><p><b>پرسش:</b> واژه‌های کانونیِ این آیه با چه مفاهیم و تقابل‌هایی همراه‌اند؟</p>${izutsu}<p><b>برای ادامه:</b> هم‌نشینی و بسامد را سرنخ بدانید و کاربردهای دیگر و شواهدِ تفسیری را هم بسنجید.</p></section><section class="semantic-model-card"><h4>فیلمور: قاب و نقش‌های صحنه</h4><p><b>پرسش:</b> چه رخدادی یا گفتاری مطرح است و چه کسی چه می‌کند؟</p>${fillmore}<p><b>برای ادامه:</b> نقشِ دستوری و معنایی را از هم متمایز کنید.</p></section><section class="semantic-model-card"><h4>معناشناسی شناختی: تصویر و تجربه</h4><p><b>پرسش:</b> آیا تصویر یا تجربهٔ مکانی و بدنی به فهمِ مفهوم کمک می‌کند؟</p>${cognitive}<p><b>برای ادامه:</b> نبودِ یک واژه، آن تصویر را رد نمی‌کند؛ وجودِ واژه هم نگاشتِ استعاری را به‌تنهایی ثابت نمی‌کند.</p></section></div>`;
 }
 
 function detailPanelFramework(verse) {
   const curated = reviewedStudyField(verse, "framework");
-  if (curated) return `<section class="detail-panel"><p class="eyebrow">چارچوب معنایی</p><h3>سه مدل، سه خوانشِ ویژهٔ همین آیه</h3>${curated}</section>`;
-  return `<section class="detail-panel"><p class="eyebrow">چارچوب معنایی</p><h3>سه مدل، سه پرسشِ متفاوت از همین آیه</h3><p class="reading-notice draft-study-notice">پیش‌نویسِ الگوریتمیِ این آیه؛ هنوز خوانشِ تحریریِ اختصاصی نیست. هر کارت شاهد، عملیات مدل و حدّ استنباط را جدا می‌کند.</p>${semanticModelCards(verse)}</section>`;
+  if (curated) return `<section class="detail-panel"><p class="eyebrow">چارچوب معنایی</p><h3>سه رویکرد برای خواندنِ همین آیه</h3>${curated}</section>`;
+  return `<section class="detail-panel"><p class="eyebrow">چارچوب معنایی</p><h3>سه پرسش برای خواندنِ همین آیه</h3><p class="reading-notice draft-study-notice">این پیشنهادها سرآغازِ مطالعه‌اند، نه خوانشِ نهایی. هر شاهد را با سیاق و منبعِ تفسیری بسنجید.</p>${semanticModelCards(verse)}</section>`;
 }
 
 function detailPanelMessages(verse) {
@@ -2417,18 +2417,18 @@ function detailPanelThematic(verse) {
     const entry = primaryTafsirEntry(item);
     return entry ? `<article class="thematic-source"><h4>${escapeHTML(item.reference)} · ${escapeHTML(entry.source.title)}</h4><blockquote>${escapeHTML(compactSourceText(entry.text, 360))}</blockquote><small>${escapeHTML(tafsirCitation(entry.source))}</small></article>` : "";
   }).filter(Boolean);
-  return `<section class="detail-panel thematic-panel"><p class="eyebrow">تفسیر موضوعی · مقایسهٔ شواهد</p><h3>آیاتِ هم‌شاهد و شرح‌های منبع‌دار</h3><p class="reading-notice">این پنل تفسیرِ جامعِ خودکار نمی‌سازد؛ آیات را بر اساس شاهدِ جست‌وجوی مشترک کنار هم می‌چیند و نقلِ مفسر را عیناً با انتساب نشان می‌دهد. اشتراکِ واژه به‌تنهایی وحدتِ معنا را ثابت نمی‌کند.</p><p><b>شاهدِ ورود این آیه:</b> ${escapeHTML(verse.evidence.map((item) => item.label).join("، "))}</p>${relatedVerses.length ? `<h4>آیات دیگر با همان شاهد</h4><div class="related-verses">${relatedVerses.map((item) => `<button class="related-verse" type="button" data-related-id="${escapeHTML(item.id)}">${escapeHTML(item.reference)} · ${escapeHTML(item.evidence.filter((e) => verse.evidence.some((v) => v.value === e.value && v.scope === e.scope)).map((e) => e.label).join("، "))}</button>`).join("")}</div>` : `<p>در فهرست نتایجِ فعلی آیهٔ دیگری با شاهدِ مشترک نیست؛ این به معنای نبودِ پیوند موضوعی در قرآن نیست.</p>`}${citations.length ? `<h4>خوانشِ تفسیریِ قابل مقایسه</h4><div class="thematic-source-list">${citations.join("")}</div>` : `<p class="study-unavailable">شرح تفسیریِ فعال برای این مواضع در دسترس نیست.</p>`}</section>`;
+  return `<section class="detail-panel thematic-panel"><p class="eyebrow">تفسیر موضوعی · مقایسهٔ شواهد</p><h3>آیاتِ هم‌شاهد و شرح‌های منبع‌دار</h3><p class="reading-notice">در این‌جا آیاتِ دارای واژه یا شاهدِ مشترک و شرح‌های تفسیریِ منبع‌دار کنار هم آمده‌اند. اشتراکِ واژه به‌تنهایی وحدتِ معنا را ثابت نمی‌کند؛ سیاق و دیدگاه‌های تفسیری را نیز بسنجید.</p><p><b>شاهدِ این آیه:</b> ${escapeHTML(verse.evidence.map((item) => item.label).join("، "))}</p>${relatedVerses.length ? `<h4>آیات دیگر با همان شاهد</h4><div class="related-verses">${relatedVerses.map((item) => `<button class="related-verse" type="button" data-related-id="${escapeHTML(item.id)}">${escapeHTML(item.reference)} · ${escapeHTML(item.evidence.filter((e) => verse.evidence.some((v) => v.value === e.value && v.scope === e.scope)).map((e) => e.label).join("، "))}</button>`).join("")}</div>` : `<p>در نتایجِ فعلی آیهٔ دیگری با شاهدِ مشترک نیست؛ این به معنای نبودِ پیوندِ موضوعی در قرآن نیست.</p>`}${citations.length ? `<h4>خوانشِ تفسیریِ قابل مقایسه</h4><div class="thematic-source-list">${citations.join("")}</div>` : `<p class="study-unavailable">شرحِ تفسیریِ این مواضع در دسترس نیست.</p>`}</section>`;
 }
 
 function detailPanelNetwork(verse) {
   const curated = reviewedStudyField(verse, "network");
-  if (curated) return `<section class="detail-panel network-panel"><p class="eyebrow">نظم شبکه‌ای</p><h3>گره‌ها و روابطِ مستندِ این آیه</h3>${curated}</section>`;
+  if (curated) return `<section class="detail-panel network-panel"><p class="eyebrow">هم‌نشینیِ واژگانی</p><h3>واژه‌ها و پیوندهایِ ثبت‌شده برای این آیه</h3>${curated}</section>`;
   const connected = thematicRelatedVerses(verse);
   const local = getContext(verse).filter((item) => item.id !== verse.id);
   const sameSurah = connected.filter((item) => item.surah === verse.surah);
   const otherSurahs = connected.filter((item) => item.surah !== verse.surah);
-  const links = (items) => items.length ? `<ul>${items.map((item) => `<li><button class="related-verse" type="button" data-related-id="${escapeHTML(item.id)}">${escapeHTML(item.reference)} · ${escapeHTML(item.evidence[0]?.label || "شاهد")}</button></li>`).join("")}</ul>` : `<p>در نتایج فعلی پیوندی ثبت نشده است.</p>`;
-  return `<section class="detail-panel network-panel"><p class="eyebrow">نظم شبکه‌ای · روابطِ داده‌پذیر</p><h3>از واژه و سیاق به مواضعِ دیگر</h3><p class="reading-notice">روابط در این صفحه تعریف عملیاتی دارند: تطابقِ شاهدِ جست‌وجو، هم‌جواری در همان سوره، و پیوندِ واژه‌نامه‌ای. این‌ها به‌تنهایی رابطهٔ علّی، بلاغی یا تفسیرِ نهایی را ثابت نمی‌کنند.</p><div class="network-grid"><section><h4>گرهٔ واژگانیِ جست‌وجو</h4><ul>${verse.evidence.map((item) => `<li><b>${escapeHTML(item.label)}</b> · ${escapeHTML(item.source || "متن")}${item.type === "related" ? " · پیوند مرتبط، نه معادل قطعی" : ""}</li>`).join("")}</ul></section><section><h4>گره‌های سیاقیِ مجاور</h4>${local.length ? `<ul>${local.map((item) => `<li><b>${escapeHTML(item.reference)}</b><span>${escapeHTML(compactSourceText(item.persian, 150))}</span></li>`).join("")}</ul>` : `<p>آیهٔ مجاور در پیکره موجود نیست.</p>`}</section><section><h4>هم‌شاهد در همین سوره</h4>${links(sameSurah)}</section><section><h4>هم‌شاهد در سوره‌های دیگر</h4>${links(otherSurahs)}</section></div><p class="study-capacity">این شبکه فقط پیوندهای قابل ردیابیِ دادهٔ فعلی را نشان می‌دهد؛ نظمِ بلاغیِ کلان باید با مطالعهٔ سوره و منابع اثبات شود.</p></section>`;
+  const links = (items) => items.length ? `<ul>${items.map((item) => `<li><button class="related-verse" type="button" data-related-id="${escapeHTML(item.id)}">${escapeHTML(item.reference)} · ${escapeHTML(item.evidence[0]?.label || "شاهد")}</button></li>`).join("")}</ul>` : `<p>در آیاتِ هم‌شاهدِ این بخش موضعی ثبت نشده است.</p>`;
+  return `<section class="detail-panel network-panel"><p class="eyebrow">هم‌نشینیِ واژگانی</p><h3>از واژه و سیاق به آیاتِ دیگر</h3><p class="reading-notice">این بخش واژه‌های جست‌وجو، آیاتِ مجاور و مواضعِ هم‌شاهد را کنار هم می‌آورد. هم‌جواری یا اشتراکِ واژه به‌تنهایی رابطهٔ علّی، بلاغی یا معنای نهایی را ثابت نمی‌کند.</p><div class="network-grid"><section><h4>واژه‌های شاهدِ جست‌وجو</h4><ul>${verse.evidence.map((item) => `<li><b>${escapeHTML(item.label)}</b> · ${escapeHTML(item.source || "متن")}${item.type === "related" ? " · پیوندِ مرتبط، نه معادلِ قطعی" : ""}</li>`).join("")}</ul></section><section><h4>آیاتِ مجاور</h4>${local.length ? `<ul>${local.map((item) => `<li><b>${escapeHTML(item.reference)}</b><span>${escapeHTML(compactSourceText(item.persian, 150))}</span></li>`).join("")}</ul>` : `<p>آیهٔ مجاوری برای مقایسه در دسترس نیست.</p>`}</section><section><h4>هم‌شاهد در همین سوره</h4>${links(sameSurah)}</section><section><h4>هم‌شاهد در سوره‌های دیگر</h4>${links(otherSurahs)}</section></div><p class="study-capacity">برای بررسیِ نظمِ بلاغی و معنای گسترده‌تر، آیاتِ همان سوره و منابعِ تفسیری را مطالعه کنید.</p></section>`;
 }
 
 function detailPanelContext(verse) {
@@ -2441,7 +2441,7 @@ function detailPanelContext(verse) {
   const curated = reviewedStudyField(verse, "context");
   if (curated) return `<section class="detail-panel"><p class="eyebrow">سیاق آیات</p><h3>پیش، خود و پسِ آیه در خوانش تحریری</h3>${curated}<div class="context-grid">${getContext(verse).map((item) => `<article class="context-verse ${item.id === verse.id ? "current" : ""}"><b>${escapeHTML(item.reference)}</b><p class="context-arabic" lang="ar" dir="rtl">${escapeHTML(item.arabic)}</p><p>${escapeHTML(item.persian)}</p></article>`).join("")}</div></section>`;
   const context = getContext(verse);
-  return `<section class="detail-panel"><p class="eyebrow">آیه در سیاق سوره</p><h3>پیش و پسِ آیه را کنار هم بخوانید.</h3>${sourceEvidenceNotice(verse)}<p>پنجرهٔ خطیِ زیر جای مطالعهٔ کامل سوره را نمی‌گیرد، اما دادهٔ لازم برای پرهیز از بریده‌خوانی را نشان می‌دهد. برای جزئیاتِ توزیع و پرسش‌ها، «فهم آیه در سیاق» در صفحهٔ پیشین را باز کنید.</p>
+  return `<section class="detail-panel"><p class="eyebrow">آیه در سیاق سوره</p><h3>پیش و پسِ آیه را کنار هم بخوانید.</h3>${sourceEvidenceNotice(verse)}<p>این آیه‌های پیرامون، راهنمایی برای پرهیز از بریده‌خوانی‌اند و جای مطالعهٔ کاملِ سوره را نمی‌گیرند.</p>
     <div class="context-grid">${context.map((item) => `<button class="context-verse ${item.id === verse.id ? "current" : ""}" data-context-id="${escapeHTML(item.id)}" type="button"><b>${escapeHTML(item.reference)}${item.id === verse.id ? " · آیهٔ پژوهش" : ""}</b><p class="context-arabic" lang="ar" dir="rtl">${escapeHTML(item.arabic)}</p><p>${escapeHTML(item.persian)}</p></button>`).join("")}</div></section>`;
 }
 
@@ -2456,17 +2456,17 @@ function detailPanelQuran(verse) {
 
 function detailPanelNotebook(verse) {
   const saved = state.notebook.find((item) => item.id === verse.id);
-  return `<section class="detail-panel"><p class="eyebrow">دفتر پژوهش، فقط روی همین دستگاه</p><h3>یادداشت و منبع خود را ثبت کنید.</h3><p>برای تفسیر یا منبع بیرونی، نام اثر، مؤلف، جلد و صفحه را دقیق بنویسید.</p>
+  return `<section class="detail-panel"><p class="eyebrow">دفتر پژوهش</p><h3>یادداشت و منبع خود را ثبت کنید.</h3><p>برای تفسیر یا منبع بیرونی، نام اثر، مؤلف، جلد و صفحه را دقیق بنویسید.</p>
     <textarea id="verse-note" class="note-area" placeholder="برداشت موقت، پرسش، یا ارجاع منبع…">${escapeHTML(saved?.note || "")}</textarea>
     <div class="note-actions"><button id="save-note" type="button">ذخیرهٔ یادداشت</button><span id="note-status"></span></div></section>`;
 }
 
 function fieldNotePanel(verse, field) {
-  const labels = { all: "پروندهٔ کامل", notes: "نکات مهم آیه", foundations: "اصول زندگی و مبانی", framework: "چارچوب معنایی", messages: "پیام‌های آیه", context: "سیاق و جایگاه", thematic: "تفسیر موضوعی", network: "نظم شبکه‌ای", quran: "نسبت با قرآن", tafsir: "منابع تفسیری آیه", modern: "مطالعات معاصر", critical: "خوانش انتقادی", research: "پژوهش در آیه", application: "کاربست امروز", standard3_bibleComparison: "مقایسه با کتاب مقدس", standard3_guidanceDiscourse: "گفتمان هدایتی قرآن", standard3_shubuhat: "شبهات", standard3_modernSciences: "علوم جدید", standard3_qiraat: "قرائات", standard3_philosophicalFoundations: "مبانی فلسفی", standard3_linguistics: "زبان‌شناسی", standard3_criticalDiscourseAnalysis: "تحلیل گفتمان انتقادی", standard3_historicalContext: "زمینهٔ تاریخی", standard3_balaghaNazm: "بلاغت و نظم" };
+  const labels = { all: "پروندهٔ کامل", notes: "نکات مهم آیه", foundations: "اصول زندگی و مبانی", framework: "چارچوب معنایی", messages: "پیام‌های آیه", context: "سیاق و جایگاه", thematic: "تفسیر موضوعی", network: "هم‌نشینیِ واژگانی", quran: "نسبت با قرآن", tafsir: "منابع تفسیری آیه", modern: "مطالعات معاصر", critical: "خوانش انتقادی", research: "پژوهش در آیه", application: "کاربست امروز", standard3_bibleComparison: "مقایسه با کتاب مقدس", standard3_guidanceDiscourse: "گفتمان هدایتی قرآن", standard3_shubuhat: "شبهات", standard3_modernSciences: "علوم جدید", standard3_qiraat: "قرائات", standard3_philosophicalFoundations: "مبانی فلسفی", standard3_linguistics: "زبان‌شناسی", standard3_criticalDiscourseAnalysis: "تحلیل گفتمان انتقادی", standard3_historicalContext: "زمینهٔ تاریخی", standard3_balaghaNazm: "بلاغت و نظم" };
   const key = `${verse.id}:${field}`;
   const inputId = `field-note-${field}`;
   const proposalKind = field === "research" ? "research" : field === "messages" ? "messages" : field === "foundations" ? "principles" : "notes";
-  return `<section class="field-note-panel"><label for="${inputId}"><b>یادداشت من</b><span>یادداشت شخصی برای بخش «${escapeHTML(labels[field] || field)}»</span></label><textarea id="${inputId}" class="note-area" data-field-note="${escapeHTML(field)}" data-verse-id="${escapeHTML(verse.id)}" maxlength="3000" placeholder="پرسش، برداشت شخصی یا ارجاعی که می‌خواهید برای این بخش نگه دارید…">${escapeHTML(state.fieldNotes[key] || "")}</textarea><small class="field-note-status" aria-live="polite">ذخیرهٔ خودکار فقط در همین دستگاه</small><details class="field-proposal"><summary>پیشنهاد من برای همین بخش</summary><p class="field-proposal-hint">پیشنهاد شما با شاهدِ همین آیه ثبت می‌شود و پس از بازبینی، مبنای به‌روزرسانیِ همین بخش قرار می‌گیرد.</p>${proposalForm(verse, proposalKind)}</details></section>`;
+  return `<section class="field-note-panel"><label for="${inputId}"><b>یادداشت من</b><span>یادداشت شخصی برای بخش «${escapeHTML(labels[field] || field)}»</span></label><textarea id="${inputId}" class="note-area" data-field-note="${escapeHTML(field)}" data-verse-id="${escapeHTML(verse.id)}" maxlength="3000" placeholder="پرسش، برداشت شخصی یا ارجاعی که می‌خواهید برای این بخش نگه دارید…">${escapeHTML(state.fieldNotes[key] || "")}</textarea><small class="field-note-status" aria-live="polite">یادداشت فقط روی همین دستگاه برای مطالعهٔ بعدی نگه داشته می‌شود.</small><details class="field-proposal"><summary>پیشنهاد من برای همین بخش</summary><p class="field-proposal-hint">پیشنهاد شما با شاهدِ همین آیه ثبت می‌شود و پس از بازبینی، مبنای به‌روزرسانیِ همین بخش قرار می‌گیرد.</p>${proposalForm(verse, proposalKind)}</details></section>`;
 }
 
 const SCHOLAR_SLICES = {
@@ -2563,7 +2563,7 @@ function applicationPanel(verse) {
   const meta = state.scholarApplicationMeta;
   const entry = state.scholarApplication ? state.scholarApplication[verse.id] : null;
   const head = `<p class="eyebrow">کاربست امروز · استنباط، نه متن</p><h3>از متن به میدان، با مرزِ روشن</h3>
-    <p class="reading-notice">چهار کاربست برای هر آیه؛ هر کاربست با شاهدِ لفظی از همین آیه، استنباطِ روشن، منبعِ دقیق و مرزِ سوءاستفادهٔ اختصاصی. کاربستِ بی‌شاهد، شعار است.</p>`;
+    <p class="reading-notice">هر پیشنهادِ کاربردی باید شاهدِ لفظی، استنباطِ روشن، منبعِ دقیق و مرزِ سوءاستفاده داشته باشد؛ کاربردِ بی‌شاهد، شعار است.</p>`;
 
   const uses = entry && Array.isArray(entry.uses) ? entry.uses.slice(0, 4) : (entry ? [entry] : []);
   if (uses.length) {
@@ -2578,7 +2578,7 @@ function applicationPanel(verse) {
     return `<section class="detail-panel application-panel">${head}<div class="apply-grid">${cards}</div>${pending}</section>`;
   }
   return `<section class="detail-panel application-panel">${head}
-    <p class="apply-empty">برای این آیه هنوز چهار کاربستِ مستند نوشته نشده است. به‌جای تولیدِ خودکارِ کاربست (که به تحمیل می‌انجامد)، سه دروازهٔ زیر را کامل کنید تا استنباط‌تان قابلِ بازبینی باشد.</p>
+    <p class="apply-empty">برای این آیه هنوز کاربستِ مستندی فراهم نشده است. پیش از هر تطبیقِ امروزی، شاهدِ لفظی، سیاق و مرزِ استنباط را روشن کنید.</p>
     ${methodBlock(meta)}
   </section>`;
 }
@@ -2639,7 +2639,7 @@ function saveNote() {
   }
   persistNotebook();
   updateSaveButton();
-  $("#note-status").textContent = "روی همین دستگاه ذخیره شد.";
+  $("#note-status").textContent = "یادداشت ذخیره شد.";
 }
 
 function surahRecords(surah) {
@@ -2651,7 +2651,7 @@ function openLibrary(mode, shouldNavigate = true) {
   const surahs = [...new Map(state.corpus.map((record) => [record.surah, record])).values()];
   if (mode === "surahs") {
     $("#library-title").textContent = "پژوهش در ۱۱۴ سوره";
-    $("#library-description").textContent = "در پروندهٔ هر سوره چهار فیلدِ جدا می‌بینید: نمای متن‌محور، موضوعاتِ دارای شاهد واژگانی، واژه‌های کم‌تکرار در بافت آیه، و نقل‌های دقیقِ یک منبع تفسیری با ارجاع.";
+    $("#library-description").textContent = "در پروندهٔ هر سوره، متن و سیاق، موضوعاتِ دارای شاهد، واژه‌های دشوار و نقل‌های تفسیریِ ارجاع‌دار را جداگانه بخوانید.";
     $("#library-list").innerHTML = surahs.map((surah) => `<button class="library-card" type="button" data-surah="${surah.surah}"><b>${faNumber(surah.surah)} · ${escapeHTML(surah.surahName)}</b><span>${escapeHTML(surah.revelation)} · ${faNumber(surahRecords(surah.surah).length)} آیه</span><i>←</i></button>`).join("");
   } else if (mode === "topics") {
     const byId = new Map(state.concepts.map((concept) => [concept.id, concept]));
@@ -2749,7 +2749,7 @@ function renderSurahThemes(dossier, surah) {
 function renderSurahVocabulary(surah, dossier) {
   const entries = (Array.isArray(dossier.vocabulary) ? dossier.vocabulary : []).map((item) => {
     const words = (Array.isArray(item.words) ? item.words : []).map((w) => {
-      return `<details class="surah-vocabulary-entry"><summary><b lang="ar" dir="rtl">${escapeHTML(w.surface || w.word || "")}</b><span>${escapeHTML(w.word || "")} · صورتِ واژه در پیکره: ${faNumber(w.frequency || 0)} بار · ${escapeHTML(surahReferenceLabel(w.reference || ""))}</span></summary><div class="surah-vocabulary-context">${item.focus ? `<p><b>محورِ بحثِ منبع:</b> ${escapeHTML(item.focus)}</p>` : ""}${item.excerpt ? `<blockquote lang="ar" dir="rtl">${escapeHTML(item.excerpt)}</blockquote>` : ""}${w.reference ? surahVerseButton(w.reference, "بازکردن پروندهٔ آیه") : ""}</div></details>`;
+      return `<details class="surah-vocabulary-entry"><summary><b lang="ar" dir="rtl">${escapeHTML(w.surface || w.word || "")}</b><span>${escapeHTML(w.word || "")} · این صورت در قرآن ${faNumber(w.frequency || 0)} بار آمده · ${escapeHTML(surahReferenceLabel(w.reference || ""))}</span></summary><div class="surah-vocabulary-context">${item.focus ? `<p><b>محورِ بحثِ منبع:</b> ${escapeHTML(item.focus)}</p>` : ""}${item.excerpt ? `<blockquote lang="ar" dir="rtl">${escapeHTML(item.excerpt)}</blockquote>` : ""}${w.reference ? surahVerseButton(w.reference, "بازکردن پروندهٔ آیه") : ""}</div></details>`;
     }).join("");
     return words;
   }).filter(Boolean).join("");
@@ -2797,7 +2797,7 @@ function renderSurah() {
   const dossier = state.surahDossiers[String(surah.number)];
   $("#surah-reference").textContent = `سورهٔ ${faNumber(surah.number)} · ${surah.revelation} · ${faNumber(surah.verses)} آیه`;
   $("#surah-title").textContent = surah.name;
-  $("#surah-description").textContent = dossier ? "پروندهٔ سوره چهار مسیرِ مستقل دارد: نمای متن‌محور، محورهای واژگانی، واژگانِ نیازمند بررسی و نقل‌های تفسیریِ مستند." : "دادهٔ پژوهشیِ این سوره در نسخهٔ محلی در دسترس نیست.";
+  $("#surah-description").textContent = dossier ? "متن و سیاق، موضوعاتِ محوری، واژه‌های نیازمند بررسی و نقل‌های تفسیریِ مستند را در پروندهٔ این سوره بخوانید." : "پروندهٔ پژوهشیِ این سوره هنوز آماده نشده است.";
   $$("#surah-screen [data-surah-tab]").forEach((button) => {
     const active = button.dataset.surahTab === state.surahTab;
     button.classList.toggle("active", active);
@@ -2805,7 +2805,7 @@ function renderSurah() {
   });
   $("#surah-panels").setAttribute("aria-labelledby", `surah-tab-${state.surahTab}`);
   if (!dossier) {
-    $("#surah-panels").innerHTML = `<section class="detail-panel"><p class="study-unavailable">پروندهٔ سوره بارگیری نشد؛ لطفاً داده‌های آفلاین برنامه را به‌روز کنید.</p></section>`;
+    $("#surah-panels").innerHTML = `<section class="detail-panel"><p class="study-unavailable">پروندهٔ پژوهشیِ این سوره در دسترس نیست؛ بعداً دوباره تلاش کنید.</p></section>`;
     return;
   }
   const renderers = {
@@ -2831,7 +2831,7 @@ function prepareSurahVerseResults(surah) {
   state.query = `سورهٔ ${surah.name}`;
   state.concept = null;
   state.terms = [];
-  state.matches = surahRecords(surah.number).map((record) => resultVerse(record, [{ label: "آیهٔ این سوره", type: "exact", source: "پیکرهٔ قرآن", origin: "پروندهٔ سوره" }]));
+  state.matches = surahRecords(surah.number).map((record) => resultVerse(record, [{ label: "آیهٔ این سوره", type: "exact", source: "متنِ قرآن", origin: "پروندهٔ سوره" }]));
   state.shown = PAGE_SIZE;
   state.filter = "all";
   state.contextVerseId = state.matches[0]?.id || null;
@@ -2895,7 +2895,7 @@ function renderStory() {
   const insights = (items, empty = "برای این بخش هنوز دادهٔ آیه‌لنگر ثبت نشده است.") => items?.length ? `<div class="story-insight-list">${items.map((item) => `<article><h4>${escapeHTML(item.title)}</h4><p>${escapeHTML(item.note)}</p>${item.reference ? sourceVerseButton(item.reference, `شاهد ${item.reference}`) : ""}</article>`).join("")}</div>` : `<p>${escapeHTML(empty)}</p>`;
   $("#story-reference").textContent = `${storyRangeLabel(story)} · ${faNumber(passageCount)} آیه`;
   $("#story-title").textContent = story.title;
-  $("#story-description").textContent = `${dossier.basis} همهٔ مدخل‌ها با آیهٔ لنگر عرضه شده‌اند؛ برای تفسیر منبع‌دار هر آیه، پروندهٔ آیه و تب تفاسیر را باز کنید.`;
+  $("#story-description").textContent = `${dossier.basis} هر نکته به آیهٔ شاهد پیوند دارد؛ برای تفسیرِ منبع‌دار، پروندهٔ آیه و بخشِ تفاسیر را ببینید.`;
   $$("[data-story-tab]").forEach((button) => button.classList.toggle("active", button.dataset.storyTab === state.storyTab));
   const narratologyItems = [
     ["آغاز روایت", dossier.narratology?.opening], ["گره یا کشمکش", dossier.narratology?.tension], ["چرخش روایت", dossier.narratology?.turn], ["فرجام و افق خوانش", dossier.narratology?.closure],
@@ -3036,7 +3036,7 @@ async function copyDonationCardNumber(event) {
     }
     status.textContent = "شمارهٔ کارت کپی شد؛ واریز هر مبلغ کاملاً به انتخاب شماست.";
   } catch {
-    status.textContent = "کپی خودکار انجام نشد؛ شماره را لمس طولانی و دستی کپی کنید.";
+    status.textContent = "شماره کپی نشد؛ برای کپی‌کردن، آن را لمسِ طولانی کنید.";
   }
 }
 
@@ -3274,7 +3274,7 @@ $("#admin-logout").addEventListener("click", () => {
   $("#admin-token").value = "";
   $("#admin-proposals").replaceChildren();
   $("#admin-topic-proposals").replaceChildren();
-  $("#admin-status").textContent = "از پنل مدیر خارج شدید.";
+  $("#admin-status").textContent = "از بخشِ مدیریت خارج شدید.";
   $("#admin-topic-status").textContent = "";
 });
 $("#admin-proposals").addEventListener("click", (event) => {
@@ -3307,6 +3307,6 @@ if ("serviceWorker" in navigator && /^(https?:)$/.test(location.protocol)) {
 loadData().then(() => {
   if (!location.hash) history.replaceState({ screen: "search" }, "", location.pathname);
   restoreFromHistory();
-}).catch((error) => {
-  $("#search-status").textContent = error.message || "بارگیری داده‌ها ناموفق بود.";
+}).catch(() => {
+  $("#search-status").textContent = "متن یا راهنمای پژوهش در دسترس نیست؛ دوباره تلاش کنید.";
 });

@@ -20,7 +20,7 @@
         <span>قرآن‌پژوهه</span>
       </button>
       <div class="header-actions">
-        <button id="open-method" class="text-button" type="button">روش جست‌وجو</button>
+        <button id="open-method" class="text-button" type="button">راهنمای پژوهش</button>
         <button id="open-sources" class="text-button" type="button" aria-haspopup="dialog" aria-controls="sources-dialog">منابع</button>
         <details class="admin-entry"><summary>مدیر</summary><button id="open-admin" type="button">بازبینی پیشنهادها</button></details>
       </div>
@@ -46,14 +46,14 @@
                   <div class="search-field"><label for="root-query"><b>هم‌ریشه</b><small>ریشه یا صورت عربی</small></label><input id="root-query" maxlength="80" autocomplete="off" placeholder="مثل: دمغ، ح ب ب" /></div>
                 </div>
               </details>
-              <div class="form-actions"><span>نتیجه بر پایهٔ فیلدهای پُر‌شده ساخته می‌شود.</span><button type="submit">جست‌وجو در قرآن <span aria-hidden="true">←</span></button></div>
+              <div class="form-actions"><span>برای جست‌وجوی دقیق‌تر، چند معیار را هم‌زمان وارد کنید.</span><button type="submit">جست‌وجو در قرآن <span aria-hidden="true">←</span></button></div>
             </form>
             <p id="search-status" class="search-status" role="status" aria-live="polite"></p>
             <nav class="simple-library-links" aria-label="کتابخانه‌ها و مسیرهای دیگر پژوهش">
               <span class="shortcut-label">مسیرهای پژوهش</span>
-              <button id="open-research-bank" class="research-bank-shortcut" type="button"><b>بانک موضوعات پژوهشی</b><small id="research-bank-shortcut-count">فایلِ باز و گسترش‌پذیر</small></button>
+              <button id="open-research-bank" class="research-bank-shortcut" type="button"><b>بانک موضوعات پژوهشی</b><small id="research-bank-shortcut-count">موضوعات فارسی، عربی و انگلیسی</small></button>
               <button id="open-topic-library" type="button">نقشهٔ موضوعات واژگانی</button>
-              <button id="open-network" type="button">نقشهٔ شبکه</button>
+              <button id="open-network" type="button">هم‌نشینی واژه‌ها</button>
               <button id="open-surah-library" type="button">سوره‌ها</button>
             </nav>
           </div>
@@ -88,30 +88,33 @@
       </section>
 
       <section id="research-bank-screen" class="screen research-bank-screen" hidden aria-labelledby="research-bank-title">
-        <div class="screen-topbar"><button class="back-button" data-go="search" type="button">← بازگشت به صفحهٔ نخست</button><span id="research-bank-total" class="corpus-badge">بانکِ گسترش‌پذیر</span></div>
+        <div class="screen-topbar"><button class="back-button" data-go="search" type="button">← بازگشت به صفحهٔ نخست</button><span id="research-bank-total" class="corpus-badge">موضوعات پژوهشی</span></div>
         <header class="research-bank-hero">
-          <p class="eyebrow">از مسئلهٔ روز تا پرسشِ پژوهش</p>
+          <p class="eyebrow">از پرسش تا مسیرِ پژوهش</p>
           <h2 id="research-bank-title">بانک موضوعات پژوهشی</h2>
-          <p class="reading-notice">از مسئله‌ای که ذهن را درگیر کرده شروع کنید؛ بعد آن را به پرسشِ محدود، شاهدِ روشن و روشِ سنجش‌پذیر تبدیل کنید. بانکِ موضوعاتِ آماده در ۱۲ محور و ورودی‌های مسائلِ امروز از فایلِ دادهٔ مستقل خوانده می‌شود و سقفِ عددی ندارد.</p>
-          <div class="research-bank-file-actions"><a href="static/research-topic-bank.json">باز کردن فایلِ بازِ بانک (JSON)</a><a href="static/research-topic-bank.json" download="research-topic-bank.json">دریافت فایلِ JSON</a></div>
-          <p class="research-bank-caveat">«تازه»بودنِ قطعیِ هیچ عنوانی تضمین نمی‌شود؛ پیش از انتخاب، پیشینه را در ایرانداک، نورمگز و پایگاه‌های عربی و لاتین بررسی کنید. معنای تاریخیِ متن را از تطبیقِ مسئلهٔ امروز جدا نگه دارید.</p>
+          <p class="reading-notice">موضوع‌ها با مرورِ محورهای پژوهشی و نمونه‌مقاله‌های نشریاتِ فارسی، عربی و انگلیسی گسترش یافته‌اند. هر عنوان، نقطهٔ آغازِ بررسی است؛ آن را با آیه، روایت، تفسیر یا دوره‌ای مشخص محدود کنید.</p>
+          <p class="research-bank-caveat">پیش از انتخاب نهایی، پیشینه را در نشریات و پایگاه‌های معتبرِ هر سه زبان بررسی کنید. عنوانِ پیشنهادی به‌تنهایی تازگیِ پژوهش را تضمین نمی‌کند.</p>
+          <details class="research-bank-journals">
+            <summary>نشریه‌ها و مسیرهای پیشنهادی برای جست‌وجوی پیشینه · فارسی، العربية، English</summary>
+            <div id="research-bank-source-list" class="research-bank-source-list"></div>
+          </details>
         </header>
-        <section class="research-design-prompts" aria-labelledby="research-design-title">
-          <p class="eyebrow">کارگاهِ کوتاهِ صورت‌بندی</p>
-          <h3 id="research-design-title">پیش از برداشتنِ عنوان، این پنج پرسش را از خودت بپرس</h3>
+        <details class="research-design-prompts" aria-labelledby="research-design-title">
+          <summary class="research-guide-summary">پیش از انتخاب موضوع · پنج نکتهٔ راهنما</summary>
+          <h3 id="research-design-title">این پرسش‌ها را برای روشن‌کردن مسیرِ پژوهش در نظر بگیرید</h3>
           <div id="topic-design-prompts" class="topic-design-prompts"></div>
-        </section>
+        </details>
         <div class="research-bank-controls">
-          <label for="research-topic-search"><b>جست‌وجو در عنوان، پرسش و روش</b><input id="research-topic-search" type="search" maxlength="120" autocomplete="off" placeholder="مثلاً جعل عمیق، سیاق، ریشه‌شناسی، حدیث…" /></label>
-          <label for="research-topic-category"><b>محور یا مسیر</b><select id="research-topic-category"><option value="all">همهٔ مسیرها</option></select></label>
+          <label for="research-topic-search"><b>جست‌وجو در فارسی، عربی یا انگلیسی</b><input id="research-topic-search" type="search" maxlength="120" autocomplete="off" placeholder="مثلاً سیاق، تفسير، manuscript, hadith…" /></label>
+          <label for="research-topic-category"><b>محور پژوهش</b><select id="research-topic-category"><option value="all">همهٔ محورها</option></select></label>
           <p id="research-topic-count" class="research-topic-count" role="status" aria-live="polite"></p>
         </div>
         <div id="research-topic-list" class="research-topic-list" aria-live="polite"></div>
         <button id="research-topic-load-more" class="research-topic-load-more" type="button" hidden>نمایش موضوع‌های بیشتر</button>
         <section class="topic-proposal-panel" aria-labelledby="topic-proposal-title">
-          <p class="eyebrow">فیلدِ پایانی · مشارکتِ کاربران</p>
+          <p class="eyebrow">مشارکت پژوهشی</p>
           <h3 id="topic-proposal-title">پیشنهاد موضوع</h3>
-          <p>برای ثبت، دست‌کم سه موضوعِ متفاوت پیشنهاد دهید. موضوع‌ها در صورتِ دسترسی به سرور برای بازبینی ثبت می‌شوند؛ در نسخهٔ آفلاین، نسخه‌ای روی همین دستگاه نگه داشته می‌شود و هنگامِ اتصال دوباره برای ارسال تلاش خواهد شد. نام و راهِ تماس لازم نیست.</p>
+          <p>برای ثبت پیشنهاد، دست‌کم سه موضوعِ متفاوت بنویسید. پیشنهادها پیش از انتشار بازبینی می‌شوند. اگر اینترنت در دسترس نباشد، پیشنهادها روی همین دستگاه می‌مانند و پس از اتصال دوباره فرستاده می‌شوند. نام یا راهِ تماس لازم نیست.</p>
           <form id="research-topic-proposal-form" novalidate>
             <div id="research-topic-inputs" class="research-topic-inputs">
               <label><b data-topic-label="true">موضوعِ پیشنهادیِ ۱</b><textarea name="topic" rows="2" minlength="12" maxlength="500" required placeholder="عنوان یا پرسشِ روشن و پژوهش‌پذیر بنویسید"></textarea></label>
@@ -121,29 +124,29 @@
             <div class="topic-proposal-actions"><button id="add-research-topic" type="button">افزودن موضوعِ دیگر</button><button type="submit">ثبتِ پیشنهادها</button></div>
             <p id="research-topic-proposal-status" class="search-status" role="status" aria-live="polite"></p>
           </form>
-          <details class="local-topic-submissions"><summary>پیشنهادهای ذخیره‌شده روی این دستگاه</summary><div id="local-topic-submissions" aria-live="polite"></div></details>
+          <details class="local-topic-submissions"><summary>پیشنهادهای من</summary><div id="local-topic-submissions" aria-live="polite"></div></details>
         </section>
       </section>
 
       <section id="network-screen" class="screen network-screen" hidden aria-labelledby="network-title">
-        <div class="screen-topbar"><button class="back-button" data-go="search" type="button">← بازگشت به جست‌وجو</button><span class="corpus-badge">نقشهٔ آزمایشی · کل قرآن</span></div>
+        <div class="screen-topbar"><button class="back-button" data-go="search" type="button">← بازگشت به جست‌وجو</button><span class="corpus-badge">پیوندهای مفهومی</span></div>
         <header class="network-hero">
-          <p class="eyebrow">تفسیر شبکه‌ای دیجیتال</p>
-          <h2 id="network-title">از یک گره تا مواضعِ مرتبط در سراسر قرآن</h2>
-          <p class="reading-notice">یک مفهوم را انتخاب کنید؛ همسایه‌ها بر پایهٔ هم‌آییِ صورت‌های واژه‌نامه‌ای در یک آیه پیدا می‌شوند و هر یال به شاهدها در سوره‌های مکی و مدنی می‌رسد. این گرافِ محلی از ۱۱۵ مدخل مفهومی و متنِ ۶٬۲۳۶ آیه ساخته می‌شود؛ تحلیل ریشه/صرف و مدلِ مولد یا هوش مصنوعیِ بیرونی به کار نمی‌رود و یال، شاهدِ ساختاری است نه تفسیرِ قطعی.</p>
+          <p class="eyebrow">هم‌نشینیِ واژه‌ها در آیات</p>
+          <h2 id="network-title">از یک مفهوم تا آیه‌های هم‌نشین</h2>
+          <p class="reading-notice">مفهومی را برگزینید تا واژه‌های هم‌نشین و آیه‌های مرتبط را ببینید. این پیوندها سرنخ‌هایی برای مطالعه‌اند؛ برای داوری دربارهٔ معنا، متنِ آیه و سیاق و منابع تفسیری را نیز بخوانید.</p>
           <form id="network-form" class="network-form">
-            <label for="network-query"><b>گرهٔ کانونی</b><small>مثل صبر، رحمت یا عدالت</small></label>
+            <label for="network-query"><b>واژه یا مفهوم</b><small>مثل صبر، رحمت یا عدالت</small></label>
             <input id="network-query" maxlength="120" autocomplete="off" placeholder="یک مفهوم یا واژهٔ عربی وارد کنید" />
-            <button type="submit">ساخت نقشه</button>
+            <button type="submit">نمایش هم‌نشینی‌ها</button>
           </form>
-          <div id="network-suggestions" class="network-suggestions" aria-label="گره‌های پیشنهادی"></div>
+          <div id="network-suggestions" class="network-suggestions" aria-label="واژه‌های پیشنهادی"></div>
           <p id="network-status" class="search-status" role="status" aria-live="polite"></p>
         </header>
         <div id="network-overview" class="network-overview" aria-live="polite"></div>
-        <section id="network-map" class="network-map" aria-label="نقشهٔ گره‌ها و پیوندهای قرآنی"></section>
+        <section id="network-map" class="network-map" aria-label="هم‌نشینی واژه‌ها در آیات"></section>
         <section class="network-results-panel" aria-labelledby="network-results-title">
           <div class="network-results-heading">
-            <div><p class="eyebrow">از یال به آیهٔ شاهد</p><h3 id="network-results-title">آیاتِ شاهدِ هم‌آیی</h3><p id="network-results-description"></p></div>
+            <div><p class="eyebrow">از واژه به آیهٔ شاهد</p><h3 id="network-results-title">آیاتِ شاهدِ هم‌نشینی</h3><p id="network-results-description"></p></div>
             <div class="network-list-actions"><button id="network-open-all" type="button">بازکردن همهٔ سوره‌ها</button><button id="network-close-all" type="button">بستن همه</button></div>
           </div>
           <div id="network-results" class="network-surah-groups" aria-live="polite"></div>
@@ -153,7 +156,7 @@
       <section id="surah-screen" class="screen surah-screen" hidden aria-labelledby="surah-title">
         <div class="screen-topbar"><button class="back-button" data-go="library" type="button">← کتابخانه</button><button id="surah-open-verses" class="save-button" type="button">خواندن آیه‌های سوره</button></div>
         <article class="detail-verse"><p id="surah-reference" class="detail-reference">—</p><h2 id="surah-title">—</h2><p id="surah-description" class="detail-persian"></p></article>
-        <div class="study-tabs surah-tabs" role="tablist" aria-label="فیلدهای پروندهٔ سوره">
+        <div class="study-tabs surah-tabs" role="tablist" aria-label="بخش‌های پروندهٔ سوره">
           <button class="active" id="surah-tab-overview" data-surah-tab="overview" type="button" role="tab" aria-selected="true" aria-controls="surah-panels">نمای کلی سوره</button>
           <button id="surah-tab-themes" data-surah-tab="themes" type="button" role="tab" aria-selected="false" aria-controls="surah-panels">موضوعات محوری و کلیدی</button>
           <button id="surah-tab-vocabulary" data-surah-tab="vocabulary" type="button" role="tab" aria-selected="false" aria-controls="surah-panels">مفردات و لغات دشوار</button>
@@ -185,7 +188,7 @@
 
         <div class="results-toolbar simple-results-toolbar">
           <p id="result-progress" aria-live="polite"></p>
-          <span>هر کارت فقط متن، ترجمه و مسیرِ ورود را نشان می‌دهد؛ تحلیل‌ها و خوانش انتقادی تنها در پروندهٔ همان آیه باز می‌شوند.</span>
+          <span>برای دیدنِ شرح و منابع، آیهٔ موردنظر را باز کنید.</span>
         </div>
         <div id="verse-list" class="verse-list" aria-live="polite"></div>
         <button id="load-more" class="load-more" type="button" hidden>نمایش آیه‌های بعدی</button>
@@ -224,47 +227,47 @@
 
     <dialog id="method-dialog" class="dialog" aria-labelledby="method-title">
       <form method="dialog"><button class="dialog-close" aria-label="بستن">×</button></form>
-      <p class="eyebrow">روش پژوهش</p>
-      <h2 id="method-title">از مفهوم تا آیه، با مسیرِ استنباطِ آشکار</h2>
+      <p class="eyebrow">راهنمای پژوهش</p>
+      <h2 id="method-title">چگونه پرسشی قرآنی را به موضوعی پژوهش‌پذیر تبدیل کنیم؟</h2>
       <ol>
-        <li>واژه یا مفهومِ جست‌وجو به شاهدِ دقیقِ عربی، معادل قرآنی یا پیوندِ مرتبطِ برچسب‌خورده وصل می‌شود.</li>
-        <li>برای هر آیه، متن عربی، ترجمه، نشانه‌های ساختاری و آیاتِ پیش و پس جداگانه دیده می‌شوند.</li>
-        <li>شرحِ هر مفسر عیناً با نام اثر، نسخه و انتساب نشان داده می‌شود؛ گزارهٔ منبع با استنباطِ پژوهشگر خلط نمی‌شود.</li>
-        <li>پروندهٔ کاملِ آیه سه لایه دارد: شش فیلدِ پایه، هشت فیلدِ پیشین (نکات، پیام‌ها، اصول زندگی و مبانی، چارچوب معنایی، تفسیر موضوعی، نظم شبکه‌ای، سیاق، پژوهش) و ده فیلدِ افزوده؛ هیچ لایه‌ای جای لایهٔ دیگر را نمی‌گیرد.</li>
-        <li>نکته‌ها از شاهدِ ساختاری یا شرحِ تفسیری آغاز می‌شوند؛ پیام‌ها باید جهتِ گفتار/خوانشِ منبع‌دار باشند؛ اصل زندگی فقط با پشتوانهٔ هنجاریِ روشن عرضه می‌شود.</li>
-        <li>ظرفیتِ شماره‌گذاری سهمیه نیست: اگر شاهدِ کافی برای ۱۰ نکته یا ۲۰ اصل وجود ندارد، برنامه با گزارهٔ عمومی فهرست را پُر نمی‌کند.</li>
-        <li>چارچوب معنایی سه عملیاتِ جدا را نشان می‌دهد: شبکه و توزیعِ واژه در ایزوتسو، قاب و نقش در فیلمور، و طرح‌وارهٔ دارای محرکِ لفظی در معناشناسی شناختی.</li>
-        <li>تفسیر موضوعی، نقل‌های منبع‌دارِ آیاتِ هم‌شاهد را برای مقایسه می‌آورد؛ نظم شبکه‌ای فقط پیوندهای قابل ردیابی در داده را نمایش می‌دهد.</li>
+        <li>موضوع را به آیه، سوره، روایت، تفسیر یا دوره‌ای مشخص محدود کنید.</li>
+        <li>شاهدِ عربی را در سیاق بخوانید و ترجمه‌های معتبر را برای مقایسه کنار آن بگذارید.</li>
+        <li>پیشینه را در نشریات فارسی، عربی و انگلیسی جست‌وجو کنید؛ اختلاف‌نظرها و خلأهای واقعی را ثبت کنید.</li>
+        <li>روشی متناسب با پرسش برگزینید: زبانی، سیاقی، تاریخی، حدیثی، تطبیقی یا میان‌رشته‌ای.</li>
+        <li>دیدگاه‌های تفسیری و حدیثی را با نام اثر و ارجاع دقیق بیاورید و میانِ نقل، تحلیل و برداشتِ خود فرق بگذارید.</li>
+        <li>شواهدِ مخالف را هم بسنجید و نتیجه را از آنچه منابع واقعاً نشان می‌دهند فراتر نبرید.</li>
       </ol>
-      <p class="reading-notice">این یک روشِ استخراجِ شاهد و ساختِ پیش‌نویسِ قابل بازبینی است، نه ادعای داوریِ خودکار و قطعی دربارهٔ تمام وجوهِ معنای هر آیه.</p>
+      <p class="reading-notice">عنوان‌های این بانک پیشنهادِ آغازند، نه گواهِ تازگی یا نتیجهٔ قطعی؛ پیش از تصویب موضوع، جست‌وجوی پیشینه و بررسی منابع ضروری است.</p>
     </dialog>
 
     <dialog id="sources-dialog" class="dialog" aria-labelledby="sources-title">
       <form method="dialog"><button class="dialog-close" aria-label="بستن">×</button></form>
       <p class="eyebrow">منابع و حدود استفاده</p>
       <h2 id="sources-title">منابع پژوهش قرآنی</h2>
-      <p class="reading-notice">رده‌های منبع در برنامه از هم جدا هستند. فقط منبعی که متن، انتساب و پیوندِ مشخص دارد در تحلیلِ آیه به‌کار می‌رود؛ عنوانِ یک رده به‌تنهایی به معنای استناد به همهٔ آثار آن رده نیست.</p>
+      <p class="reading-notice">منابع در این بخش از هم تفکیک شده‌اند. در بررسیِ آیه، فقط از منبعی که متن، انتساب و پیوندِ روشن دارد بهره بگیرید؛ نامِ یک رده به‌تنهایی به معنای استناد به همهٔ آثار آن نیست.</p>
       <div class="source-category-list">
         <article><h3>متن قرآن</h3><p>متن عربیِ عثمانی و ترجمهٔ فارسیِ محمدمهدی فولادوند (fa.fooladvand) در پروندهٔ هر آیه نمایش داده می‌شود؛ انتساب و مشخصات منبع در پروندهٔ منابع آمده است. <a href="https://quran.inoor.ir/" target="_blank" rel="noopener noreferrer">ورود به پایگاه جامع قرآنی ↗</a> <a href="https://quran.com/" target="_blank" rel="noopener noreferrer">مطالعه در Quran.com ↗</a></p></article>
-        <article><h3>تفاسیر جامع</h3><p>در تب «منابع تفسیری آیه» منابع با نام اثر، نسخه و پیوند نمایش داده می‌شوند؛ برای طبری، قرطبی و ترجمهٔ فارسی المیزان فقط همان گزیده‌های مشخص‌شده ارائه می‌شود، نه ادعای دسترسی به متنِ کامل. متن‌های تکمیلیِ بزرگ‌تر، در صورتِ بارگیری، با انتخاب کاربر و هر بار یکی دریافت می‌شوند. <a href="https://quran.inoor.ir/" target="_blank" rel="noopener noreferrer">پایگاه جامع قرآنی نور ↗</a> <a href="https://noorlib.ir/" target="_blank" rel="noopener noreferrer">کتابخانهٔ دیجیتال نور ↗</a></p></article>
+        <article><h3>تفاسیر جامع</h3><p>در بخشِ «منابع تفسیری آیه»، برای هر نقل نامِ اثر، نسخه و پیوند آمده است. گزیده‌هایِ طبری، قرطبی و ترجمهٔ فارسیِ المیزان را با انتسابِ دقیق بخوانید؛ برای متنِ کامل به کتابخانه‌های معرفی‌شده مراجعه کنید. <a href="https://quran.inoor.ir/" target="_blank" rel="noopener noreferrer">پایگاه جامع قرآنی نور ↗</a> <a href="https://noorlib.ir/" target="_blank" rel="noopener noreferrer">کتابخانهٔ دیجیتال نور ↗</a></p></article>
         <article><h3>کتب علوم قرآنی</h3><p>برای دسترسی به فهرست و نسخه‌های دیجیتالِ کتاب‌های قرآن‌پژوهی: <a href="https://noorlib.ir/" target="_blank" rel="noopener noreferrer">کتابخانهٔ دیجیتال نور ↗</a> <a href="https://quran.inoor.ir/" target="_blank" rel="noopener noreferrer">پایگاه جامع قرآنی ↗</a></p></article>
-        <article><h3>مقالات قرآنی</h3><p>برای جست‌وجوی مقالات و نشریات علمی مرتبط با قرآن: <a href="https://www.noormags.ir/" target="_blank" rel="noopener noreferrer">نورمگز ↗</a> <a href="https://ensani.ir/fa" target="_blank" rel="noopener noreferrer">پایگاه مجلات علوم انسانی ↗</a></p></article>
-        <article><h3>مقالات تفسیری</h3><p>برای یافتن پژوهش‌های تفسیری و مقالات موضوعی: <a href="https://www.noormags.ir/" target="_blank" rel="noopener noreferrer">جست‌وجو در نورمگز ↗</a> <a href="https://ensani.ir/fa" target="_blank" rel="noopener noreferrer">جست‌وجو در مجلات علوم انسانی ↗</a> <a href="https://quran.inoor.ir/" target="_blank" rel="noopener noreferrer">مطالعه در پایگاه جامع قرآنی ↗</a></p></article>
+        <article><h3>مقالات قرآنی</h3><p>برای جست‌وجوی مقاله‌های علمی دربارهٔ قرآن: <a href="https://www.noormags.ir/" target="_blank" rel="noopener noreferrer">نورمگز ↗</a> <a href="https://ensani.ir/fa" target="_blank" rel="noopener noreferrer">پایگاه مجلات علوم انسانی ↗</a> <a href="https://qhs.isu.ac.ir/" target="_blank" rel="noopener noreferrer">مطالعات قرآن و حدیث ↗</a> <a href="https://asjp.cerist.dz/" target="_blank" rel="noopener noreferrer">نشریات علمی عربی ASJP ↗</a></p></article>
+        <article><h3>مقالات تفسیری</h3><p>این رده از مقالاتِ تفسیری در تحلیلِ آیه به‌کار می‌رود؛ برای هر مورد، روش و آیهٔ بررسی‌شده را از متنِ مقاله پیدا کنید. <a href="https://qhs.isu.ac.ir/" target="_blank" rel="noopener noreferrer">مطالعات قرآن و حدیث ↗</a> <a href="https://www.noormags.ir/" target="_blank" rel="noopener noreferrer">نورمگز ↗</a></p></article>
+        <article><h3>پژوهش‌های حدیثی</h3><p>برای پیگیری پژوهش‌های نقد، فهم و تاریخ حدیث: <a href="https://hsr.qhu.ac.ir/" target="_blank" rel="noopener noreferrer">مطالعات و تحقیقات حدیثی ↗</a> <a href="https://journal.uinjkt.ac.id/index.php/journal-of-quran-and-hadith" target="_blank" rel="noopener noreferrer">Journal of Qur’an and Hadith Studies ↗</a></p></article>
+        <article><h3>نشریاتِ قرآنی به عربی و انگلیسی</h3><p><a href="https://www.euppublishing.com/journal/jqs" target="_blank" rel="noopener noreferrer">Journal of Qur’anic Studies ↗</a> <a href="https://journals.uqs-ye.info/" target="_blank" rel="noopener noreferrer">مجلة جامعة القرآن الكريم والعلوم الإسلامية ↗</a> <a href="https://ejournal.um.edu.my/index.php/quranica" target="_blank" rel="noopener noreferrer">QURANICA: International Journal of Quranic Research ↗</a></p></article>
+        <article><h3>پژوهش‌های میان‌رشته‌ای قرآن و حدیث</h3><p>برای نمونه‌های پژوهشیِ معاصر در پیوند قرآن و حدیث با علوم انسانی و اجتماعی: <a href="https://qhts.modares.ac.ir/" target="_blank" rel="noopener noreferrer">جستارهای ثقلین ↗</a> <a href="https://journal.uinjkt.ac.id/index.php/journal-of-quran-and-hadith" target="_blank" rel="noopener noreferrer">مطالعات قرآن و حدیث ↗</a></p></article>
       </div>
-      <a href="https://github.com/zehnyarai/Zehnyar#readme" target="_blank" rel="noreferrer">راهنمای انتساب و داده‌ها ↗</a>
     </dialog>
 
     <dialog id="admin-dialog" class="dialog admin-dialog" aria-labelledby="admin-title">
       <button id="admin-close" class="dialog-close" type="button" aria-label="بستن">×</button>
       <p class="eyebrow">مدیریت محتوا</p>
       <h2 id="admin-title">بازبینی پیشنهادهای کاربران</h2>
-      <p class="reading-notice">پیشنهادها تا تأیید مدیر منتشر نمی‌شوند. برای دسترسی امن، توکنِ تنظیم‌شده در متغیر محیطیِ سرور را وارد کنید؛ توکن فقط در همین نشست نگهداری می‌شود.</p>
-      <label class="admin-login">توکن مدیر<input id="admin-token" type="password" autocomplete="current-password" /></label>
+      <p class="reading-notice">پیشنهادهای کاربران پس از بازبینی مدیر منتشر می‌شوند. این بخش ویژهٔ مدیرِ برنامه است.</p>
+      <label class="admin-login">اطلاعات ورود مدیر<input id="admin-token" type="password" autocomplete="current-password" /></label>
       <div class="admin-actions"><button id="admin-load" type="button">ورود و بارگیری</button><button id="admin-refresh" type="button">تازه‌سازی</button><button id="admin-logout" type="button">خروج مدیر</button></div>
       <p id="admin-status" class="search-status" role="status" aria-live="polite"></p>
       <div id="admin-proposals" class="admin-proposals"></div>
       <section class="admin-topic-section" aria-labelledby="admin-topic-title">
-        <h3 id="admin-topic-title">پیشنهادهای بانک موضوعات</h3>
+        <h3 id="admin-topic-title">پیشنهادهای موضوعی</h3>
         <button id="admin-load-topic-proposals" type="button">بارگیری پیشنهادهای موضوعی</button>
         <p id="admin-topic-status" class="search-status" role="status" aria-live="polite"></p>
         <div id="admin-topic-proposals" class="admin-proposals"></div>

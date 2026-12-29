@@ -117,7 +117,7 @@ class QuranResearchTests(unittest.TestCase):
         self.assertNotIn('id="synonym-query"', html)
         self.assertIn('id="open-research-bank"', html)
         self.assertIn("بانک موضوعات پژوهشی", html)
-        for label in ("نکات", "پیام‌ها", "اصول زندگی", "چارچوب معنایی", "تفسیر موضوعی", "سیاق آیات", "نظم شبکه‌ای"):
+        for label in ("نکات", "پیام‌ها", "اصول زندگی", "چارچوب معنایی", "تفسیر موضوعی", "سیاق و جایگاه", "هم‌نشینیِ واژگانی"):
             self.assertIn(label, script + html)
         self.assertIn("tafsirExcerptItems", script)
         self.assertIn("semanticModelCards", script)
@@ -192,7 +192,7 @@ class QuranResearchTests(unittest.TestCase):
         html = (Path(main.STATIC_DIR) / "index.html").read_text(encoding="utf-8")
         for label in ("متن قرآن", "تفاسیر جامع", "کتب علوم قرآنی", "مقالات قرآنی", "مقالات تفسیری"):
             self.assertIn(label, html)
-        self.assertIn("در تحلیلِ آیه به‌کار می‌رود", html)
+        self.assertIn("این رده از مقالاتِ تفسیری در تحلیلِ آیه به‌کار می‌رود", html)
 
     def test_broad_topic_catalog_is_grouped_and_lexically_traceable(self):
         catalog = json.loads((Path(main.STATIC_DIR) / "topic-catalog.json").read_text(encoding="utf-8"))
@@ -204,22 +204,27 @@ class QuranResearchTests(unittest.TestCase):
         self.assertTrue(all(concept["equivalents"] for concept in concepts.values()))
         self.assertTrue(all(concept["related"] for concept in concepts.values()))
 
-    def test_full_cited_tafsir_sources_cover_the_complete_corpus(self):
+    def test_tafsir_registry_only_claims_full_corpus_for_local_payloads(self):
         static_dir = Path(main.STATIC_DIR)
         registry = json.loads((static_dir / "tafsir-sources.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(registry["sources"]), 3)
-        self.assertEqual({source["id"] for source in registry["sources"]}, {"ar_tabari_qurancom", "ar_qurtubi_qurancom", "fa_mizan_furqan"})
-        missing = [source["file"] for source in registry["sources"] if not (static_dir / source["file"].removeprefix("static/")).is_file()]
-        if missing:
-            self.skipTest(f"large gitignored tafsir sources were not supplied: {', '.join(missing)}")
-        for source in registry["sources"]:
-            payload = json.loads((static_dir / source["file"].removeprefix("static/")).read_text(encoding="utf-8"))
+        sources = registry["sources"]
+        by_id = {source["id"]: source for source in sources}
+        self.assertEqual(len(by_id), len(sources))
+        self.assertTrue({"ar_tabari_qurancom", "ar_qurtubi_qurancom", "fa_mizan_furqan"} <= set(by_id))
+        for source in sources:
+            self.assertTrue(source.get("sourceUrl", "").startswith("https://"), source["id"])
+            self.assertTrue(source.get("attribution"), source["id"])
+            if not source.get("file"):
+                continue
+            source_path = static_dir / source["file"].removeprefix("static/")
+            if not source_path.is_file():
+                self.assertIs(source.get("localAvailable"), False, source["id"])
+                continue
+            payload = json.loads(source_path.read_text(encoding="utf-8"))
             verse_total = sum(len(ayahs) for ayahs in payload.get("verses", {}).values())
             verse_total = verse_total or sum(len(ayahs) for ayahs in payload.get("ayahMapping", {}).values())
-            self.assertEqual(verse_total, 6236)
-            self.assertEqual(payload["edition"]["version"], source["version"])
-            self.assertTrue(source["sourceUrl"].startswith("https://"))
-            self.assertTrue(source.get("attribution"))
+            self.assertEqual(verse_total, 6236, source["id"])
+            self.assertEqual(payload["edition"]["version"], source["version"], source["id"])
 
     def test_requested_tafsir_catalog_is_explicit_without_claiming_unloaded_texts(self):
         static_dir = Path(main.STATIC_DIR)
@@ -230,9 +235,10 @@ class QuranResearchTests(unittest.TestCase):
         for title in ("طبری", "زمخشری", "قرطبی", "الميزان", "من هدى", "من وحي", "الكاشف", "مفاتيح الغيب", "نمونه", "تسنیم"):
             self.assertIn(title, titles)
         self.assertEqual(
-            {item["id"] for item in requested["items"] if item["status"] == "available"},
+            {item["id"] for item in requested["items"] if item["status"] == "excerpt-only"},
             {"tabari", "qurtubi", "mizan"},
         )
+        self.assertFalse(any(item["status"] == "available" for item in requested["items"]))
         self.assertTrue(all(item["basis"] for item in requested["items"]))
 
     def test_all_initial_story_dossiers_have_anchored_material(self):

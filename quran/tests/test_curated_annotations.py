@@ -438,25 +438,24 @@ class CuratedAnnotationTests(unittest.TestCase):
         for host in ("quran.inoor.ir", "noorlib.ir", "noormags.ir", "ensani.ir"):
             self.assertIn(host, html)
 
-    def test_every_nonverse_page_has_local_notes_and_verse_bound_proposals(self):
+    def test_personal_notes_and_proposals_are_bound_to_the_selected_verse(self):
         html = (ROOT / "static/index.html").read_text(encoding="utf-8")
         app = (ROOT / "static/app.js").read_text(encoding="utf-8")
-        for screen in ("search", "results", "library", "surah", "story"):
-            self.assertIn(f'id="{screen}-page-workspace" data-page-workspace', html)
-        for marker in (
-            'data-field-note="note"', 'data-field-note="proposal"', 'name="verse_id"',
-            'name="witness"', 'data-page-proposal-form',
-        ):
-            self.assertIn(marker, app)
-        self.assertIn("localStorage.setItem(FIELD_NOTES_KEY", app)
-        self.assertIn("canonicalPageVerseId", app)
-        self.assertIn("state.corpus.find((item) => item.id === verseId)", app)
+        # Page-scoped workspaces were removed; do not reintroduce inert containers.
+        self.assertNotIn("data-page-workspace", html)
+        self.assertNotIn("data-page-proposal-form", app)
+        self.assertIn("function saveFieldNote(input)", app)
+        self.assertIn('const key = `${input.dataset.verseId}:${input.dataset.fieldNote}`;', app)
+        self.assertIn("localStorage.setItem(FIELD_NOTES_KEY, JSON.stringify(state.fieldNotes))", app)
+        self.assertIn('data-field-note="${escapeHTML(field)}"', app)
+        self.assertIn('data-proposal-form data-proposal-kind="${kind}" data-proposal-verse-id="${escapeHTML(verse.id)}"', app)
+        self.assertIn("const verseId = form.dataset.proposalVerseId", app)
+        self.assertIn("state.selected?.id === verseId ? state.selected", app)
         self.assertIn("validateVerseProposal(verse, claim, witness)", app)
         self.assertIn("verse_id: verse.id", app)
         self.assertIn("witness: witness.trim()", app)
         research = app.split("function detailPanelResearch", 1)[1].split("function detailPanelTafsir", 1)[0]
-        self.assertIn(".slice(0, 5)", research)
-        self.assertIn("pageScope: scope", app)
+        self.assertIn("matches.slice(0, 5)", research)
 
     def test_unreviewed_modern_and_critical_panels_do_not_reuse_generic_anchors(self):
         app = (ROOT / "static/app.js").read_text(encoding="utf-8")
