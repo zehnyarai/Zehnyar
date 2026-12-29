@@ -139,7 +139,7 @@ jobs:
               echo "Verified upgrade-compatible APK signing certificate: $BUILT_APK_CERT"
               echo "APK_SIGNING_COMPATIBLE=true" >> "$GITHUB_ENV"
             else
-              echo "::warning title=Fresh installation required::The new debug APK uses a different signing certificate; Android cannot install it as an in-place update. Back up device-local notes before uninstalling the old app."
+              echo "::warning title=Fresh installation required::Signing certificate changed: previous=$INSTALLED_APK_CERT new=$BUILT_APK_CERT. Android cannot install this as an in-place update; back up device-local notes before uninstalling the old app."
               {
                 echo "## Android install warning"
                 echo "This APK's debug signing certificate differs from the previous raw APK. Android will require uninstalling the previous app before installation; local notes may be lost."
@@ -163,7 +163,9 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
+          ram-size: 2048M
+          emulator-boot-timeout: 1200
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
             set -euo pipefail
@@ -185,7 +187,9 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
+          ram-size: 2048M
+          emulator-boot-timeout: 1200
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
             set -euo pipefail
