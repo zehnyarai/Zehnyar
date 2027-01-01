@@ -547,3 +547,5 @@ h1, h2, h3, p { margin-top: 0; } h1 { max-width: 740px; margin: 21px auto 15px; 
 .donation-status { min-height: 18px; margin: 0; color: #62627e; font-size: 9px; text-align: center; }
 @media (max-width: 760px) { .donation-card { grid-template-columns: 1fr; }.donation-transfer { width: 100%; min-width: 0; } }
 @media (max-width: 430px) { .donation-number { font-size: 16px; } }
+.source-license-note { margin: 3px 0 0; color: #718894 !important; font-size: 9px !important; }
+.source-license-note a { padding: 0 !important; color: #087e8b !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; font-size: inherit !important; text-decoration: underline; }
