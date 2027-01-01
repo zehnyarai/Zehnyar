@@ -2,9 +2,11 @@ import os
 import sqlite3
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import HTTPException
+from pydantic import ValidationError
 
 import main
 
@@ -90,9 +92,95 @@ class ProposalModerationTests(unittest.TestCase):
         self.assertEqual(created["status"], "pending")
         with main.proposal_connection() as connection:
             schema = connection.execute("SELECT sql FROM sqlite_master WHERE name='verse_proposals'").fetchone()["sql"]
-            rows = connection.execute("SELECT id, kind FROM verse_proposals ORDER BY id").fetchall()
+            rows = connection.execute("SELECT id, kind, deletion_token FROM verse_proposals ORDER BY id").fetchall()
         self.assertIn("research", schema)
         self.assertCountEqual([(row["id"], row["kind"]) for row in rows], [("legacy-1", "notes"), (created["id"], "research")])
+        self.assertTrue(all(row["deletion_token"] and len(row["deletion_token"]) >= 40 for row in rows))
+
+    def test_submission_retention_is_returned_idempotently_and_owner_can_delete_early(self):
+        request = main.VerseProposalCreate(
+            submission_id="verse-delete-test-0001",
+            verse_id="1:1",
+            kind="notes",
+            claim="الله نامِ آفریننده و پروردگارِ مهربانی است.",
+            witness="الله",
+            retention_days=90,
+        )
+        created = main.submit_verse_proposal(request)
+        self.assertEqual(created["retention_days"], 90)
+        self.assertNotEqual(created["deletion_token"], request.submission_id)
+        self.assertGreaterEqual(len(created["deletion_token"]), 40)
+        expiry = datetime.strptime(created["expires_at"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+        remaining = expiry - datetime.now(timezone.utc)
+        self.assertGreater(remaining, timedelta(days=89))
+        self.assertLessEqual(remaining, timedelta(days=90))
+
+        retry = main.submit_verse_proposal(main.VerseProposalCreate(
+            submission_id=request.submission_id,
+            verse_id=request.verse_id,
+            kind=request.kind,
+            claim=request.claim,
+            witness=request.witness,
+            retention_days=30,
+        ))
+        self.assertEqual(retry["id"], created["id"])
+        self.assertEqual(retry["retention_days"], 90, "a retry must preserve the original retention choice")
+        with self.assertRaises(ValidationError):
+            main.VerseProposalCreate(
+                verse_id="1:1", kind="notes", claim=request.claim, witness="الله", retention_days=60
+            )
+
+        deleted = main.delete_own_verse_proposal(main.SubmissionDeletion(deletion_token=created["deletion_token"]))
+        self.assertEqual(deleted.status_code, 204)
+        self.assertEqual(main.admin_verse_proposals(authorization="Bearer unit-test-admin-token")["proposals"], [])
+        repeated = main.delete_own_verse_proposal(main.SubmissionDeletion(deletion_token=created["deletion_token"]))
+        self.assertEqual(repeated.status_code, 204, "deletion should be safe to retry")
+
+    def test_approved_verse_proposals_stop_publishing_and_expire(self):
+        created = main.submit_verse_proposal(main.VerseProposalCreate(
+            submission_id="verse-expiry-test-0001",
+            verse_id="1:1",
+            kind="notes",
+            claim="الله نامِ آفریننده و پروردگارِ مهربانی است.",
+            witness="الله",
+            retention_days=30,
+        ))
+        main.moderate_verse_proposal(
+            created["id"],
+            main.VerseProposalModeration(
+                claim="الله نامِ آفریننده و پروردگارِ مهربانی است.", witness="الله", status="approved"
+            ),
+            authorization="Bearer unit-test-admin-token",
+        )
+        with main.proposal_connection() as connection:
+            connection.execute("UPDATE verse_proposals SET expires_at=datetime('now', '-1 seconds') WHERE id=?", (created["id"],))
+        self.assertEqual(main.public_verse_proposals()["proposals"], [])
+        self.assertEqual(main.admin_verse_proposals(authorization="Bearer unit-test-admin-token")["proposals"], [])
+
+    def test_expired_legacy_verse_records_are_migrated_then_purged(self):
+        with sqlite3.connect(self.db_path) as connection:
+            connection.execute("""CREATE TABLE verse_proposals (
+                id TEXT PRIMARY KEY, verse_id TEXT NOT NULL,
+                kind TEXT NOT NULL CHECK(kind IN ('notes','messages','principles')),
+                claim TEXT NOT NULL, witness TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')),
+                submitted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )""")
+            connection.execute(
+                "INSERT INTO verse_proposals (id, verse_id, kind, claim, witness, submitted_at) "
+                "VALUES (?, ?, ?, ?, ?, datetime('now', '-60 days'))",
+                ("legacy-expired", "1:1", "notes", "یادداشت قدیمی", "الله"),
+            )
+        with main.proposal_connection() as connection:
+            remaining = connection.execute("SELECT COUNT(*) AS count FROM verse_proposals").fetchone()["count"]
+            self.assertEqual(remaining, 0)
+        with main.proposal_connection() as connection:
+            migrated_columns = {row["name"] for row in connection.execute("PRAGMA table_info(verse_proposals)")}
+        self.assertTrue({"client_id", "deletion_token", "retention_days", "expires_at"} <= migrated_columns)
+        with main.proposal_connection() as connection:
+            token = connection.execute("SELECT deletion_token FROM verse_proposals WHERE id='legacy-expired'").fetchone()
+        self.assertIsNone(token, "expired legacy rows should be removed even if a deletion token was backfilled")
 
     def test_proposals_need_an_exact_verse_witness_and_relevant_word_overlap(self):
         with self.assertRaises(HTTPException) as invalid:

@@ -19,6 +19,9 @@ const NOTEBOOK_KEY = "zehnyar-verse-notebook-v2";
 const FIELD_NOTES_KEY = "quran-pazhuheh-field-notes-v1";
 const VERSE_PROPOSALS_KEY = "quran-pazhuheh-verse-proposals-v1";
 const TOPIC_PROPOSALS_KEY = "quran-pazhuheh-topic-proposals-v1";
+const COMMUNITY_CONSENT_KEY = "quran-pazhuheh-community-consent-v1";
+const COMMUNITY_CONSENT_VERSION = "2026-10-26-v1";
+const COMMUNITY_API_VERSION = 2;
 const ADMIN_TOKEN_KEY = "zehnyar-admin-token-session";
 const REMOTE_RESEARCH_API = "https://zehnyar-research-api.onrender.com";
 const PAGE_SIZE = 12;
@@ -38,6 +41,7 @@ const state = {
   standard3Dossier: null,
   screen: "search",
   corpus: [],
+  translationMeta: null,
   recordById: new Map(),
   lexicon: null,
   concepts: [],
@@ -81,7 +85,10 @@ const state = {
   searchTranslations: false,
   notebook: loadNotebook(),
   verseProposals: loadVerseProposals(),
+  communityConsent: loadCommunityConsent(),
+  communityApiSupported: null,
 };
+let communityApiCheckPromise = null;
 
 function escapeHTML(value = "") {
   return String(value)
@@ -147,26 +154,120 @@ function saveFieldNote(input) {
   if (status) status.textContent = "یادداشت فقط روی همین دستگاه ذخیره شد.";
 }
 
+function normalizeRetentionDays(value) {
+  const days = Number(value);
+  return [30, 90, 365].includes(days) ? days : 30;
+}
+
+function isRemoteSubmission(item) {
+  return item?.storage === "remote" || Boolean(item?.deletionToken) || (item?.status === "pending" && Boolean(item?.serverId));
+}
+
+function isSubmissionExpired(item) {
+  if (!isRemoteSubmission(item)) return false;
+  if (item?.expiresAt) {
+    const expiryText = String(item.expiresAt).includes("T") ? String(item.expiresAt) : `${String(item.expiresAt).replace(" ", "T")}Z`;
+    const expiry = Date.parse(expiryText);
+    if (Number.isFinite(expiry)) return expiry <= Date.now();
+  }
+  const submittedAt = Date.parse(item?.submittedAt || "");
+  return Number.isFinite(submittedAt) && submittedAt + normalizeRetentionDays(item?.retentionDays) * 86400000 <= Date.now();
+}
+
 function loadVerseProposals() {
   try {
     const value = JSON.parse(localStorage.getItem(VERSE_PROPOSALS_KEY) || "[]");
-    return Array.isArray(value) ? value.filter((item) => item?.verseId && item.kind && item.claim && item.witness).map((item) => ({ ...item, storage: "local" })) : [];
+    if (!Array.isArray(value)) return [];
+    const proposals = value.filter((item) =>
+      item?.verseId && item.kind && item.claim && item.witness && !isSubmissionExpired(item),
+    ).map((item) => ({
+      ...item,
+      storage: isRemoteSubmission(item) && item.deletionToken ? "remote" : "local",
+      retentionDays: normalizeRetentionDays(item.retentionDays),
+    }));
+    try { localStorage.setItem(VERSE_PROPOSALS_KEY, JSON.stringify(proposals)); } catch { /* Keep this session usable if storage is full. */ }
+    return proposals;
   } catch { return []; }
 }
 
 function persistVerseProposals() {
-  localStorage.setItem(VERSE_PROPOSALS_KEY, JSON.stringify(state.verseProposals.filter((item) => item.storage === "local")));
+  localStorage.setItem(VERSE_PROPOSALS_KEY, JSON.stringify(state.verseProposals.filter((item) => item.storage === "local" || item.storage === "remote")));
 }
 
 function loadTopicProposalQueue() {
   try {
     const saved = JSON.parse(localStorage.getItem(TOPIC_PROPOSALS_KEY) || "[]");
-    return Array.isArray(saved) ? saved.filter((item) => item?.id && Array.isArray(item.topics) && item.topics.length >= 3) : [];
+    if (!Array.isArray(saved)) return [];
+    const queue = saved.filter((item) =>
+      item?.id && Array.isArray(item.topics) && item.topics.length >= 3 && !isSubmissionExpired(item),
+    ).map((item) => {
+      const remote = isRemoteSubmission(item);
+      return {
+        ...item,
+        storage: remote ? "remote" : "local",
+        retentionDays: normalizeRetentionDays(item.retentionDays),
+      };
+    });
+    try { localStorage.setItem(TOPIC_PROPOSALS_KEY, JSON.stringify(queue)); } catch { /* Keep this session usable if storage is full. */ }
+    return queue;
   } catch { return []; }
 }
 
 function persistTopicProposalQueue() {
   localStorage.setItem(TOPIC_PROPOSALS_KEY, JSON.stringify(state.topicProposalQueue));
+}
+
+function loadCommunityConsent() {
+  try {
+    return localStorage.getItem(COMMUNITY_CONSENT_KEY) === COMMUNITY_CONSENT_VERSION;
+  } catch {
+    return false;
+  }
+}
+
+function updateCommunityConsentUI() {
+  const checkbox = $("#privacy-community-consent");
+  const status = $("#privacy-consent-status");
+  if (checkbox) checkbox.checked = state.communityConsent;
+  if (status) {
+    status.textContent = !state.communityConsent
+      ? "دریافت و ارسال خودکار پیشنهادهای جامعه خاموش است؛ جست‌وجو و مطالعهٔ اصلی محلی است. حذفِ دستیِ پیشنهادِ رسیده، فقط با انتخاب شما یک درخواست می‌فرستد."
+      : state.communityApiSupported === false
+        ? "رضایت شما ذخیره است، اما نسخهٔ سازگارِ خدمتِ مشارکت تأیید نشد؛ متنِ پیشنهاد ارسال نشده و پیش‌نویس‌های محلی می‌مانند."
+        : state.communityApiSupported === true
+          ? "خدمتِ مشارکتِ سازگار تأیید شد؛ دریافتِ پیشنهادهای عمومی و ارسالِ پیشنهادهای دارای رضایت فعال است."
+          : "رضایت شما ذخیره است؛ پیش از نخستین درخواستِ مشارکت در این نشست، نسخهٔ خدمت بررسی می‌شود و تا تأیید آن متنِ پیشنهادی فرستاده نخواهد شد.";
+  }
+}
+
+function setCommunityConsent(enabled) {
+  state.communityConsent = Boolean(enabled);
+  try {
+    if (state.communityConsent) localStorage.setItem(COMMUNITY_CONSENT_KEY, COMMUNITY_CONSENT_VERSION);
+    else localStorage.removeItem(COMMUNITY_CONSENT_KEY);
+  } catch {
+    // The direct checkbox action still applies for this open session.
+  }
+
+  if (!state.communityConsent) {
+    // Revoke authorization for queued drafts that have not reached the server.
+    state.topicProposalQueue.forEach((item) => {
+      if (item.storage !== "remote") delete item.consentVersion;
+    });
+    persistTopicProposalQueue();
+    state.verseProposals.forEach((item) => {
+      if (item.storage === "local") delete item.consentVersion;
+    });
+    persistVerseProposals();
+  }
+
+  updateCommunityConsentUI();
+  renderLocalTopicSubmissions();
+  refreshVisibleProposalUI();
+  if (!state.communityConsent) return;
+  void refreshPublicProposals();
+  void syncTopicProposalQueue();
+  void refreshApprovedTopicProposals();
 }
 
 function topicProposalApiUrl(path) {
@@ -178,20 +279,72 @@ function topicProposalApiUrl(path) {
   return `${base}/api/${String(path).replace(/^\/+/, "")}`;
 }
 
-async function refreshPublicProposals() {
-  try {
-    let localItems = state.verseProposals.filter((item) => item.storage === "local");
-    for (const item of [...localItems]) {
-      const migrated = await fetch("/api/proposals", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ verse_id: item.verseId, kind: item.kind, claim: item.claim, witness: item.witness }) });
-      if (migrated.ok) localItems = localItems.filter((candidate) => candidate.id !== item.id);
+async function ensureCommunityApiContract({ requireConsent = true } = {}) {
+  if (requireConsent && !state.communityConsent) {
+    throw new Error("برای استفاده از خدمتِ مشارکت، ابتدا رضایت آنلاین را روشن کنید.");
+  }
+  if (state.communityApiSupported === true) return;
+  if (communityApiCheckPromise) return communityApiCheckPromise;
+
+  communityApiCheckPromise = (async () => {
+    const response = await fetch(topicProposalApiUrl("health"), { cache: "no-store" });
+    if (!response.ok) throw new Error("نسخهٔ سازگارِ خدمتِ مشارکت در دسترس نیست؛ متنِ پیشنهاد ارسال نشد.");
+    const payload = await response.json();
+    if (Number(payload.community_api_version) !== COMMUNITY_API_VERSION) {
+      throw new Error("خدمتِ مشارکت هنوز از نگهداری و حذفِ انتخابی پشتیبانی نمی‌کند؛ متنِ پیشنهاد ارسال نشد.");
     }
-    const response = await fetch("/api/proposals", { cache: "no-store" });
+    state.communityApiSupported = true;
+    updateCommunityConsentUI();
+    return payload;
+  })();
+
+  try {
+    return await communityApiCheckPromise;
+  } catch (error) {
+    state.communityApiSupported = false;
+    updateCommunityConsentUI();
+    if (error instanceof TypeError) {
+      throw new Error("خدمتِ مشارکت آنلاین در دسترس نیست؛ متنِ پیشنهاد ارسال نشده و پیش‌نویس روی همین دستگاه می‌ماند.");
+    }
+    throw error;
+  } finally {
+    communityApiCheckPromise = null;
+  }
+}
+
+async function refreshPublicProposals() {
+  if (!state.communityConsent) return;
+  try {
+    await ensureCommunityApiContract();
+    if (!state.communityConsent) return;
+    const consentedDrafts = state.verseProposals.filter((item) =>
+      item.storage === "local" && item.consentVersion === COMMUNITY_CONSENT_VERSION,
+    );
+    for (const item of consentedDrafts) {
+      if (!state.communityConsent) return;
+      try { await transmitVerseProposal(item); } catch { /* Keep a consented draft locally until its retry succeeds. */ }
+    }
+    if (!state.communityConsent) return;
+    const response = await fetch(topicProposalApiUrl("proposals"), { cache: "no-store" });
     if (!response.ok) return;
     const payload = await response.json();
-    const published = (payload.proposals || []).map((item) => ({ ...item, verseId: item.verse_id, storage: "server" }));
-    state.verseProposals = [...published, ...localItems];
+    const serverItems = payload.proposals || [];
+    const serverById = new Map(serverItems.map((item) => [item.id, item]));
+    const personal = state.verseProposals
+      .filter((item) => item.storage === "local" || item.storage === "remote")
+      .map((item) => item.storage === "remote" && serverById.has(item.serverId)
+        ? { ...item, serverStatus: "approved" }
+        : item);
+    const ownedServerIds = new Set(personal.filter((item) => item.storage === "remote").map((item) => item.serverId));
+    const published = serverItems
+      .filter((item) => !ownedServerIds.has(item.id))
+      .map((item) => ({ ...item, verseId: item.verse_id, storage: "public" }));
+    state.verseProposals = [...published, ...personal];
     persistVerseProposals();
-  } catch { /* Offline readers retain their own local proposals. */ }
+    if (state.screen === "detail") renderDetailPanel();
+    else if (state.screen === "results") renderVerseList();
+    updateLocalVerseProposalActions();
+  } catch { /* Local readers retain their notes and drafts if the API is offline. */ }
 }
 
 function isSaved(verse) {
@@ -313,6 +466,7 @@ async function loadData() {
     throw new Error("متنِ قرآن یا فهرستِ پژوهش در دسترس نیست؛ دوباره تلاش کنید.");
   }
   const corpus = await corpusResponse.json();
+  state.translationMeta = corpus.translation || null;
   state.lexicon = await lexiconResponse.json();
   const catalog = await catalogResponse.json();
   state.researchTopicBank = await topicBankResponse.json();
@@ -487,8 +641,29 @@ function renderLocalTopicSubmissions() {
     return;
   }
   host.innerHTML = state.topicProposalQueue.slice(0, 10).map((proposal) => {
-    const status = proposal.status === "pending" ? "برای بازبینی ثبت شده" : "در انتظار ارسال برای بازبینی";
-    return `<article class="local-topic-submission"><small>${escapeHTML(new Date(proposal.submittedAt).toLocaleString("fa-IR"))} · ${escapeHTML(status)}</small><ol>${proposal.topics.map((topic) => `<li>${escapeHTML(topic)}</li>`).join("")}</ol></article>`;
+    const sentToServer = proposal.storage === "remote";
+    const hasDeleteToken = Boolean(proposal.deletionToken);
+    const status = sentToServer && !hasDeleteToken
+      ? "به سرور ارسال شده؛ برای حذفِ امن باید کلیدِ حذف را با همگام‌سازی دوباره دریافت کنید"
+      : sentToServer
+        ? proposal.status === "approved"
+          ? "به سرور ارسال شده و تأیید شده؛ اگر عمومی باشد، دیگران هم می‌بینند"
+          : proposal.status === "rejected"
+            ? "به سرور ارسال شده؛ وضعیتِ بازبینی ردشده است"
+            : "به سرور ارسال شده؛ پس از بازبینی ممکن است عمومی شود"
+        : proposal.consentVersion === COMMUNITY_CONSENT_VERSION
+          ? "در انتظار ارسال؛ رضایت آنلاین ثبت شده"
+          : "فقط روی همین دستگاه ذخیره شده";
+    const sendButton = (!sentToServer || !hasDeleteToken) && state.communityConsent
+      ? `<button type="button" data-send-local-topic="${escapeHTML(proposal.id)}">${sentToServer ? "همگام‌سازیِ امنِ کلید حذف" : "ارسالِ این پیشنهاد برای بازبینی"}</button>`
+      : "";
+    const retention = sentToServer
+      ? `<small>مدت انتخابی: ${faNumber(normalizeRetentionDays(proposal.retentionDays))} روز؛ حذف خودکار از پایگاه پیشنهادها پس از پایان همین مهلت.</small>`
+      : `<small>اگر ارسال شود، مدت انتخابی برای نگهداری: ${faNumber(normalizeRetentionDays(proposal.retentionDays))} روز.</small>`;
+    const deletionLabel = sentToServer
+      ? hasDeleteToken ? "حذف از سرور و این دستگاه" : "کلید حذف در دسترس نیست؛ همگام‌سازی کنید"
+      : "حذفِ نسخهٔ محلی";
+    return `<article class="local-topic-submission"><small>${escapeHTML(new Date(proposal.submittedAt).toLocaleString("fa-IR"))} · ${escapeHTML(status)}</small>${retention}<ol>${proposal.topics.map((topic) => `<li>${escapeHTML(topic)}</li>`).join("")}</ol>${sendButton}<button type="button" data-delete-local-topic="${escapeHTML(proposal.id)}" ${sentToServer && !hasDeleteToken ? "disabled" : ""}>${deletionLabel}</button><output class="topic-submission-status" aria-live="polite"></output></article>`;
   }).join("");
 }
 
@@ -551,16 +726,42 @@ function storeTopicSubmissionLocally(submission) {
   renderLocalTopicSubmissions();
 }
 
+async function deleteServerSubmission(resource, deletionToken) {
+  if (!deletionToken) throw new Error("کلید حذفِ امن برای این پیشنهاد روی دستگاه پیدا نشد.");
+  await ensureCommunityApiContract({ requireConsent: false });
+  const response = await fetch(topicProposalApiUrl(resource), {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ deletion_token: deletionToken }),
+  });
+  if (!response.ok) throw new Error("حذف از سرور انجام نشد؛ اتصال را بررسی و دوباره تلاش کنید.");
+}
+
 async function transmitTopicSubmission(submission) {
+  if (!state.communityConsent || submission.consentVersion !== COMMUNITY_CONSENT_VERSION) {
+    throw new Error("برای ارسال آنلاین، ابتدا رضایتِ مشارکت را در سیاست حریم خصوصی روشن کنید.");
+  }
+  await ensureCommunityApiContract();
+  if (!state.communityConsent || submission.consentVersion !== COMMUNITY_CONSENT_VERSION) {
+    throw new Error("رضایتِ مشارکت لغو شد؛ پیشنهاد فقط روی همین دستگاه باقی ماند.");
+  }
   const response = await fetch(topicProposalApiUrl("topic-proposals"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ submission_id: submission.id, topics: submission.topics }),
+    body: JSON.stringify({
+      submission_id: submission.id,
+      topics: submission.topics,
+      retention_days: normalizeRetentionDays(submission.retentionDays),
+    }),
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error("ارسالِ پیشنهاد برای بازبینی انجام نشد.");
-  submission.status = "pending";
+  submission.status = payload.status || "pending";
+  submission.storage = "remote";
   submission.serverId = payload.id;
+  submission.deletionToken = payload.deletion_token;
+  submission.retentionDays = normalizeRetentionDays(payload.retention_days);
+  submission.expiresAt = payload.expires_at;
   submission.syncedAt = new Date().toISOString();
   persistTopicProposalQueue();
   renderLocalTopicSubmissions();
@@ -568,19 +769,81 @@ async function transmitTopicSubmission(submission) {
 }
 
 async function syncTopicProposalQueue() {
-  if (!navigator.onLine) return;
-  for (const submission of state.topicProposalQueue.filter((item) => item.status !== "pending")) {
+  if (!state.communityConsent || !navigator.onLine) return;
+  try {
+    await ensureCommunityApiContract();
+  } catch {
+    return;
+  }
+  if (!state.communityConsent) return;
+  for (const submission of state.topicProposalQueue.filter((item) =>
+    (item.storage !== "remote" || !item.deletionToken) && item.consentVersion === COMMUNITY_CONSENT_VERSION,
+  )) {
     try {
       await transmitTopicSubmission(submission);
     } catch {
-      // Keep the submission locally and retry when the user next opens the bank or reconnects.
+      // Keep explicitly consented submissions locally and retry after a later connection.
       break;
     }
   }
 }
 
-async function refreshApprovedTopicProposals() {
+async function sendLocalTopicSubmission(id) {
+  if (!state.communityConsent) {
+    $("#research-topic-proposal-status").textContent = "برای ارسال، ابتدا رضایتِ مشارکت را در سیاست حریم خصوصی روشن کنید.";
+    return;
+  }
+  const submission = state.topicProposalQueue.find((item) =>
+    item.id === id && (item.storage !== "remote" || !item.deletionToken),
+  );
+  if (!submission) return;
+  submission.consentVersion = COMMUNITY_CONSENT_VERSION;
+  persistTopicProposalQueue();
   try {
+    const payload = await transmitTopicSubmission(submission);
+    $("#research-topic-proposal-status").textContent = payload.message || "پیشنهاد برای بازبینی ثبت شد.";
+  } catch (error) {
+    $("#research-topic-proposal-status").textContent = `${error?.message || "ارسال انجام نشد."} پیشنهاد روی همین دستگاه باقی ماند.`;
+  }
+}
+
+async function deleteLocalTopicSubmission(id, button) {
+  const proposal = state.topicProposalQueue.find((item) => item.id === id);
+  if (!proposal) return;
+  const card = button?.closest(".local-topic-submission");
+  const report = (message) => {
+    if (card?.querySelector(".topic-submission-status")) card.querySelector(".topic-submission-status").textContent = message;
+    else $("#research-topic-proposal-status").textContent = message;
+  };
+  const sentToServer = proposal.storage === "remote";
+  if (sentToServer && !proposal.deletionToken) {
+    report("کلیدِ امنِ حذف در این دستگاه نیست؛ اتصال و رضایت آنلاین را فعال کنید و کلید را همگام‌سازی کنید.");
+    return;
+  }
+  if (sentToServer) {
+    if (button) button.disabled = true;
+    report("در حال حذف پیشنهاد از سرور و این دستگاه…");
+    try {
+      await deleteServerSubmission("topic-proposals/submissions", proposal.deletionToken);
+    } catch (error) {
+      report(error?.message || "حذف از سرور انجام نشد؛ کلید حذف روی همین دستگاه حفظ شد.");
+      if (button) button.disabled = false;
+      return;
+    }
+  }
+  state.topicProposalQueue = state.topicProposalQueue.filter((item) => item.id !== id);
+  persistTopicProposalQueue();
+  renderLocalTopicSubmissions();
+  $("#research-topic-proposal-status").textContent = sentToServer
+    ? "پیشنهاد از سرور و این دستگاه حذف شد."
+    : "نسخهٔ محلیِ پیشنهاد حذف شد.";
+}
+
+async function refreshApprovedTopicProposals() {
+  if (!state.communityConsent) return;
+  try {
+    await ensureCommunityApiContract();
+    if (!state.communityConsent) return;
     const response = await fetch(topicProposalApiUrl("topic-proposals"), { cache: "no-store" });
     if (!response.ok) return;
     const payload = await response.json();
@@ -654,18 +917,24 @@ async function submitResearchTopicProposals(event) {
   const submission = {
     id: globalThis.crypto?.randomUUID?.() || `topic-${Date.now()}-${Math.random().toString(36).slice(2)}`,
     topics,
+    retentionDays: normalizeRetentionDays(form.querySelector('[name="retentionDays"]')?.value),
     submittedAt: new Date().toISOString(),
     status: "local",
+    ...(state.communityConsent ? { consentVersion: COMMUNITY_CONSENT_VERSION } : {}),
   };
   storeTopicSubmissionLocally(submission);
   form.reset();
   status.dataset.status = "accepted";
-  status.textContent = "پیشنهاد ثبت شد؛ در حال فرستادن برای بازبینی…";
+  if (!state.communityConsent) {
+    status.textContent = "پیشنهاد فقط روی همین دستگاه ذخیره شد؛ برای ارسال آنلاین، رضایتِ مشارکت را در سیاست حریم خصوصی روشن کنید.";
+    return;
+  }
+  status.textContent = "رضایت آنلاین فعال است؛ در حال فرستادن برای بازبینی…";
   try {
     const payload = await transmitTopicSubmission(submission);
     status.textContent = payload.message || "سه موضوع برای بازبینی ثبت شد.";
-  } catch {
-    status.textContent = "ارتباط برقرار نشد؛ پیشنهادها پس از وصل‌شدن دوباره برای بازبینی فرستاده می‌شوند.";
+  } catch (error) {
+    status.textContent = `${error?.message || "ارسال برای بازبینی انجام نشد."} پیشنهاد روی همین دستگاه نگه داشته شد.`;
   }
 }
 
@@ -1662,10 +1931,130 @@ function proposalForm(verse, kind) {
   const labels = { notes: "نکته", messages: "پیام", principles: "اصل زندگی", research: "موضوع پژوهشی" };
   const label = labels[kind];
   const accepted = state.verseProposals.filter((item) => item.verseId === verse.id && item.kind === kind);
-  const saved = accepted.map((item, index) => `<article><b>${label} پیشنهادیِ کاربر ${faNumber(index + 1)}</b><p>${escapeHTML(item.claim)}</p><small>شاهد: «${escapeHTML(item.witness)}» · ${item.storage === "server" ? "تأیید و منتشرشده" : "در انتظار بازبینی"}</small>${item.storage === "local" ? `<button type="button" data-delete-proposal="${escapeHTML(item.id)}">حذفِ این پیشنهاد</button>` : ""}</article>`).join("");
+  const saved = accepted.map((item, index) => {
+    const isPublic = item.storage === "public";
+    const isRemoteReceipt = item.storage === "remote";
+    const delivery = isPublic
+      ? "تأیید و به‌صورت عمومی منتشر شده"
+      : isRemoteReceipt
+        ? item.serverStatus === "approved"
+          ? `به سرور ارسال و تأیید شده؛ حذف خودکار پس از ${faNumber(normalizeRetentionDays(item.retentionDays))} روز`
+          : item.serverStatus === "rejected"
+            ? `به سرور ارسال شده و رد شده؛ حذف خودکار پس از ${faNumber(normalizeRetentionDays(item.retentionDays))} روز`
+            : `به سرور ارسال شده و در انتظار بازبینی است؛ حذف خودکار پس از ${faNumber(normalizeRetentionDays(item.retentionDays))} روز`
+        : item.consentVersion === COMMUNITY_CONSENT_VERSION
+          ? "با رضایت آنلاین در انتظار ارسال یا بازبینی"
+          : "فقط روی همین دستگاه ذخیره شده";
+    const sendButton = item.storage === "local" && state.communityConsent
+      ? `<button type="button" data-send-verse-proposal="${escapeHTML(item.id)}">ارسالِ این پیشنهاد برای بازبینی</button>`
+      : "";
+    const deleteButton = isPublic
+      ? ""
+      : `<button type="button" data-delete-proposal="${escapeHTML(item.id)}">${isRemoteReceipt ? "حذف از سرور و این دستگاه" : "حذفِ این پیشنهاد"}</button>`;
+    const deletionStatus = isPublic ? "" : `<output class="proposal-send-status" aria-live="polite"></output>`;
+    return `<article ${item.storage === "local" ? `data-local-proposal-id="${escapeHTML(item.id)}"` : ""}><b>${label} پیشنهادیِ کاربر ${faNumber(index + 1)}</b><p>${escapeHTML(item.claim)}</p><small>شاهد: «${escapeHTML(item.witness)}»</small><small class="proposal-delivery-status">${delivery}</small>${isRemoteReceipt ? `<small>مدت انتخابی: ${faNumber(normalizeRetentionDays(item.retentionDays))} روز؛ پس از این مهلت از پایگاهِ پیشنهادها حذف می‌شود.</small>` : ""}${sendButton}${deletionStatus}${deleteButton}</article>`;
+  }).join("");
   const claimLabel = kind === "research" ? "موضوع یا پرسش پژوهشی" : "صورت‌بندی";
   const witnessLabel = kind === "research" ? "واژه یا عبارت دقیق از متن/ترجمهٔ همین آیه" : "شاهدِ دقیق از همین آیه";
-  return `<section class="proposal-workspace"><h4>پیشنهادِ پژوهشگر: ${label}</h4><p>پیشنهاد پس از بررسیِ شاهد ثبت و تا تأییدِ مدیر منتشر نمی‌شود؛ پیش‌فیلتر، تأییدِ علمی را تضمین نمی‌کند.</p>${saved ? `<div class="user-proposal-list">${saved}</div>` : ""}<form data-proposal-form data-proposal-kind="${kind}" data-proposal-verse-id="${escapeHTML(verse.id)}"><label>${claimLabel}<textarea name="claim" maxlength="1600" required></textarea></label><label>${witnessLabel}<input name="witness" maxlength="600" required></label><button type="submit">ارسال برای بازبینی</button><output class="proposal-status" aria-live="polite"></output></form></section>`;
+  return `<section class="proposal-workspace"><h4>پیشنهادِ پژوهشگر: ${label}</h4><p>پیشنهاد پس از بررسیِ شاهد ثبت و تا تأییدِ مدیر منتشر نمی‌شود؛ پس از تأیید، حداکثر تا پایان مدت انتخابی نمایش داده می‌شود. پیش‌فیلتر، تأییدِ علمی را تضمین نمی‌کند.</p><p class="community-privacy-note">بدون رضایت آنلاین، پیشنهاد فقط روی همین دستگاه می‌ماند. <button class="inline-privacy-button" data-open-privacy type="button">جزئیات حریم خصوصی و انتخابِ ارسال</button></p>${saved ? `<div class="user-proposal-list">${saved}</div>` : ""}<output class="proposal-delete-status" aria-live="polite"></output><form data-proposal-form data-proposal-kind="${kind}" data-proposal-verse-id="${escapeHTML(verse.id)}"><label>${claimLabel}<textarea name="claim" maxlength="1600" required></textarea></label><label>${witnessLabel}<input name="witness" maxlength="600" required></label><label>مدت نگهداریِ این پیشنهاد روی سرور<select name="retentionDays"><option value="30">۳۰ روز</option><option value="90">۹۰ روز</option><option value="365">۳۶۵ روز</option></select></label><small>پیشنهاد در پایگاه اصلی حداکثر تا مدت انتخابی می‌ماند؛ می‌توانید زودتر آن را از سرور و این دستگاه حذف کنید.</small><button type="submit">ثبتِ پیشنهاد</button><output class="proposal-status" aria-live="polite"></output></form></section>`;
+}
+
+function updateLocalVerseProposalActions() {
+  $$('[data-local-proposal-id]').forEach((card) => {
+    const id = card.dataset.localProposalId;
+    if (!id) return;
+    const proposal = state.verseProposals.find((item) => item.id === id && item.storage === "local");
+    if (!proposal) {
+      card.remove();
+      return;
+    }
+    const delivery = card.querySelector(".proposal-delivery-status");
+    if (delivery) {
+      delivery.textContent = proposal.consentVersion === COMMUNITY_CONSENT_VERSION
+        ? "با رضایت آنلاین در انتظار ارسال یا بازبینی"
+        : "فقط روی همین دستگاه ذخیره شده";
+    }
+    let sendButton = card.querySelector("[data-send-verse-proposal]");
+    const canSend = state.communityConsent && proposal.consentVersion !== COMMUNITY_CONSENT_VERSION;
+    if (canSend && !sendButton) {
+      sendButton = document.createElement("button");
+      sendButton.type = "button";
+      sendButton.dataset.sendVerseProposal = id;
+      sendButton.textContent = "ارسالِ این پیشنهاد برای بازبینی";
+      card.querySelector(".proposal-send-status")?.before(sendButton);
+    } else if (!canSend && sendButton) {
+      sendButton.remove();
+    }
+  });
+}
+
+function refreshVisibleProposalUI() {
+  const isDetail = state.screen === "detail";
+  const isResults = state.screen === "results";
+  if (!isDetail && !isResults) return;
+  const selector = isDetail ? "#detail-panels" : "#verse-list";
+  const drafts = [...$(selector).querySelectorAll("[data-proposal-form]")].map((form) => ({
+    verseId: form.dataset.proposalVerseId,
+    kind: form.dataset.proposalKind,
+    claim: form.querySelector('[name="claim"]')?.value || "",
+    witness: form.querySelector('[name="witness"]')?.value || "",
+    retentionDays: form.querySelector('[name="retentionDays"]')?.value || "30",
+  }));
+  if (isDetail) renderDetailPanel();
+  else renderVerseList();
+  const nextHost = $(selector);
+  drafts.forEach((draft) => {
+    const form = [...nextHost.querySelectorAll("[data-proposal-form]")].find((item) =>
+      item.dataset.proposalVerseId === draft.verseId && item.dataset.proposalKind === draft.kind,
+    );
+    if (!form) return;
+    const claim = form.querySelector('[name="claim"]');
+    const witness = form.querySelector('[name="witness"]');
+    const retention = form.querySelector('[name="retentionDays"]');
+    if (claim) claim.value = draft.claim;
+    if (witness) witness.value = draft.witness;
+    if (retention) retention.value = String(normalizeRetentionDays(draft.retentionDays));
+  });
+  updateLocalVerseProposalActions();
+}
+
+async function transmitVerseProposal(proposal) {
+  if (!state.communityConsent || proposal.consentVersion !== COMMUNITY_CONSENT_VERSION) {
+    throw new Error("برای ارسال آنلاین، ابتدا رضایتِ مشارکت را در سیاست حریم خصوصی روشن کنید.");
+  }
+  await ensureCommunityApiContract();
+  if (!state.communityConsent || proposal.consentVersion !== COMMUNITY_CONSENT_VERSION) {
+    throw new Error("رضایتِ مشارکت لغو شد؛ پیشنهاد فقط روی همین دستگاه باقی ماند.");
+  }
+  proposal.submissionId ||= globalThis.crypto?.randomUUID?.() || `verse-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  persistVerseProposals();
+  const response = await fetch(topicProposalApiUrl("proposals"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      submission_id: proposal.submissionId,
+      verse_id: proposal.verseId,
+      kind: proposal.kind,
+      claim: proposal.claim,
+      witness: proposal.witness,
+      retention_days: normalizeRetentionDays(proposal.retentionDays),
+    }),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(payload.detail || "ثبتِ پیشنهاد برای بازبینی انجام نشد.");
+  const receipt = {
+    ...proposal,
+    storage: "remote",
+    serverId: payload.id,
+    serverStatus: payload.status || "pending",
+    deletionToken: payload.deletion_token,
+    retentionDays: normalizeRetentionDays(payload.retention_days),
+    expiresAt: payload.expires_at,
+    submittedAt: proposal.submittedAt || new Date().toISOString(),
+  };
+  state.verseProposals = [receipt, ...state.verseProposals.filter((item) => item.id !== proposal.id)];
+  persistVerseProposals();
+  return payload;
 }
 
 async function submitVerseProposal(form) {
@@ -1677,29 +2066,111 @@ async function submitVerseProposal(form) {
   const witness = form.querySelector("[name=witness]")?.value || "";
   const result = validateVerseProposal(verse, claim, witness);
   if (!result.accepted) { status.textContent = result.reason; status.dataset.status = "rejected"; return; }
+
+  const proposal = {
+    id: `local-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`,
+    verseId: verse.id,
+    kind: form.dataset.proposalKind,
+    claim: claim.trim(),
+    witness: witness.trim(),
+    retentionDays: normalizeRetentionDays(form.querySelector('[name="retentionDays"]')?.value),
+    storage: "local",
+    ...(state.communityConsent ? { consentVersion: COMMUNITY_CONSENT_VERSION } : {}),
+  };
+  state.verseProposals.unshift(proposal);
+  persistVerseProposals();
+  form.reset();
+  refreshVisibleProposalUI();
+  const currentHost = state.screen === "detail" ? $("#detail-panels") : $("#verse-list");
+  const currentForm = [...(currentHost?.querySelectorAll("[data-proposal-form]") || [])].find((item) =>
+    item.dataset.proposalVerseId === proposal.verseId && item.dataset.proposalKind === proposal.kind,
+  );
+  const currentStatus = currentForm?.querySelector(".proposal-status");
+  const reportStatus = (message) => {
+    if (currentStatus) currentStatus.textContent = message;
+    else status.textContent = message;
+  };
+  if (currentStatus) currentStatus.dataset.status = "accepted";
+  if (!state.communityConsent) {
+    reportStatus("پیشنهاد فقط روی همین دستگاه ذخیره شد؛ برای ارسال آنلاین، رضایتِ مشارکت را در سیاست حریم خصوصی روشن کنید.");
+    return;
+  }
+  reportStatus("رضایت آنلاین فعال است؛ در حال فرستادن برای بازبینی…");
   try {
-    const response = await fetch("/api/proposals", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ verse_id: verse.id, kind: form.dataset.proposalKind, claim: claim.trim(), witness: witness.trim() }) });
-    const payload = await response.json();
-    if (!response.ok) throw new Error("ثبتِ پیشنهاد برای بازبینی انجام نشد.");
-    status.textContent = payload.message || "پیشنهاد برای بازبینی مدیر ثبت شد.";
-    status.dataset.status = "accepted";
-    form.reset();
+    const payload = await transmitVerseProposal(proposal);
+    refreshVisibleProposalUI();
+    const nextHost = state.screen === "detail" ? $("#detail-panels") : $("#verse-list");
+    const nextForm = [...(nextHost?.querySelectorAll("[data-proposal-form]") || [])].find((item) =>
+      item.dataset.proposalVerseId === proposal.verseId && item.dataset.proposalKind === proposal.kind,
+    );
+    const nextStatus = nextForm?.querySelector(".proposal-status");
+    if (nextStatus) nextStatus.textContent = payload.message || "پیشنهاد برای بازبینی مدیر ثبت شد.";
   } catch (error) {
-    if (error instanceof TypeError) {
-      state.verseProposals.unshift({ id: `local-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`, verseId: verse.id, kind: form.dataset.proposalKind, claim: claim.trim(), witness: witness.trim(), storage: "local" });
-      persistVerseProposals();
-      renderDetailPanel();
-      return;
-    }
-    status.textContent = "ثبتِ پیشنهاد برای بازبینی انجام نشد؛ دوباره تلاش کنید.";
-    status.dataset.status = "rejected";
+    reportStatus(`${error?.message || "ارسالِ پیشنهاد انجام نشد."} پیشنهاد روی همین دستگاه باقی ماند.`);
   }
 }
 
-function deleteVerseProposal(id) {
+async function sendLocalVerseProposal(id, button) {
+  const card = button?.closest("[data-local-proposal-id]");
+  const report = (message) => {
+    const output = card?.querySelector(".proposal-send-status");
+    if (output) output.textContent = message;
+  };
+  if (!state.communityConsent) {
+    $("#privacy-dialog").showModal();
+    $("#privacy-consent-status").textContent = "برای ارسالِ این پیشنهاد، رضایتِ مشارکت را روشن کنید.";
+    return;
+  }
+  const proposal = state.verseProposals.find((item) => item.id === id && item.storage === "local");
+  if (!proposal) return;
+  proposal.consentVersion = COMMUNITY_CONSENT_VERSION;
+  persistVerseProposals();
+  if (button) button.disabled = true;
+  try {
+    const payload = await transmitVerseProposal(proposal);
+    refreshVisibleProposalUI();
+    const host = state.screen === "detail" ? $("#detail-panels") : $("#verse-list");
+    const form = [...(host?.querySelectorAll("[data-proposal-form]") || [])].find((item) =>
+      item.dataset.proposalVerseId === proposal.verseId && item.dataset.proposalKind === proposal.kind,
+    );
+    const output = form?.querySelector(".proposal-status");
+    if (output) output.textContent = payload.message || "پیشنهاد برای بازبینی ثبت شد.";
+  } catch (error) {
+    report(`${error?.message || "ارسال انجام نشد."} پیشنهاد روی همین دستگاه باقی ماند.`);
+    if (button) button.disabled = false;
+  }
+}
+
+async function deleteVerseProposal(id, button) {
+  const proposal = state.verseProposals.find((item) => item.id === id);
+  if (!proposal) return;
+  const report = (message) => {
+    const output = button?.closest("article")?.querySelector(".proposal-send-status")
+      || button?.closest(".proposal-workspace")?.querySelector(".proposal-delete-status");
+    if (output) output.textContent = message;
+  };
+  if (proposal.storage === "remote") {
+    if (button) button.disabled = true;
+    report("در حال حذف پیشنهاد از سرور و این دستگاه…");
+    try {
+      await deleteServerSubmission("proposals/submissions", proposal.deletionToken);
+    } catch (error) {
+      report(error?.message || "حذف از سرور انجام نشد؛ کلید حذف روی همین دستگاه حفظ شد.");
+      if (button) button.disabled = false;
+      return;
+    }
+  }
+  const deletedVerseId = proposal.verseId;
+  const deletedKind = proposal.kind;
   state.verseProposals = state.verseProposals.filter((item) => item.id !== id);
   persistVerseProposals();
   if (state.screen === "detail") renderDetailPanel(); else renderVerseList();
+  const host = state.screen === "detail" ? $("#detail-panels") : $("#verse-list");
+  const form = [...(host?.querySelectorAll("[data-proposal-form]") || [])].find((item) =>
+    item.dataset.proposalVerseId === deletedVerseId && item.dataset.proposalKind === deletedKind,
+  );
+  const output = form?.closest(".proposal-workspace")?.querySelector(".proposal-delete-status");
+  if (output) output.textContent = proposal.storage === "remote" ? "پیشنهاد از سرور و این دستگاه حذف شد." : "پیشنهادِ محلی حذف شد.";
 }
 
 function proposalStatusLabel(status) {
@@ -1718,7 +2189,7 @@ async function loadAdminProposals() {
   const status = $("#admin-status");
   if (!token) { status.textContent = "اطلاعاتِ ورودِ مدیر را وارد کنید."; return; }
   try {
-    const response = await fetch("/api/admin/proposals", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+    const response = await fetch(topicProposalApiUrl("admin/proposals"), { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
     const payload = await response.json();
     if (!response.ok) throw new Error("اطلاعاتِ ورودِ مدیر تأیید نشد.");
     sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
@@ -1733,7 +2204,7 @@ async function moderateAdminProposal(card, remove = false) {
   const token = sessionStorage.getItem(ADMIN_TOKEN_KEY) || $("#admin-token").value.trim();
   const status = $("#admin-status");
   try {
-    const response = await fetch(`/api/admin/proposals/${encodeURIComponent(id)}`, {
+    const response = await fetch(topicProposalApiUrl(`admin/proposals/${encodeURIComponent(id)}`), {
       method: remove ? "DELETE" : "PATCH",
       headers: { Authorization: `Bearer ${token}`, ...(remove ? {} : { "Content-Type": "application/json" }) },
       ...(remove ? {} : { body: JSON.stringify({ claim: card.querySelector('[name="claim"]').value, witness: card.querySelector('[name="witness"]').value, status: card.querySelector('[name="status"]').value }) }),
@@ -1937,6 +2408,14 @@ function renderDetail() {
   $("#detail-reference").textContent = `${verse.reference} · ${verse.revelation}`;
   $("#detail-title").textContent = verse.arabic;
   $("#detail-persian").textContent = verse.persian;
+  const translation = state.translationMeta || {};
+  const sourceLink = translation.sourceUrl
+    ? `<a id="detail-translation-link" href="${escapeHTML(translation.sourceUrl)}" target="_blank" rel="noopener noreferrer">صفحهٔ رسمی ترجمه</a>`
+    : "";
+  const termsLink = translation.termsUrl
+    ? `<a href="${escapeHTML(translation.termsUrl)}" target="_blank" rel="noopener noreferrer">شرایط بازنشر</a>`
+    : "";
+  $("#detail-translation-credit").innerHTML = `ترجمهٔ فارسی: ${escapeHTML(translation.translatorFa || "محمدمهدی فولادوند")} · ${escapeHTML(translation.id || "fa.fooladvand")} · ${sourceLink} ${termsLink}`;
   $("#detail-evidence").innerHTML = evidencePills(verse.evidence);
   updateSaveButton();
   $$("#detail-screen [data-detail-tab]").forEach((button) => {
@@ -1987,7 +2466,7 @@ function tenMajorTafsirLinks(verse) {
     return { title: `${group.label} (${faNumber(items.length)})`, items };
   });
   const total = collection.items.length;
-  return `<section class="tafsir-catalog"><p class="eyebrow">متون کامل در منبع اصلی</p><h3>${faNumber(total)} تفسیر جامع منتخب؛ پیوندِ مطالعه برای آیهٔ ${faNumber(verse.surah)}:${faNumber(verse.ayah)}</h3><p class="reading-notice">این پیوندها متنِ میزبانی‌شده را در کتابخانه باز می‌کنند و متن را در قرآن‌پژوهه بازنشر نمی‌کنند. لینک‌های آیه‌محور فقط برای آثاری است که مقصدِ آن آیه بررسی شده؛ در سایر موارد، صفحهٔ آغاز کتاب باز می‌شود و باید از فهرست یا جست‌وجوی کتابخانه استفاده کرد. پیوند به‌تنهایی مجوزِ بازنشر یا استفادهٔ تجاری نیست.</p>${groups.map((group) => `<div class="tafsir-catalog-collection"><h4>${escapeHTML(group.title)}</h4><div class="tafsir-catalog-grid">${group.items.map((item) => {
+  return `<section class="tafsir-catalog"><p class="eyebrow">متون کامل در منبع اصلی</p><h3>${faNumber(total)} تفسیر جامع منتخب؛ پیوندِ مطالعه برای آیهٔ ${faNumber(verse.surah)}:${faNumber(verse.ayah)}</h3><p class="reading-notice">این پیوندها متنِ میزبانی‌شده را در کتابخانه باز می‌کنند و متن را در قرآن پژوهه بازنشر نمی‌کنند. لینک‌های آیه‌محور فقط برای آثاری است که مقصدِ آن آیه بررسی شده؛ در سایر موارد، صفحهٔ آغاز کتاب باز می‌شود و باید از فهرست یا جست‌وجوی کتابخانه استفاده کرد. پیوند به‌تنهایی مجوزِ بازنشر یا استفادهٔ تجاری نیست.</p>${groups.map((group) => `<div class="tafsir-catalog-collection"><h4>${escapeHTML(group.title)}</h4><div class="tafsir-catalog-grid">${group.items.map((item) => {
     const template = String(item.verseUrlTemplate || "");
     const verseUrl = template.replaceAll("{surah}", encodeURIComponent(String(verse.surah))).replaceAll("{ayah}", encodeURIComponent(String(verse.ayah)));
     const safeVerseUrl = /^https?:\/\//i.test(verseUrl) ? verseUrl : "";
@@ -2056,7 +2535,7 @@ function detailPanelTafsir(verse) {
   const shortBody = shorts.map(({ source, text, footnotes }) => `<article class="source-card" lang="${escapeHTML(source.language)}" dir="rtl"><div class="source-card-head"><div><h4>${escapeHTML(source.title)}</h4><p>${escapeHTML(source.author)}</p></div><a href="${escapeHTML(source.sourceUrl)}" target="_blank" rel="noreferrer">نسخه و منبع ↗</a></div><p class="source-citation">${escapeHTML(tafsirCitation(source))}${source.license ? ` · ${escapeHTML(source.license)}` : ""}</p><div class="source-text">${escapeHTML(text)}</div>${footnotes ? `<div class="source-footnotes"><b>پانویسِ منبع</b>${escapeHTML(footnotes)}</div>` : ""}</article>`).join("");
   const shortBlock = shortBody ? `<details class="tafsir-shorts"><summary>گزیده‌های تفسیریِ کوتاه</summary><p class="reading-notice">این نقل‌ها دیدگاهِ همان منبع‌اند؛ آن‌ها را با نامِ اثر و انتسابِ دقیق بخوانید.</p>${shortBody}</details>` : "";
   const curated = detailPanelDossier(verse, "classical");
-  return `${curated}<section class="detail-panel tafsir-panel"><p class="eyebrow">منابع تفسیریِ آیه</p><h3>متنِ منبع، انتساب، نسخه و پیوندِ دقیق</h3><p class="reading-notice">هر نقل با نامِ اثر و ارجاعِ روشن آمده است؛ برای مطالعهٔ آثارِ دیگر، پیوندِ کتابخانهٔ منبع را دنبال کنید. هر نظر را به مفسرِ خودش نسبت دهید و با دیگری یکی نگیرید.</p>${loadingNotice}${errorNotice}<div class="tafsir-choices"><h4>تفاسیر تکمیلی و پیوندهای مطالعه</h4>${extended}</div>${major}${catalogue}${shortBlock}</section>`;
+  return `${curated}<section class="detail-panel tafsir-panel"><p class="eyebrow">منابع تفسیریِ آیه</p><h3>پیوندهای مطالعه و وضعیتِ دسترسی</h3><p class="reading-notice">این بسته فقط کاتالوگ و پیوندِ مطالعه به منابعِ بیرونی را نگه می‌دارد؛ متن یا گزیدهٔ هیچ تفسیر در برنامه گنجانده نمی‌شود، مستقل از وضعیتِ مجوز. این تصمیمِ محصول است و برای افزودنِ متنِ تفسیر مجوزگیری برنامه‌ریزی نشده است. دیدگاه‌ها را در منبع اصلی و با انتسابِ خودش بخوانید.</p>${loadingNotice}${errorNotice}<div class="tafsir-choices"><h4>تفاسیر تکمیلی و پیوندهای مطالعه</h4>${extended}</div>${major}${catalogue}${shortBlock}</section>`;
 }
 
 const DOSSIER_FIELDS = {
@@ -3015,33 +3494,6 @@ function restoreFromHistory() {
   showScreen("search");
 }
 
-async function copyDonationCardNumber(event) {
-  const button = event.currentTarget;
-  const status = $("#donation-status");
-  const cardNumber = button.dataset.cardNumber || "6219861057113903";
-  try {
-    if (navigator.clipboard?.writeText && window.isSecureContext) {
-      await navigator.clipboard.writeText(cardNumber);
-    } else {
-      const temporary = document.createElement("textarea");
-      temporary.value = cardNumber;
-      temporary.setAttribute("readonly", "");
-      temporary.style.position = "fixed";
-      temporary.style.insetInlineStart = "-9999px";
-      document.body.appendChild(temporary);
-      temporary.select();
-      const copied = document.execCommand?.("copy");
-      temporary.remove();
-      if (!copied) throw new Error("Clipboard unavailable");
-    }
-    status.textContent = "شمارهٔ کارت کپی شد؛ واریز هر مبلغ کاملاً به انتخاب شماست.";
-  } catch {
-    status.textContent = "شماره کپی نشد؛ برای کپی‌کردن، آن را لمسِ طولانی کنید.";
-  }
-}
-
-$("#copy-donation-card")?.addEventListener("click", copyDonationCardNumber);
-
 $("#concept-form").addEventListener("submit", (event) => {
   event.preventDefault();
   searchResearchFields();
@@ -3076,6 +3528,12 @@ $("#research-topic-list").addEventListener("click", (event) => {
   if (button) addBankTopicToProposal(button.dataset.topicSuggestion);
 });
 $("#research-topic-proposal-form").addEventListener("submit", submitResearchTopicProposals);
+$("#local-topic-submissions").addEventListener("click", (event) => {
+  const sendButton = event.target.closest("[data-send-local-topic]");
+  if (sendButton) return sendLocalTopicSubmission(sendButton.dataset.sendLocalTopic);
+  const deleteButton = event.target.closest("[data-delete-local-topic]");
+  if (deleteButton) deleteLocalTopicSubmission(deleteButton.dataset.deleteLocalTopic, deleteButton);
+});
 $("#add-research-topic").addEventListener("click", () => {
   if (!addResearchTopicInput()) $("#research-topic-proposal-status").textContent = "حداکثر ده موضوع در هر نوبت ثبت می‌شود.";
 });
@@ -3182,8 +3640,10 @@ $("#verse-list").addEventListener("submit", (event) => {
 });
 
 $("#verse-list").addEventListener("click", (event) => {
+  const sendButton = event.target.closest("[data-send-verse-proposal]");
+  if (sendButton) return sendLocalVerseProposal(sendButton.dataset.sendVerseProposal, sendButton);
   const deleteButton = event.target.closest("[data-delete-proposal]");
-  if (deleteButton) return deleteVerseProposal(deleteButton.dataset.deleteProposal);
+  if (deleteButton) return deleteVerseProposal(deleteButton.dataset.deleteProposal, deleteButton);
   const inlineTab = event.target.closest("[data-inline-tab]");
   if (inlineTab) {
     state.inlineStudy = { verseId: inlineTab.dataset.inlineVerseId, tab: inlineTab.dataset.inlineTab };
@@ -3237,10 +3697,12 @@ $("#detail-panels").addEventListener("submit", (event) => {
 });
 
 $("#detail-panels").addEventListener("click", (event) => {
+  const sendButton = event.target.closest("[data-send-verse-proposal]");
+  if (sendButton) return sendLocalVerseProposal(sendButton.dataset.sendVerseProposal, sendButton);
   const tafsirButton = event.target.closest("[data-load-tafsir]");
   if (tafsirButton) return loadDeferredTafsir(tafsirButton.dataset.loadTafsir);
   const deleteButton = event.target.closest("[data-delete-proposal]");
-  if (deleteButton) return deleteVerseProposal(deleteButton.dataset.deleteProposal);
+  if (deleteButton) return deleteVerseProposal(deleteButton.dataset.deleteProposal, deleteButton);
   const contextButton = event.target.closest("[data-context-id]");
   if (contextButton) return openVerse(contextButton.dataset.contextId);
   const relatedButton = event.target.closest("[data-related-id]");
@@ -3251,6 +3713,18 @@ $("#detail-panels").addEventListener("click", (event) => {
 $$("[data-go]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.go)));
 $("#brand-home").addEventListener("click", () => navigate("search"));
 $("#save-verse").addEventListener("click", saveCurrentVerse);
+
+function openPrivacyDialog() {
+  updateCommunityConsentUI();
+  $("#privacy-dialog").showModal();
+}
+
+$("#open-privacy").addEventListener("click", openPrivacyDialog);
+document.addEventListener("click", (event) => {
+  if (event.target.closest("[data-open-privacy]")) openPrivacyDialog();
+});
+$("#privacy-community-consent").addEventListener("change", (event) => setCommunityConsent(event.currentTarget.checked));
+updateCommunityConsentUI();
 
 $("#open-method").addEventListener("click", () => $("#method-dialog").showModal());
 $("#open-sources").addEventListener("click", () => $("#sources-dialog").showModal());

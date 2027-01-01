@@ -6,12 +6,16 @@ It does not generate fatwas or present an automated summary as a substitute for 
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 import os
 import hmac
+import logging
+import secrets
 import sqlite3
 from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 from collections import Counter
 from pathlib import Path
@@ -20,7 +24,7 @@ from typing import Any, Literal
 from fastapi import FastAPI, HTTPException, Query, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.responses import FileResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -52,7 +56,15 @@ except ModuleNotFoundError:
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
-STATIC_DIR = BASE_DIR / "static"
+SOURCE_STATIC_DIR = BASE_DIR / "static"
+RELEASE_STATIC_DIR = BASE_DIR / "release-static"
+_RELEASE_STATIC_MARKER = RELEASE_STATIC_DIR / ".zehnyar-publication-assets"
+if _RELEASE_STATIC_MARKER.is_file():
+    STATIC_DIR = RELEASE_STATIC_DIR
+elif os.environ.get("ZEHNYAR_REQUIRE_RELEASE_STATIC", "").strip().lower() in {"1", "true", "yes"}:
+    raise RuntimeError("Publication-safe static assets are required but the release bundle is missing")
+else:
+    STATIC_DIR = SOURCE_STATIC_DIR
 TRANSLATION_API_METADATA = {
     "id": TANZIL_TRANSLATION_ID,
     "translator": TANZIL_TRANSLATOR,
@@ -310,7 +322,7 @@ TOPIC_CATEGORIES = [
 ]
 
 READING_PROTOCOL = [
-    {"id": "text", "title": "متن، ترجمه و واژهٔ شاهد", "description": "پیش از برداشت، ببینید تطابق در عربی است یا ترجمه و کدام واژه آیه را وارد نتیجه کرده است.", "availability": "فعال در قرآن‌پژوهه"},
+    {"id": "text", "title": "متن، ترجمه و واژهٔ شاهد", "description": "پیش از برداشت، ببینید تطابق در عربی است یا ترجمه و کدام واژه آیه را وارد نتیجه کرده است.", "availability": "فعال در قرآن پژوهه"},
     {"id": "context", "title": "سیاق نزدیک و پیوستگی سوره", "description": "آیه‌های پیش و پس را بخوانید و نتیجه را از موضوع و حرکتِ سوره جدا نکنید.", "availability": "سیاق نزدیک فعال؛ مطالعهٔ سوره با کاربر"},
     {"id": "narrative", "title": "داستان، شخصیت و پیامد", "description": "روایت را در بازهٔ خودش بخوانید؛ گفت‌وگو، شخصیت‌ها، نقطهٔ تغییر و فرجام را از هم جدا کنید.", "availability": "آیه‌های لنگر و پرسش‌های روایی برای موضوع‌های فهرست‌شده فعال است"},
     {"id": "linguistics", "title": "صرف، نحو و چندمعنایی", "description": "ریشه، نقش دستوری و اشتراک لفظی باید با منبع زبان‌شناختی معتبر بررسی شود.", "availability": "نیازمند منبع تخصصیِ افزوده‌شونده"},
@@ -500,11 +512,16 @@ class AnalyzeRequest(BaseModel):
     mode: Literal["topic", "literal"] = "topic"
 
 
+RetentionDays = Literal[30, 90, 365]
+
+
 class VerseProposalCreate(BaseModel):
     verse_id: str = Field(..., pattern=r"^\d{1,3}:\d{1,3}$")
     kind: Literal["notes", "messages", "principles", "research"]
     claim: str = Field(..., min_length=18, max_length=1600)
     witness: str = Field(..., min_length=1, max_length=600)
+    submission_id: str | None = Field(default=None, min_length=12, max_length=100, pattern=r"^[A-Za-z0-9_-]+$")
+    retention_days: RetentionDays = 30
 
 
 class VerseProposalModeration(BaseModel):
@@ -513,9 +530,14 @@ class VerseProposalModeration(BaseModel):
     status: Literal["pending", "approved", "rejected"]
 
 
+class SubmissionDeletion(BaseModel):
+    deletion_token: str = Field(..., min_length=32, max_length=100, pattern=r"^[A-Za-z0-9_-]+$")
+
+
 class TopicProposalCreate(BaseModel):
-    submission_id: str = Field(..., min_length=12, max_length=100)
+    submission_id: str = Field(..., min_length=12, max_length=100, pattern=r"^[A-Za-z0-9_-]+$")
     topics: list[str]
+    retention_days: RetentionDays = 30
 
     @field_validator("topics")
     def validate_distinct_topics(cls, topics: list[str]) -> list[str]:
@@ -1087,7 +1109,7 @@ def research_markdown(query: str, mode: Literal["topic", "literal"]) -> str:
     """Create a portable, complete registry of lexical evidence for offline review."""
     result = analyze(query, len(CORPUS), False, mode)
     lines = [
-        "# دفتر کامل شواهد قرآن‌پژوهه",
+        "# دفتر کامل شواهد قرآن پژوهه",
         "",
         f"- پرسش: {result['query']}",
         f"- حالت: {result['mode']['label']}",
@@ -1136,7 +1158,7 @@ def research_markdown(query: str, mode: Literal["topic", "literal"]) -> str:
 
 
 app = FastAPI(
-    title="قرآن‌پژوهه | پژوهش موضوعی قرآن",
+    title="قرآن پژوهه | پژوهش موضوعی قرآن",
     version="1.2.0",
     description="بازیابی شفاف واژگانی و پیوندهای موضوعی در متن قرآن، با نمایش شواهد، سیاق و مسیر بازیابی.",
 )
@@ -1161,7 +1183,8 @@ async def standards_headers(request, call_next):
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-        "img-src 'self' data:; font-src 'self' data:; connect-src 'self' https:; "
+        "img-src 'self' data:; font-src 'self' data:; "
+        "connect-src 'self' https://zehnyar-research-api.onrender.com; "
         "object-src 'none'; base-uri 'self'; form-action 'self'"
     )
     if request.url.path.startswith("/api/"):
@@ -1171,7 +1194,14 @@ async def standards_headers(request, call_next):
 
 @app.get("/api/health", tags=["system"])
 def health() -> dict[str, Any]:
-    return {"status": "ok", "verses": len(CORPUS), "topics": len(TOPICS)}
+    return {
+        "status": "ok",
+        "verses": len(CORPUS),
+        "topics": len(TOPICS),
+        # Clients require this contract before sending proposals because it
+        # includes consent gating, selected retention, and owner deletion.
+        "community_api_version": 2,
+    }
 
 
 @app.get("/api/framework", tags=["research"])
@@ -1244,6 +1274,93 @@ def export_markdown(
     )
 
 
+def _add_missing_columns(connection: sqlite3.Connection, table: str, columns: dict[str, str]) -> None:
+    existing = {row["name"] for row in connection.execute(f"PRAGMA table_info({table})").fetchall()}
+    for name, definition in columns.items():
+        if name not in existing:
+            connection.execute(f"ALTER TABLE {table} ADD COLUMN {name} {definition}")
+
+
+def _migrate_proposal_schema(connection: sqlite3.Connection) -> None:
+    verse_sql = """CREATE TABLE IF NOT EXISTS verse_proposals (
+        id TEXT PRIMARY KEY,
+        verse_id TEXT NOT NULL,
+        kind TEXT NOT NULL CHECK(kind IN ('notes','messages','principles','research')),
+        claim TEXT NOT NULL,
+        witness TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')),
+        submitted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        client_id TEXT,
+        deletion_token TEXT,
+        retention_days INTEGER NOT NULL DEFAULT 30 CHECK(retention_days IN (30,90,365)),
+        expires_at TEXT
+    )"""
+    connection.execute(verse_sql)
+    connection.execute("""CREATE TABLE IF NOT EXISTS topic_proposals (
+        id TEXT PRIMARY KEY,
+        client_id TEXT NOT NULL UNIQUE,
+        deletion_token TEXT,
+        topics_json TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')),
+        submitted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        retention_days INTEGER NOT NULL DEFAULT 30 CHECK(retention_days IN (30,90,365)),
+        expires_at TEXT
+    )""")
+    schema = connection.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='verse_proposals'").fetchone()
+    if schema and "'research'" not in schema["sql"]:
+        connection.execute("ALTER TABLE verse_proposals RENAME TO verse_proposals_legacy")
+        connection.execute(verse_sql)
+        connection.execute(
+            "INSERT INTO verse_proposals (id, verse_id, kind, claim, witness, status, submitted_at, updated_at) "
+            "SELECT id, verse_id, kind, claim, witness, status, submitted_at, updated_at FROM verse_proposals_legacy"
+        )
+        connection.execute("DROP TABLE verse_proposals_legacy")
+
+    _add_missing_columns(connection, "verse_proposals", {
+        "client_id": "TEXT",
+        "deletion_token": "TEXT",
+        "retention_days": "INTEGER NOT NULL DEFAULT 30 CHECK(retention_days IN (30,90,365))",
+        "expires_at": "TEXT",
+    })
+    _add_missing_columns(connection, "topic_proposals", {
+        "deletion_token": "TEXT",
+        "retention_days": "INTEGER NOT NULL DEFAULT 30 CHECK(retention_days IN (30,90,365))",
+        "expires_at": "TEXT",
+    })
+    connection.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_verse_proposals_client_id ON verse_proposals(client_id)")
+    connection.execute("CREATE INDEX IF NOT EXISTS idx_verse_proposals_expiry ON verse_proposals(expires_at)")
+    connection.execute("CREATE INDEX IF NOT EXISTS idx_topic_proposals_expiry ON topic_proposals(expires_at)")
+    connection.execute("CREATE INDEX IF NOT EXISTS idx_topic_proposals_public ON topic_proposals(status, updated_at DESC)")
+    connection.execute("CREATE INDEX IF NOT EXISTS idx_topic_proposals_admin ON topic_proposals(status, submitted_at DESC)")
+
+    # Existing records get the shortest offered period from their original submission date.
+    connection.execute("UPDATE verse_proposals SET retention_days=30 WHERE retention_days NOT IN (30,90,365)")
+    connection.execute("UPDATE topic_proposals SET retention_days=30 WHERE retention_days NOT IN (30,90,365)")
+    connection.execute("UPDATE verse_proposals SET expires_at=datetime(submitted_at, '+30 days') WHERE expires_at IS NULL")
+    connection.execute("UPDATE topic_proposals SET expires_at=datetime(submitted_at, '+30 days') WHERE expires_at IS NULL")
+    for table in ("verse_proposals", "topic_proposals"):
+        rows_without_tokens = connection.execute(
+            f"SELECT id FROM {table} WHERE deletion_token IS NULL OR deletion_token=''"
+        ).fetchall()
+        connection.executemany(
+            f"UPDATE {table} SET deletion_token=? WHERE id=?",
+            [(secrets.token_urlsafe(32), row["id"]) for row in rows_without_tokens],
+        )
+    connection.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_verse_proposals_deletion_token ON verse_proposals(deletion_token)")
+    connection.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_topic_proposals_deletion_token ON topic_proposals(deletion_token)")
+    connection.execute("DELETE FROM verse_proposals WHERE expires_at <= CURRENT_TIMESTAMP")
+    connection.execute("DELETE FROM topic_proposals WHERE expires_at <= CURRENT_TIMESTAMP")
+
+
+def proposal_expiry(retention_days: int) -> str:
+    if retention_days not in (30, 90, 365):
+        raise ValueError("Unsupported proposal retention period")
+    expires_at = datetime.now(timezone.utc) + timedelta(days=retention_days)
+    return expires_at.strftime("%Y-%m-%d %H:%M:%S")
+
+
 @contextmanager
 def proposal_connection():
     db_path = Path(os.environ.get("ZEHNYAR_DB_PATH", str(DATA_DIR / "verse-proposals.sqlite3")))
@@ -1251,36 +1368,7 @@ def proposal_connection():
     connection = sqlite3.connect(db_path, timeout=10)
     connection.row_factory = sqlite3.Row
     try:
-        create_sql = """CREATE TABLE IF NOT EXISTS verse_proposals (
-            id TEXT PRIMARY KEY,
-            verse_id TEXT NOT NULL,
-            kind TEXT NOT NULL CHECK(kind IN ('notes','messages','principles','research')),
-            claim TEXT NOT NULL,
-            witness TEXT NOT NULL,
-            status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')),
-            submitted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )"""
-        connection.execute(create_sql)
-        connection.execute("""CREATE TABLE IF NOT EXISTS topic_proposals (
-            id TEXT PRIMARY KEY,
-            client_id TEXT NOT NULL UNIQUE,
-            topics_json TEXT NOT NULL,
-            status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')),
-            submitted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )""")
-        connection.execute("CREATE INDEX IF NOT EXISTS idx_topic_proposals_public ON topic_proposals(status, updated_at DESC)")
-        connection.execute("CREATE INDEX IF NOT EXISTS idx_topic_proposals_admin ON topic_proposals(status, submitted_at DESC)")
-        schema = connection.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='verse_proposals'").fetchone()
-        if schema and "'research'" not in schema["sql"]:
-            connection.execute("ALTER TABLE verse_proposals RENAME TO verse_proposals_legacy")
-            connection.execute(create_sql)
-            connection.execute(
-                "INSERT INTO verse_proposals (id, verse_id, kind, claim, witness, status, submitted_at, updated_at) "
-                "SELECT id, verse_id, kind, claim, witness, status, submitted_at, updated_at FROM verse_proposals_legacy"
-            )
-            connection.execute("DROP TABLE verse_proposals_legacy")
+        _migrate_proposal_schema(connection)
         yield connection
         connection.commit()
     except Exception:
@@ -1288,6 +1376,44 @@ def proposal_connection():
         raise
     finally:
         connection.close()
+
+
+def purge_expired_proposals() -> None:
+    # Opening the connection performs schema migration and deletes expired records atomically.
+    with proposal_connection():
+        pass
+
+
+async def _proposal_expiry_cleanup_loop() -> None:
+    logger = logging.getLogger("uvicorn.error")
+    while True:
+        try:
+            await asyncio.to_thread(purge_expired_proposals)
+        except Exception:
+            logger.exception("Scheduled proposal expiration cleanup failed")
+        await asyncio.sleep(60 * 60)
+
+
+_proposal_cleanup_task: asyncio.Task | None = None
+
+
+@app.on_event("startup")
+async def start_proposal_expiry_cleanup() -> None:
+    global _proposal_cleanup_task
+    if _proposal_cleanup_task is None or _proposal_cleanup_task.done():
+        _proposal_cleanup_task = asyncio.create_task(_proposal_expiry_cleanup_loop())
+
+
+@app.on_event("shutdown")
+async def stop_proposal_expiry_cleanup() -> None:
+    global _proposal_cleanup_task
+    if _proposal_cleanup_task is not None:
+        _proposal_cleanup_task.cancel()
+        try:
+            await _proposal_cleanup_task
+        except asyncio.CancelledError:
+            pass
+        _proposal_cleanup_task = None
 
 
 def proposal_record(row: sqlite3.Row) -> dict[str, Any]:
@@ -1325,7 +1451,8 @@ def valid_proposal_evidence(verse_id: str, claim: str, witness: str) -> bool:
 def public_verse_proposals() -> dict[str, Any]:
     with proposal_connection() as connection:
         rows = connection.execute(
-            "SELECT id, verse_id, kind, claim, witness, status, submitted_at, updated_at FROM verse_proposals WHERE status='approved' ORDER BY updated_at DESC LIMIT 1000"
+            "SELECT id, verse_id, kind, claim, witness, status, submitted_at, updated_at, retention_days, expires_at "
+            "FROM verse_proposals WHERE status='approved' AND expires_at > CURRENT_TIMESTAMP ORDER BY updated_at DESC LIMIT 1000"
         ).fetchall()
     return {"proposals": [proposal_record(row) for row in rows]}
 
@@ -1334,13 +1461,35 @@ def public_verse_proposals() -> dict[str, Any]:
 def submit_verse_proposal(proposal: VerseProposalCreate) -> dict[str, Any]:
     if not valid_proposal_evidence(proposal.verse_id, proposal.claim, proposal.witness):
         raise HTTPException(status_code=422, detail="پیشنهاد باید شاهدِ دقیق و واژۀ مرتبط از همان آیه داشته باشد.")
+    submission_id = proposal.submission_id or str(uuid4())
     proposal_id = str(uuid4())
+    deletion_token = secrets.token_urlsafe(32)
+    expires_at = proposal_expiry(proposal.retention_days)
     with proposal_connection() as connection:
         connection.execute(
-            "INSERT INTO verse_proposals (id, verse_id, kind, claim, witness) VALUES (?, ?, ?, ?, ?)",
-            (proposal_id, proposal.verse_id, proposal.kind, proposal.claim.strip(), proposal.witness.strip()),
+            "INSERT OR IGNORE INTO verse_proposals "
+            "(id, client_id, deletion_token, verse_id, kind, claim, witness, retention_days, expires_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (proposal_id, submission_id, deletion_token, proposal.verse_id, proposal.kind, proposal.claim.strip(), proposal.witness.strip(), proposal.retention_days, expires_at),
         )
-    return {"id": proposal_id, "status": "pending", "message": "پیشنهاد برای بازبینی مدیر ثبت شد."}
+        row = connection.execute(
+            "SELECT id, status, retention_days, expires_at, deletion_token FROM verse_proposals WHERE client_id=?", (submission_id,)
+        ).fetchone()
+    return {
+        "id": row["id"],
+        "status": row["status"],
+        "retention_days": row["retention_days"],
+        "expires_at": row["expires_at"],
+        "deletion_token": row["deletion_token"],
+        "message": "پیشنهاد برای بازبینی مدیر ثبت شد؛ حداکثر تا پایان مدت انتخابی نگه‌داری می‌شود و می‌توانید زودتر حذفش کنید.",
+    }
+
+
+@app.delete("/api/proposals/submissions", tags=["community"], status_code=204)
+def delete_own_verse_proposal(submission: SubmissionDeletion) -> Response:
+    with proposal_connection() as connection:
+        connection.execute("DELETE FROM verse_proposals WHERE deletion_token=?", (submission.deletion_token,))
+    return Response(status_code=204)
 
 
 @app.get("/api/admin/proposals", tags=["administration"])
@@ -1348,7 +1497,8 @@ def admin_verse_proposals(authorization: str | None = Header(default=None)) -> d
     require_admin(authorization)
     with proposal_connection() as connection:
         rows = connection.execute(
-            "SELECT id, verse_id, kind, claim, witness, status, submitted_at, updated_at FROM verse_proposals ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, submitted_at DESC LIMIT 1000"
+            "SELECT id, verse_id, kind, claim, witness, status, submitted_at, updated_at, retention_days, expires_at "
+            "FROM verse_proposals ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, submitted_at DESC LIMIT 1000"
         ).fetchall()
     return {"proposals": [proposal_record(row) for row in rows]}
 
@@ -1394,7 +1544,8 @@ def topic_proposal_record(row: sqlite3.Row) -> dict[str, Any]:
 def public_topic_proposals() -> dict[str, Any]:
     with proposal_connection() as connection:
         rows = connection.execute(
-            "SELECT id, topics_json, status, submitted_at, updated_at FROM topic_proposals WHERE status='approved' ORDER BY updated_at DESC"
+            "SELECT id, topics_json, status, submitted_at, updated_at FROM topic_proposals "
+            "WHERE status='approved' AND expires_at > CURRENT_TIMESTAMP ORDER BY updated_at DESC"
         ).fetchall()
     return {"proposals": [topic_proposal_record(row) for row in rows]}
 
@@ -1402,19 +1553,32 @@ def public_topic_proposals() -> dict[str, Any]:
 @app.post("/api/topic-proposals", tags=["community"], status_code=201)
 def submit_topic_proposal(proposal: TopicProposalCreate) -> dict[str, Any]:
     proposal_id = str(uuid4())
+    deletion_token = secrets.token_urlsafe(32)
+    expires_at = proposal_expiry(proposal.retention_days)
     with proposal_connection() as connection:
         connection.execute(
-            "INSERT OR IGNORE INTO topic_proposals (id, client_id, topics_json) VALUES (?, ?, ?)",
-            (proposal_id, proposal.submission_id, json.dumps(proposal.topics, ensure_ascii=False)),
+            "INSERT OR IGNORE INTO topic_proposals "
+            "(id, client_id, deletion_token, topics_json, retention_days, expires_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (proposal_id, proposal.submission_id, deletion_token, json.dumps(proposal.topics, ensure_ascii=False), proposal.retention_days, expires_at),
         )
         row = connection.execute(
-            "SELECT id, status FROM topic_proposals WHERE client_id=?", (proposal.submission_id,)
+            "SELECT id, status, retention_days, expires_at, deletion_token FROM topic_proposals WHERE client_id=?", (proposal.submission_id,)
         ).fetchone()
     return {
         "id": row["id"],
         "status": row["status"],
-        "message": "موضوع‌های شما برای بازبینی ثبت شد؛ پس از تأیید، در بانکِ عمومی نمایش داده می‌شوند.",
+        "retention_days": row["retention_days"],
+        "expires_at": row["expires_at"],
+        "deletion_token": row["deletion_token"],
+        "message": "موضوع‌های شما برای بازبینی ثبت شد؛ حداکثر تا پایان مدت انتخابی نگه‌داری می‌شود و می‌توانید زودتر حذفش کنید.",
     }
+
+
+@app.delete("/api/topic-proposals/submissions", tags=["community"], status_code=204)
+def delete_own_topic_proposal(submission: SubmissionDeletion) -> Response:
+    with proposal_connection() as connection:
+        connection.execute("DELETE FROM topic_proposals WHERE deletion_token=?", (submission.deletion_token,))
+    return Response(status_code=204)
 
 
 @app.get("/api/admin/topic-proposals", tags=["administration"])
@@ -1422,7 +1586,8 @@ def admin_topic_proposals(authorization: str | None = Header(default=None)) -> d
     require_admin(authorization)
     with proposal_connection() as connection:
         rows = connection.execute(
-            "SELECT id, topics_json, status, submitted_at, updated_at FROM topic_proposals ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, submitted_at DESC"
+            "SELECT id, topics_json, status, submitted_at, updated_at, retention_days, expires_at "
+            "FROM topic_proposals ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, submitted_at DESC"
         ).fetchall()
     return {"proposals": [topic_proposal_record(row) for row in rows]}
 

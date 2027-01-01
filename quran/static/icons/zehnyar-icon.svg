@@ -1,20 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
-  <title id="title">نشان قرآن‌پژوهه: کتابِ گشوده و نورِ پژوهش</title>
+  <title id="title">نشان قرآن پژوهه: کتاب گشوده و روشنایی پژوهش</title>
   <defs>
-    <radialGradient id="background" cx="50%" cy="48%" r="78%">
-      <stop offset="0" stop-color="#126477"/>
-      <stop offset="1" stop-color="#043e52"/>
+    <radialGradient id="background" cx="50%" cy="43%" r="76%">
+      <stop offset="0" stop-color="#0d5959"/>
+      <stop offset="1" stop-color="#032d37"/>
     </radialGradient>
+    <linearGradient id="pages" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff8df"/>
+      <stop offset="1" stop-color="#e8c980"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff0b2"/>
+      <stop offset="1" stop-color="#c98d32"/>
+    </linearGradient>
   </defs>
   <rect width="512" height="512" fill="url(#background)"/>
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M256 91C178 91 118 139 82 226c81 16 138 72 161 137 8 25 12 45 13 62" stroke="#c9fff1" stroke-width="8"/>
-    <path d="M256 91c78 0 138 48 174 135-81 16-138 72-161 137-8 25-12 45-13 62" stroke="#c9fff1" stroke-width="8"/>
-    <path d="M256 106c-75 0-124 45-152 110 67 19 115 70 136 126 9 21 14 39 16 57" stroke="#1bd3c4" stroke-width="6"/>
-    <path d="M256 106c75 0 124 45 152 110-67 19-115 70-136 126-9 21-14 39-16 57" stroke="#1bd3c4" stroke-width="6"/>
-    <path d="M256 267c-26-43-70-82-119-105M256 273c-37-39-87-64-134-86M256 295c-45-43-96-70-150-90" stroke="#d7fff5" stroke-width="5"/>
-    <path d="M256 267c26-43 70-82 119-105M256 273c37-39 87-64 134-86M256 295c45-43 96-70 150-90" stroke="#d7fff5" stroke-width="5"/>
-    <path d="M256 277v20" stroke="#d7fff5" stroke-width="4"/>
+  <g fill="none" stroke="#5eb9a6" stroke-width="5" opacity=".12">
+    <path d="M256 34 325 103h84v84l69 69-69 69v84h-84l-69 69-69-69h-84v-84l-69-69 69-69v-84h84z"/>
+    <path d="M256 75 309 128h66v66l53 62-53 54v66h-66l-53 54-53-54h-66v-66l-53-54 53-62v-66h66z"/>
   </g>
-  <circle cx="256" cy="267" r="10" fill="#fff4cf"/>
+  <path d="M256 294c-20-54-53-82-112-113 43-18 79-48 112-106 33 58 69 88 112 106-59 31-92 59-112 113Z" fill="#084449" stroke="url(#gold)" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M256 105c-25 49-57 74-94 91 42 22 73 51 94 94 21-43 52-72 94-94-37-17-69-42-94-91Z" fill="none" stroke="#25c8bc" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M256 347c-47-36-104-53-165-43l19 83c55-7 104 8 146 39 42-31 91-46 146-39l19-83c-61-10-118 7-165 43Z" fill="#0a7770" stroke="url(#gold)" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M256 354c-42-31-91-45-145-37l13 57c49-3 93 10 132 39V354Z" fill="url(#pages)" stroke="#fff4d4" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M256 354c42-31 91-45 145-37l-13 57c-49-3-93 10-132 39V354Z" fill="url(#pages)" stroke="#fff4d4" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M256 355v80M126 333c40-2 82 9 130 39M386 333c-40-2-82 9-130 39" fill="none" stroke="#c99548" stroke-width="4" stroke-linecap="round"/>
+  <path d="m256 272 10 19 21 9-21 9-10 20-9-20-21-9 21-9z" fill="url(#gold)"/>
+  <circle cx="256" cy="300" r="5" fill="#fff9dc"/>
 </svg>

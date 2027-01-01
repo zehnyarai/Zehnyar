@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#075b7a" />
-    <meta name="application-name" content="قرآن‌پژوهه" />
+    <meta name="application-name" content="قرآن پژوهه" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>قرآن‌پژوهه | پژوهش مفهومی در قرآن</title>
+    <title>قرآن پژوهه | پژوهش مفهومی در قرآن</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="static/icons/zehnyar-192.png" type="image/png" />
     <link rel="apple-touch-icon" href="static/icons/zehnyar-192.png" />
@@ -17,9 +17,10 @@
     <header class="app-header">
       <button id="brand-home" class="brand" type="button" aria-label="بازگشت به جست‌وجو">
         <img class="brand-logo" src="static/icons/zehnyar-192.png" width="32" height="32" alt="" aria-hidden="true" />
-        <span>قرآن‌پژوهه</span>
+        <span>قرآن پژوهه</span>
       </button>
       <div class="header-actions">
+        <button id="open-privacy" class="text-button" type="button" aria-haspopup="dialog" aria-controls="privacy-dialog">حریم خصوصی</button>
         <button id="open-method" class="text-button" type="button">راهنمای پژوهش</button>
         <button id="open-sources" class="text-button" type="button" aria-haspopup="dialog" aria-controls="sources-dialog">منابع</button>
         <details class="admin-entry"><summary>مدیر</summary><button id="open-admin" type="button">بازبینی پیشنهادها</button></details>
@@ -66,19 +67,6 @@
           </aside>
         </div>
 
-        <section class="donation-card" aria-labelledby="donation-title">
-          <div class="donation-copy">
-            <p class="eyebrow">حمایت داوطلبانه</p>
-            <h2 id="donation-title">اگر این برنامه برایتان سودمند است</h2>
-            <p>به انتخاب و میل خودتان، هر مبلغی که مایلید برای پشتیبانی از ادامهٔ کار و نگه‌داری این برنامه واریز کنید؛ هیچ مبلغ ثابتی تعیین نشده است.</p>
-          </div>
-          <div class="donation-transfer">
-            <span class="donation-label">شمارهٔ کارت</span>
-            <bdi id="donation-card-number" class="donation-number" dir="ltr">6219 8610 5711 3903</bdi>
-            <button id="copy-donation-card" class="donation-copy-button" type="button" data-card-number="6219861057113903">کپی شمارهٔ کارت</button>
-            <p id="donation-status" class="donation-status" role="status" aria-live="polite">واریز کاملاً اختیاری است.</p>
-          </div>
-        </section>
       </section>
 
       <section id="library-screen" class="screen library-screen" hidden aria-labelledby="library-title">
@@ -114,13 +102,16 @@
         <section class="topic-proposal-panel" aria-labelledby="topic-proposal-title">
           <p class="eyebrow">مشارکت پژوهشی</p>
           <h3 id="topic-proposal-title">پیشنهاد موضوع</h3>
-          <p>برای ثبت پیشنهاد، دست‌کم سه موضوعِ متفاوت بنویسید. پیشنهادها پیش از انتشار بازبینی می‌شوند. اگر اینترنت در دسترس نباشد، پیشنهادها روی همین دستگاه می‌مانند و پس از اتصال دوباره فرستاده می‌شوند. نام یا راهِ تماس لازم نیست.</p>
+          <p>برای ثبت پیشنهاد، دست‌کم سه موضوعِ متفاوت بنویسید. پیشنهادها پیش از نمایش عمومی بازبینی می‌شوند. بدون رضایت آنلاین، متن فقط روی همین دستگاه ذخیره می‌شود؛ اگر گزینهٔ مشارکت را در سیاست حریم خصوصی روشن کنید، پیشنهادِ شما پس از اتصال برای بازبینی ارسال خواهد شد.</p>
+          <p class="community-privacy-note">ارسال آنلاین شامل متن موضوع‌ها و شناسهٔ تصادفیِ درخواست است؛ اطلاعات تماس لازم نیست. مدت نگهداری را خودتان انتخاب می‌کنید؛ پیشنهادِ در انتظار و تأییدشده پس از پایان همین مهلت از پایگاه پیشنهادها حذف می‌شود و زودتر هم می‌توانید آن را حذف کنید. <button class="inline-privacy-button" data-open-privacy type="button">جزئیات حریم خصوصی</button></p>
           <form id="research-topic-proposal-form" novalidate>
             <div id="research-topic-inputs" class="research-topic-inputs">
               <label><b data-topic-label="true">موضوعِ پیشنهادیِ ۱</b><textarea name="topic" rows="2" minlength="12" maxlength="500" required placeholder="عنوان یا پرسشِ روشن و پژوهش‌پذیر بنویسید"></textarea></label>
               <label><b data-topic-label="true">موضوعِ پیشنهادیِ ۲</b><textarea name="topic" rows="2" minlength="12" maxlength="500" required placeholder="موضوعی مستقل از پیشنهادِ اول"></textarea></label>
               <label><b data-topic-label="true">موضوعِ پیشنهادیِ ۳</b><textarea name="topic" rows="2" minlength="12" maxlength="500" required placeholder="موضوعی مستقل از دو پیشنهادِ دیگر"></textarea></label>
             </div>
+            <label for="topic-proposal-retention"><b>مدت نگهداریِ پیشنهاد روی سرور</b><select id="topic-proposal-retention" name="retentionDays"><option value="30">۳۰ روز</option><option value="90">۹۰ روز</option><option value="365">۳۶۵ روز</option></select></label>
+            <small class="retention-note">این مهلت برای پیشنهادِ در انتظار و تأییدشده محاسبه می‌شود؛ می‌توانید زودتر پیشنهاد را در «پیشنهادهای من» حذف کنید.</small>
             <div class="topic-proposal-actions"><button id="add-research-topic" type="button">افزودن موضوعِ دیگر</button><button type="submit">ثبتِ پیشنهادها</button></div>
             <p id="research-topic-proposal-status" class="search-status" role="status" aria-live="polite"></p>
           </form>
@@ -203,6 +194,7 @@
           <p id="detail-reference" class="detail-reference">—</p>
           <h2 id="detail-title" class="detail-arabic" lang="ar" dir="rtl"></h2>
           <p id="detail-persian" class="detail-persian"></p>
+          <p id="detail-translation-credit" class="translation-credit">ترجمهٔ فارسی: محمدمهدی فولادوند · fa.fooladvand · <a id="detail-translation-link" href="https://tanzil.net/trans/fa.fooladvand" target="_blank" rel="noopener noreferrer">صفحهٔ رسمی ترجمه</a> · <a href="https://tanzil.net/trans/" target="_blank" rel="noopener noreferrer">شرایط بازنشر</a></p>
           <div id="detail-evidence" class="detail-evidence"></div>
         </article>
 
@@ -224,6 +216,29 @@
         <div id="detail-panels" class="detail-panels"></div>
       </section>
     </main>
+
+    <dialog id="privacy-dialog" class="dialog privacy-dialog" aria-labelledby="privacy-title">
+      <form method="dialog"><button class="dialog-close" aria-label="بستن">×</button></form>
+      <p class="eyebrow">حریم خصوصی و داده‌ها</p>
+      <h2 id="privacy-title">جست‌وجوی اصلی روی همین دستگاه انجام می‌شود</h2>
+      <p>برای خواندن، جست‌وجو، دفتر یادداشت و یادداشت‌های میدانی، حساب کاربری یا اطلاعات تماس لازم نیست. متن جست‌وجو، دفتر و پیش‌نویس‌های ذخیره‌نشده در فضای محلی مرورگر/برنامه می‌مانند؛ با پاک‌کردن دادهٔ برنامه ممکن است از دست بروند. نسخهٔ مستقل و قابل‌دسترسیِ این سیاست در <a href="static/privacy.html">صفحهٔ حریم خصوصی</a> موجود است.</p>
+      <ul class="privacy-policy-list">
+        <li>نسخهٔ نصب‌شده فقط مجوز اینترنت دارد و پشتیبان‌گیریِ سیستمیِ Android از داده‌های برنامه خاموش است؛ برنامه به مکان، دوربین، میکروفون، مخاطبان، پیامک یا فهرست برنامه‌های دستگاه دسترسی نمی‌خواهد.</li>
+        <li>تا وقتی گزینهٔ زیر را روشن نکنید، برنامه درخواستِ دریافت/ارسالِ پیشنهادهای جامعه یا بررسیِ نسخهٔ خدمت را نمی‌فرستد و واژه‌های جست‌وجو به سرور فرستاده نمی‌شوند. حذفِ زودهنگامِ پیشنهادی که قبلاً آنلاین فرستاده‌اید، استثناست و فقط با زدنِ دکمهٔ حذف درخواست می‌شود.</li>
+        <li>با روشن‌کردن گزینه، پیش از نخستین درخواستِ مشارکتی در هر بارِ بازشدنِ برنامه، یک درخواستِ سبک برای سنجشِ سازگاریِ خدمت فرستاده می‌شود؛ اگر خدمت از نگهداری و حذفِ انتخابی پشتیبانی نکند، متنِ پیشنهاد ارسال نمی‌شود. پس از تأییدِ سازگاری، برنامه برای دریافت پیشنهادهای تأییدشده و ارسالِ پیشنهادهای انتخاب‌شده به خدمتِ مشارکت وصل می‌شود. در APK، این خدمت از دامنهٔ zehnyar-research-api.onrender.com روی Render استفاده می‌کند؛ نسخهٔ وب بسته به میزبان، API هم‌مبدأ یا همین سرویس را به‌کار می‌برد. زمانِ ثبت، شناسهٔ آیه (در پیشنهاد آیه)، نوع پیشنهاد، متن و شاهد، وضعیتِ بازبینی، مدت نگهداری و شناسهٔ تصادفیِ همان درخواست ذخیره می‌شوند. نام، ایمیل و شمارهٔ تلفن در فرم‌های عمومی درخواست نمی‌شوند.</li>
+        <li>پیشنهادِ آنلاین در پایگاهِ خدمتِ مشارکت تا مدتِ انتخابیِ ۳۰، ۹۰ یا ۳۶۵ روز از زمانِ دریافت نگهداری می‌شود؛ این مهلت برای پیشنهادِ در انتظار و تأییدشده یکسان است. پیشنهادِ تأییدشده فقط تا پایان مهلت در فهرست عمومی می‌ماند. رکوردِ منقضی‌شده از نمایش عمومی کنار می‌رود و پاک‌سازیِ پایگاه حداکثر در چرخهٔ ساعتی اجرا می‌شود. با دکمهٔ «حذف»، می‌توانید زودتر رکورد را از پایگاهِ فعال و این دستگاه پاک کنید؛ حذفِ امنِ فیزیکی از رسانه یا نسخه‌های احتمالیِ زیرساخت تضمین نمی‌شود.</li>
+        <li class="host-log-retention">مهلتِ پیشنهادها از لاگ‌های فنیِ میزبان (مانند IP و زمان اتصال) جداست. پیکربندی Render ثبتِ access log برنامه را خاموش می‌کند، اما زیرساختِ Render یا GitHub Pages ممکن است فرادادهٔ اتصال را ثبت کند. بیانیهٔ عمومیِ <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">حریم خصوصی GitHub</a> نگهداری را وابسته به هدف و الزام‌های قانونی می‌داند و برای لاگ‌های GitHub Pages سقف ثابتِ ۱۲ماهه مشخص نمی‌کند. نگهداریِ واقعی و تنظیماتِ این میزبان‌ها هنوز تأیید نشده‌اند. سقفِ موردنظرِ ناشر برای لاگ‌های فنی حداکثر ۱۲ ماه است؛ تا تأییدِ تنظیمات، این سقف تضمین‌شده نیست.</li>
+        <li>پیشنهادها را خودِ کاربر می‌نویسد؛ ممکن است محتوای حساس یا باورهای شخصی را آشکار کنند و پس از تأیید مدیر عمومی شوند. اطلاعات شناسایی یا خصوصی را در متن ننویسید. خاموش‌کردن گزینه، درخواست‌های بعدی و صفِ ارسال‌نشدهٔ بدون رضایت را متوقف می‌کند، اما درخواستِ درحال‌ارسال یا دادهٔ قبلاً رسیده به سرور را حذف نمی‌کند؛ برای حذفِ دادهٔ رسیده از دکمهٔ حذفِ همان پیشنهاد استفاده کنید.</li>
+        <li>در نسخهٔ وب، برای تحویلِ خودِ برنامه و فایل‌های ثابتِ آن به میزبان وب درخواست می‌رسد؛ متنِ جست‌وجوی شما همراه این درخواست‌ها نیست، اما میزبان ممکن است IP و زمان را در گزارشِ فنی ثبت کند. اگر پیوندِ منبع بیرونی را باز کنید، سایت مقصد مستقل است و ممکن است فرادادهٔ اتصال را طبق سیاست خودش دریافت کند. نسخهٔ نصب‌شده، این ارجاع‌ها را بدون بازکردنِ سایت بیرونی نشان می‌دهد.</li>
+        <li>بخشِ مدیریت ویژهٔ مدیر برنامه است؛ اطلاعاتِ ورودِ واردشده تا پایانِ همان نشست در مرورگر می‌ماند و برای احراز هویت به خدمتِ مشارکت فرستاده می‌شود.</li>
+        <li>برای درخواستِ حذفِ داده‌ای که به دلیلِ پاک‌شدنِ فضای محلی یا در دسترس‌نبودنِ کلیدِ حذف از داخل برنامه قابل حذف نیست، از ایمیلِ تماسِ ناشر استفاده کنید: <a href="mailto:ssadra635@gmail.com">ssadra635@gmail.com</a>. پیش از انتشار، دسترسی و پاسخ‌گویی به این نشانی را خودتان بیازمایید.</li>
+      </ul>
+      <label class="privacy-consent-toggle">
+        <input id="privacy-community-consent" type="checkbox" />
+        <span><b>امکانات مشارکتی آنلاین را فعال می‌کنم</b><small>درخواست‌های مربوط به پیشنهادهای عمومی و ارسالِ پیشنهادها به سرور فقط با انتخاب مستقیم این گزینه فعال می‌شوند. این انتخاب روی همین دستگاه ذخیره می‌شود و هر زمان می‌توانید آن را خاموش کنید.</small></span>
+      </label>
+      <p id="privacy-consent-status" class="privacy-consent-status" role="status" aria-live="polite"></p>
+    </dialog>
 
     <dialog id="method-dialog" class="dialog" aria-labelledby="method-title">
       <form method="dialog"><button class="dialog-close" aria-label="بستن">×</button></form>
@@ -247,7 +262,7 @@
       <p class="reading-notice">منابع در این بخش از هم تفکیک شده‌اند. در بررسیِ آیه، فقط از منبعی که متن، انتساب و پیوندِ روشن دارد بهره بگیرید؛ نامِ یک رده به‌تنهایی به معنای استناد به همهٔ آثار آن نیست.</p>
       <div class="source-category-list">
         <article><h3>متن قرآن</h3><p>متن عربیِ عثمانی و ترجمهٔ فارسیِ محمدمهدی فولادوند (fa.fooladvand) در پروندهٔ هر آیه نمایش داده می‌شود؛ انتساب و مشخصات منبع در پروندهٔ منابع آمده است. <a href="https://quran.inoor.ir/" target="_blank" rel="noopener noreferrer">ورود به پایگاه جامع قرآنی ↗</a> <a href="https://quran.com/" target="_blank" rel="noopener noreferrer">مطالعه در Quran.com ↗</a></p></article>
-        <article><h3>تفاسیر جامع</h3><p>در بخشِ «منابع تفسیری آیه»، برای هر نقل نامِ اثر، نسخه و پیوند آمده است. گزیده‌هایِ طبری، قرطبی و ترجمهٔ فارسیِ المیزان را با انتسابِ دقیق بخوانید؛ برای متنِ کامل به کتابخانه‌های معرفی‌شده مراجعه کنید. <a href="https://quran.inoor.ir/" target="_blank" rel="noopener noreferrer">پایگاه جامع قرآنی نور ↗</a> <a href="https://noorlib.ir/" target="_blank" rel="noopener noreferrer">کتابخانهٔ دیجیتال نور ↗</a></p></article>
+        <article><h3>تفاسیر جامع</h3><p>در بستهٔ انتشار فقط کاتالوگ و پیوندهای مطالعه به منابعِ بیرونی نمایش داده می‌شود؛ متن و گزیدهٔ هیچ تفسیر، مستقل از وضعیتِ مجوز، در برنامه کپی نمی‌شود. این تصمیمِ محصول است و برای گنجاندنِ متنِ تفسیر مجوزگیری برنامه‌ریزی نشده است. برای مطالعهٔ متن، کتابخانه‌های منبع را دنبال کنید. <a href="https://quran.inoor.ir/" target="_blank" rel="noopener noreferrer">پایگاه جامع قرآنی نور ↗</a> <a href="https://noorlib.ir/" target="_blank" rel="noopener noreferrer">کتابخانهٔ دیجیتال نور ↗</a></p></article>
         <article><h3>کتب علوم قرآنی</h3><p>برای دسترسی به فهرست و نسخه‌های دیجیتالِ کتاب‌های قرآن‌پژوهی: <a href="https://noorlib.ir/" target="_blank" rel="noopener noreferrer">کتابخانهٔ دیجیتال نور ↗</a> <a href="https://quran.inoor.ir/" target="_blank" rel="noopener noreferrer">پایگاه جامع قرآنی ↗</a></p></article>
         <article><h3>مقالات قرآنی</h3><p>برای جست‌وجوی مقاله‌های علمی دربارهٔ قرآن: <a href="https://www.noormags.ir/" target="_blank" rel="noopener noreferrer">نورمگز ↗</a> <a href="https://ensani.ir/fa" target="_blank" rel="noopener noreferrer">پایگاه مجلات علوم انسانی ↗</a> <a href="https://qhs.isu.ac.ir/" target="_blank" rel="noopener noreferrer">مطالعات قرآن و حدیث ↗</a> <a href="https://asjp.cerist.dz/" target="_blank" rel="noopener noreferrer">نشریات علمی عربی ASJP ↗</a></p></article>
         <article><h3>مقالات تفسیری</h3><p>این رده از مقالاتِ تفسیری در تحلیلِ آیه به‌کار می‌رود؛ برای هر مورد، روش و آیهٔ بررسی‌شده را از متنِ مقاله پیدا کنید. <a href="https://qhs.isu.ac.ir/" target="_blank" rel="noopener noreferrer">مطالعات قرآن و حدیث ↗</a> <a href="https://www.noormags.ir/" target="_blank" rel="noopener noreferrer">نورمگز ↗</a></p></article>
@@ -255,6 +270,12 @@
         <article><h3>نشریاتِ قرآنی به عربی و انگلیسی</h3><p><a href="https://www.euppublishing.com/journal/jqs" target="_blank" rel="noopener noreferrer">Journal of Qur’anic Studies ↗</a> <a href="https://journals.uqs-ye.info/" target="_blank" rel="noopener noreferrer">مجلة جامعة القرآن الكريم والعلوم الإسلامية ↗</a> <a href="https://ejournal.um.edu.my/index.php/quranica" target="_blank" rel="noopener noreferrer">QURANICA: International Journal of Quranic Research ↗</a></p></article>
         <article><h3>پژوهش‌های میان‌رشته‌ای قرآن و حدیث</h3><p>برای نمونه‌های پژوهشیِ معاصر در پیوند قرآن و حدیث با علوم انسانی و اجتماعی: <a href="https://qhts.modares.ac.ir/" target="_blank" rel="noopener noreferrer">جستارهای ثقلین ↗</a> <a href="https://journal.uinjkt.ac.id/index.php/journal-of-quran-and-hadith" target="_blank" rel="noopener noreferrer">مطالعات قرآن و حدیث ↗</a></p></article>
       </div>
+      <section class="source-rights-note" aria-labelledby="source-rights-title">
+        <h3 id="source-rights-title">انتساب و حدودِ مجوزها</h3>
+        <p>متن عربی عثمانی از بستهٔ Quran JSON و پروژهٔ <a href="https://github.com/risan/quran-json" target="_blank" rel="noopener noreferrer">risan/quran-json</a> است؛ مجوزِ اعلام‌شدهٔ بسته CC BY-SA 4.0 است. نسخهٔ متن مجوز همراهِ فایل‌های برنامه در <a href="static/licenses/CC-BY-SA-4.0.txt">متن مجوز CC BY-SA 4.0</a> آمده است.</p>
+        <p>ترجمهٔ فارسی، ترجمهٔ محمدمهدی فولادوند با شناسهٔ Tanzil fa.fooladvand است: <a class="translation-credit-link" href="https://tanzil.net/trans/fa.fooladvand" target="_blank" rel="noopener noreferrer">صفحهٔ رسمی ترجمه</a> · <a class="translation-terms-link" href="https://tanzil.net/trans/" target="_blank" rel="noopener noreferrer">شرایط بازنشر Tanzil</a>. شرایطِ منتشرشدهٔ Tanzil استفادهٔ غیرتجاری را مجاز می‌داند؛ هر استفادهٔ دیگر نیازمند اجازهٔ مترجم یا ناشر است. سیاستِ محصول رایگان‌بودن و نداشتنِ تبلیغ، اشتراک، پرداخت درون‌برنامه‌ای یا کمک مالی است؛ تأییدِ این وضعیت برای انطباق با شرایط ترجمه هنوز مسئولیتِ ناشر است.</p>
+        <p>فضای کاریِ مخزن ممکن است متن و یادداشت‌های وابسته به منابع تفسیری داشته باشد؛ ساختِ انتشار همهٔ payloadهای تفسیر و پرونده‌های منبع‌محورِ تفسیری را صرف‌نظر از وضعیتِ مجوز حذف می‌کند. برای افزودنِ متنِ تفسیر مجوزگیری برنامه‌ریزی نشده است. ثبتِ یک مجوز در مخزنِ داده یا لینک‌دادن به منبع، مجوزِ استفاده از سایر محتواها از جمله ترجمه را ثابت نمی‌کند؛ بررسیِ حقِ استفاده از ترجمه و داده‌هایِ باقی‌مانده باید جداگانه انجام شود.</p>
+      </section>
     </dialog>
 
     <dialog id="admin-dialog" class="dialog admin-dialog" aria-labelledby="admin-title">
@@ -278,5 +299,6 @@
       <div class="empty-state"><b>شاهدی در این لایه پیدا نشد.</b><span>عبارت عربی دیگری را امتحان کنید یا فیلتر «همه» را بازگردانید.</span></div>
     </template>
     <script src="static/app.js" defer></script>
+    <script src="static/mobile-release.js" defer></script>
   </body>
 </html>

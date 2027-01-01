@@ -82,6 +82,7 @@ RELEASE_STATIC_ALLOWLIST = {
     "index.html",
     "manifest.webmanifest",
     "mobile-release.js",
+    "privacy.html",
     "styles.css",
     "sw.js",
     "icons/zehnyar-192.png",

@@ -1,4 +1,4 @@
-name: قرآن‌پژوهه Android APK
+name: قرآن پژوهه Android APK
 
 on:
   workflow_dispatch:
@@ -6,6 +6,10 @@ on:
     paths:
       - "quran/static/**"
       - "quran/mobile/**"
+      - "quran/tools/prepare_release_static.py"
+      - "quran/main.py"
+      - "quran/render.yaml"
+      - "quran/tests/**"
       - ".github/workflows/zehnyar-apk.yml"
 
 permissions:
@@ -73,22 +77,18 @@ jobs:
           } >> "$GITHUB_ENV"
           echo "Persistent APK signing key restored and validated."
 
-      - name: Keep unreviewed full tafsir texts out of this installer
+      - name: Verify publication-safe static packaging
         run: |
           set -euo pipefail
-          mkdir -p quran/static/tafsir
-          if find quran/static/tafsir -type f -name '*.json' -print -quit | grep -q .; then
-            echo "Refusing to bundle full tafsir payloads before redistribution rights are reviewed:" >&2
-            find quran/static/tafsir -type f -name '*.json' -print >&2
-            exit 1
-          fi
-          python3 quran/tools/refresh_tafsir_availability.py
+          cd quran
+          python3 -m unittest tests.test_prepare_release_static
+          python3 tools/prepare_release_static.py --source static --dest "$RUNNER_TEMP/quran-release-static"
 
       - name: Verify requested Tawbah notes
         run: python3 quran/tests/test_tawbah_notes.py
 
       - name: Verify Quran Pajoohe app identity
-        run: grep -Fq 'android:label="قرآن‌پژوهه"' quran/mobile/android/app/src/main/AndroidManifest.xml
+        run: grep -Fq 'android:label="قرآن پژوهه"' quran/mobile/android/app/src/main/AndroidManifest.xml
 
       - name: Build installable debug APK
         run: |

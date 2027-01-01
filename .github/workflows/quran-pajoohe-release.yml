@@ -50,11 +50,17 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: Verify release-safe assets and release workflow
+      - name: Install server and test dependencies
+        working-directory: quran
+        run: python3 -m pip install -r requirements.txt
+
+      - name: Verify release-safe assets, privacy safeguards, and application tests
         working-directory: quran
         run: |
           set -euo pipefail
-          python3 -m unittest tests.test_prepare_release_static tests.test_myket_release_workflow
+          python3 -m unittest discover -s tests -v
+          node --check static/app.js
+          node --check static/mobile-release.js
           python3 tools/prepare_release_static.py --source static --dest "$RUNNER_TEMP/quran-release-static-check"
 
       - name: Restore and validate persistent release signing key
@@ -167,6 +173,37 @@ jobs:
           printf '%s\n' "$BADGING" | grep -F "package: name='$APP_ID' versionCode='$VERSION_CODE' versionName='$VERSION'"
           printf '%s\n' "$BADGING" | grep -F "sdkVersion:'$APP_MIN_SDK'"
           printf '%s\n' "$BADGING" | grep -F "targetSdkVersion:'$APP_TARGET_SDK'"
+          printf '%s\n' "$BADGING" | grep -F "application-label:'قرآن پژوهه'"
+
+          PERMISSIONS="$("$BUILD_TOOLS_DIR/aapt" dump permissions "$BUILD_APK")"
+          printf '%s\n' "$PERMISSIONS" | grep -F "uses-permission: name='android.permission.INTERNET'"
+          EXTRA_PERMISSIONS="$(printf '%s\n' "$PERMISSIONS" | grep -F 'uses-permission' | grep -vF 'android.permission.INTERNET' || true)"
+          if [ -n "$EXTRA_PERMISSIONS" ]; then
+            echo "::error title=Unexpected Android permissions::The Myket candidate must request only android.permission.INTERNET."
+            printf '%s\n' "$EXTRA_PERMISSIONS"
+            exit 1
+          fi
+
+          python3 - "$BUILD_APK" <<'PY'
+          import sys
+          import zipfile
+
+          required = {
+              "assets/index.html",
+              "assets/static/privacy.html",
+              "assets/static/mobile-release.js",
+              "assets/static/licenses/CC-BY-SA-4.0.txt",
+          }
+          with zipfile.ZipFile(sys.argv[1]) as apk:
+              names = set(apk.namelist())
+          missing = sorted(required - names)
+          if missing:
+              raise SystemExit("APK is missing required offline privacy/licensing assets: " + ", ".join(missing))
+          tafsir_payloads = sorted(name for name in names if name.startswith("assets/static/tafsir/"))
+          if tafsir_payloads:
+              raise SystemExit("Tafsir payloads must not be included in the Myket APK: " + ", ".join(tafsir_payloads))
+          print("Offline privacy/licensing assets are present; no tafsir payload is packaged.")
+          PY
 
           ARTIFACT_DIR="$RUNNER_TEMP/quran-pajoohe-release-artifact"
           if [ -e "$ARTIFACT_DIR" ]; then

@@ -42,8 +42,8 @@ android {
         // package works on 32-bit and 64-bit Android devices, including Android 15+.
         minSdk 21
         targetSdk 35
-        versionCode 28
-        versionName '1.21.2'
+        versionCode 29
+        versionName '1.21.3'
     }
 
     signingConfigs {

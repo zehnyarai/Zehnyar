@@ -187,18 +187,24 @@ def test_reflections_attribute_quotes_and_mark_paraphrases():
     assert all(item.get("sourceId") != legacy_source_id for dossier in DOSSIERS["surahs"].values() for field in ("overview", "themes", "vocabulary", "reflections") for item in dossier[field])
 
 
-def test_apk_workflow_copies_only_the_three_allowlisted_heavy_tafsir_files():
+def test_android_and_render_builds_use_the_fail_closed_release_asset_pipeline():
     workflow = (ROOT.parent / ".github" / "workflows" / "zehnyar-apk.yml").read_text(encoding="utf-8")
-    allowlist = (
-        "arabic-tabari-quran-com-api-1.1.json",
-        "arabic-qurtubi-quran-com-api-1.1.json",
-        "persian-mizan-furqan-2026.json",
-    )
-    for filename in allowlist:
-        assert filename in workflow
-    assert 'git show "FETCH_HEAD:static/tafsir/$file"' in workflow
-    assert "static/tafsir/*.json" not in workflow
-    assert "quran/static/tafsir/*.json" not in workflow
+    gradle = (ROOT / "mobile" / "android" / "app" / "build.gradle").read_text(encoding="utf-8")
+    render = (ROOT / "render.yaml").read_text(encoding="utf-8")
+    release_tool = (ROOT / "tools" / "prepare_release_static.py").read_text(encoding="utf-8")
+
+    assert "Verify publication-safe static packaging" in workflow
+    assert "tools/prepare_release_static.py" in workflow
+    assert "prepareZehnyarReleaseStatic" in gradle
+    assert "inputs.file(file('../../../tools/prepare_release_static.py'))" in gradle
+    assert "from(releaseStatic)" in gradle
+    assert "from(file('../../../static/index.html'))" not in gradle
+    assert "rootDir: quran" in render
+    assert "tools/prepare_release_static.py --source static --dest release-static" in render
+    assert "ZEHNYAR_REQUIRE_RELEASE_STATIC" in render
+    assert "RELEASE_JSON_ALLOWLIST" in release_tool
+    assert "Unreviewed JSON is not on the release allowlist" in release_tool
+    assert "Refusing to bundle full tafsir payloads before redistribution rights are reviewed" not in workflow
 
 
 def test_surah_ui_uses_source_excerpts_and_does_not_use_a_translation_as_a_gloss():
@@ -210,7 +216,7 @@ def test_surah_ui_uses_source_excerpts_and_does_not_use_a_translation_as_a_gloss
     for label in ("نمای کلی سوره", "موضوعات محوری و کلیدی", "مفردات و لغات دشوار", "اقوال مهم و تأمل‌برانگیز"):
         assert label in html or label in app
     assert 'appPath("/static/surah-dossiers.json")' in service_worker
-    assert "zehnyar-shell-v129" in service_worker
+    assert "zehnyar-shell-v131" in service_worker
     assert "state.surahDossiers" in app
     assert "function renderSurahReflections" in app
     assert "function renderSurahVocabulary" in app
@@ -222,14 +228,16 @@ def test_surah_ui_uses_source_excerpts_and_does_not_use_a_translation_as_a_gloss
     assert "Ihsan Elahi Zaheer" not in dossier_renderer
 
 
-def test_homepage_donation_card_is_voluntary_and_card_order_is_explicit():
+def test_homepage_exposes_privacy_dialog_and_omits_inline_bank_transfer():
     html = (STATIC / "index.html").read_text(encoding="utf-8")
     app = (STATIC / "app.js").read_text(encoding="utf-8")
-    assert 'id="donation-card-number"' in html
-    assert '6219 8610 5711 3903' in html
-    assert 'data-card-number="6219861057113903"' in html
-    assert "به انتخاب و میل خودتان" in html
-    assert "6219861057113903" in app
+    assert 'id="open-privacy"' in html
+    assert 'id="privacy-dialog"' in html
+    assert 'id="privacy-community-consent"' in html
+    assert 'id="privacy-consent-status"' in html
+    assert "donation-card-number" not in html
+    assert "6219861057113903" not in html
+    assert "copyDonationCardNumber" not in app
 
 
 def test_selected_brand_icon_is_consistent_across_web_and_android():
@@ -246,6 +254,7 @@ def test_selected_brand_icon_is_consistent_across_web_and_android():
     android_icon = ROOT / "mobile" / "android" / "app" / "src" / "main" / "res" / "drawable-nodpi" / "ic_zehnyar.png"
     assert android_icon.is_file()
     assert struct.unpack(">II", android_icon.read_bytes()[16:24]) == (512, 512)
+    assert android_icon.read_bytes() == (STATIC / "icons" / "zehnyar-512.png").read_bytes()
     android_manifest = ET.parse(ROOT / "mobile" / "android" / "app" / "src" / "main" / "AndroidManifest.xml").getroot()
     application = android_manifest.find("application")
     assert application is not None and application.attrib["{http://schemas.android.com/apk/res/android}icon"] == "@drawable/ic_zehnyar"

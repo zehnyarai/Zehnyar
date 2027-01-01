@@ -164,6 +164,8 @@ class PrepareReleaseStaticTests(unittest.TestCase):
         # synthetic fixtures above verify that any registered payload is excluded.
         self.assertEqual(stats["restricted_source_payloads"], 4)
         self.assertTrue((release / "licenses/CC-BY-SA-4.0.txt").is_file())
+        self.assertTrue((release / "privacy.html").is_file())
+        self.assertIn("حریم خصوصی قرآن پژوهه", (release / "privacy.html").read_text(encoding="utf-8"))
         corpus = json.loads((release / "offline-corpus.json").read_text(encoding="utf-8"))
         self.assertEqual(len(corpus["verses"]), 6236)
         self.assertIn("non-commercial use only", corpus["translation"]["license"])

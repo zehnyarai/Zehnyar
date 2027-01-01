@@ -2,8 +2,10 @@ services:
   - type: web
     name: zehnyar-research-api
     runtime: python
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    rootDir: quran
+    buildCommand: pip install -r requirements.txt && python tools/prepare_release_static.py --source static --dest release-static
+    # Disable Uvicorn request access logs; Render infrastructure may still record connection metadata under its own policy.
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --no-access-log
     healthCheckPath: /api/health
     autoDeploy: true
     disk:
@@ -15,3 +17,5 @@ services:
         value: /var/data/verse-proposals.sqlite3
       - key: ZEHNYAR_ADMIN_TOKEN
         sync: false
+      - key: ZEHNYAR_REQUIRE_RELEASE_STATIC
+        value: "true"
