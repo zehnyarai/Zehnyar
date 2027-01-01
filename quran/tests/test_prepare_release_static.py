@@ -150,6 +150,11 @@ class PrepareReleaseStaticTests(unittest.TestCase):
             prepare_release_static(self.source, self.destination)
         self.assertTrue((self.destination / "keep.txt").is_file())
 
+    def test_initializes_an_empty_output_directory_created_by_the_build_tool(self):
+        self.destination.mkdir()
+        prepare_release_static(self.source, self.destination)
+        self.assertTrue((self.destination / ".zehnyar-publication-assets").is_file())
+
     def test_repository_release_bundle_is_fail_closed_and_retains_attribution(self):
         repository_static = Path(__file__).resolve().parents[1] / "static"
         release = self.root / "repository-release"

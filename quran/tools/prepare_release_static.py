@@ -424,10 +424,17 @@ def _safe_verse_study_manifest(source_dir: Path) -> dict[str, Any]:
 
 def _reset_generated_destination(destination: Path) -> None:
     marker = destination / ".zehnyar-publication-assets"
+    if destination.is_symlink():
+        raise RuntimeError(f"Refusing to replace a symbolic-link destination: {destination}")
     if destination.exists():
-        if not marker.is_file():
+        if marker.is_file():
+            shutil.rmtree(destination)
+        elif destination.is_dir() and not any(destination.iterdir()):
+            # Gradle may pre-create an empty declared output directory before
+            # invoking its Exec task. Removing only an empty directory is safe.
+            destination.rmdir()
+        else:
             raise RuntimeError(f"Refusing to overwrite non-generated destination: {destination}")
-        shutil.rmtree(destination)
     destination.mkdir(parents=True)
 
 
