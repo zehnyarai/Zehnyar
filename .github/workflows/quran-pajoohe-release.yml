@@ -38,6 +38,9 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # `tools` is obsolete; this workflow installs Android 35 explicitly below.
+          packages: platform-tools
 
       - name: Install Android 35 build components
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
