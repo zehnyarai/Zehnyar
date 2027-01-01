@@ -139,13 +139,16 @@ class PrivacyDisclosureTests(unittest.TestCase):
         self.assertIn("--no-access-log", render_config)
         self.assertNotIn("support@myket.ir", html)
 
-    def test_product_stays_free_without_ads_subscriptions_payments_or_donations(self):
+    def test_product_stays_free_with_optional_card_support(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         mobile_readme = (ROOT / "mobile" / "README.md").read_text(encoding="utf-8")
         terms = (ROOT / "data" / "TRANSLATION_SOURCE.json").read_text(encoding="utf-8")
-        self.assertIn("بدون تبلیغ، پرداخت درون‌برنامه‌ای، اشتراک یا کمک مالی", readme)
-        self.assertIn("تبلیغ، اشتراک، پرداخت درون‌برنامه‌ای یا کمک مالی ندارد", mobile_readme)
-        self.assertIn("no ads, subscriptions, payments, or donations", terms)
+        html = (STATIC / "index.html").read_text(encoding="utf-8")
+        self.assertIn("گزینهٔ حمایت مالی از راه واریز به کارت، کاملاً داوطلبانه است", readme)
+        self.assertIn("حمایت مالی از راه واریز به کارت کاملاً اختیاری است", mobile_readme)
+        self.assertIn("voluntary card contribution", terms)
+        self.assertIn("هیچ دسترسی یا قابلیتی را فعال نمی‌کند", readme)
+        self.assertIn("واریز کاملاً اختیاری است.", html)
 
     def test_android_requests_only_internet_and_disables_system_backup(self):
         manifest = ET.parse(ANDROID / "src/main/AndroidManifest.xml").getroot()
@@ -157,8 +160,8 @@ class PrivacyDisclosureTests(unittest.TestCase):
         self.assertEqual(application.attrib[f"{ANDROID_NS}usesCleartextTraffic"], "false")
         gradle = (ANDROID / "build.gradle").read_text(encoding="utf-8")
         self.assertIn("applicationId 'ai.zehnyar.reader'", gradle)
-        self.assertIn("versionCode 30", gradle)
-        self.assertIn("versionName '1.21.4'", gradle)
+        self.assertIn("versionCode 31", gradle)
+        self.assertIn("versionName '1.21.5'", gradle)
 
     def test_selected_brand_mark_matches_android_pwa_and_header(self):
         html = (STATIC / "index.html").read_text(encoding="utf-8")
@@ -187,7 +190,7 @@ class PrivacyDisclosureTests(unittest.TestCase):
         self.assertEqual(android_application.attrib[f"{ANDROID_NS}roundIcon"], "@drawable/ic_zehnyar")
         self.assertIn('appPath("/static/icons/zehnyar-192.png")', worker)
         self.assertIn('appPath("/static/icons/zehnyar-512.png")', worker)
-        self.assertIn("zehnyar-shell-v133", worker)
+        self.assertIn("zehnyar-shell-v134", worker)
 
     def test_mobile_privacy_and_license_assets_are_available_offline(self):
         html = (STATIC / "index.html").read_text(encoding="utf-8")
@@ -210,7 +213,7 @@ class PrivacyDisclosureTests(unittest.TestCase):
         self.assertLess(html.index('src="static/community-report.js"'), html.index('src="static/app.js"'))
         self.assertIn('appPath("/static/privacy.html")', worker)
         self.assertIn('appPath("/static/licenses/CC-BY-SA-4.0.txt")', worker)
-        self.assertIn("zehnyar-shell-v133", worker)
+        self.assertIn("zehnyar-shell-v134", worker)
 
 
 if __name__ == "__main__":

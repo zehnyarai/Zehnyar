@@ -3508,6 +3508,37 @@ function restoreFromHistory() {
   showScreen("search");
 }
 
+async function copyDonationCardNumber(event) {
+  const button = event.currentTarget;
+  const status = $("#donation-status");
+  const cardNumber = button.dataset.cardNumber;
+  if (!cardNumber) {
+    status.textContent = "شمارهٔ کارت در دسترس نیست.";
+    return;
+  }
+  try {
+    if (navigator.clipboard?.writeText && window.isSecureContext) {
+      await navigator.clipboard.writeText(cardNumber);
+    } else {
+      const temporary = document.createElement("textarea");
+      temporary.value = cardNumber;
+      temporary.setAttribute("readonly", "");
+      temporary.style.position = "fixed";
+      temporary.style.insetInlineStart = "-9999px";
+      document.body.appendChild(temporary);
+      temporary.select();
+      const copied = document.execCommand?.("copy");
+      temporary.remove();
+      if (!copied) throw new Error("Clipboard unavailable");
+    }
+    status.textContent = "شمارهٔ کارت کپی شد؛ واریز هر مبلغ کاملاً به انتخاب شماست.";
+  } catch {
+    status.textContent = "کپی خودکار انجام نشد؛ شماره را لمس طولانی و دستی کپی کنید.";
+  }
+}
+
+$("#copy-donation-card")?.addEventListener("click", copyDonationCardNumber);
+
 $("#concept-form").addEventListener("submit", (event) => {
   event.preventDefault();
   searchResearchFields();

@@ -80,8 +80,8 @@ class MyketReleaseWorkflowTests(unittest.TestCase):
 
     def test_release_version_is_newer_than_the_previously_built_apk(self):
         gradle = (QURAN / "mobile/android/app/build.gradle").read_text(encoding="utf-8")
-        self.assertIn("versionCode 30", gradle)
-        self.assertIn("versionName '1.21.4'", gradle)
+        self.assertIn("versionCode 31", gradle)
+        self.assertIn("versionName '1.21.5'", gradle)
 
     def test_android_manifest_requests_only_internet_and_does_not_back_up_app_data(self):
         import xml.etree.ElementTree as ET

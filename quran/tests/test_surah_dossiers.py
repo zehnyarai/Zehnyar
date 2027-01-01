@@ -216,7 +216,7 @@ def test_surah_ui_uses_source_excerpts_and_does_not_use_a_translation_as_a_gloss
     for label in ("نمای کلی سوره", "موضوعات محوری و کلیدی", "مفردات و لغات دشوار", "اقوال مهم و تأمل‌برانگیز"):
         assert label in html or label in app
     assert 'appPath("/static/surah-dossiers.json")' in service_worker
-    assert "zehnyar-shell-v133" in service_worker
+    assert "zehnyar-shell-v134" in service_worker
     assert "state.surahDossiers" in app
     assert "function renderSurahReflections" in app
     assert "function renderSurahVocabulary" in app
@@ -228,17 +228,20 @@ def test_surah_ui_uses_source_excerpts_and_does_not_use_a_translation_as_a_gloss
     assert "Ihsan Elahi Zaheer" not in dossier_renderer
 
 
-def test_homepage_exposes_privacy_dialog_and_omits_inline_bank_transfer():
+def test_homepage_exposes_privacy_and_optional_card_transfer():
     html = (STATIC / "index.html").read_text(encoding="utf-8")
     app = (STATIC / "app.js").read_text(encoding="utf-8")
     assert 'id="open-privacy"' in html
     assert 'id="privacy-dialog"' in html
     assert 'id="privacy-community-consent"' in html
     assert 'id="privacy-consent-status"' in html
-    assert "donation-card-number" not in html
-    assert "6219861057113903" not in html
-    assert "copyDonationCardNumber" not in app
-
+    assert 'class="donation-card"' in html
+    assert 'id="donation-card-number"' in html
+    assert 'id="copy-donation-card"' in html
+    assert 'id="donation-status"' in html
+    assert "واریز کاملاً اختیاری است." in html
+    assert "function copyDonationCardNumber" in app
+    assert 'addEventListener("click", copyDonationCardNumber)' in app
 
 def test_selected_brand_icon_is_consistent_across_web_and_android():
     manifest = json.loads((STATIC / "manifest.webmanifest").read_text(encoding="utf-8"))
