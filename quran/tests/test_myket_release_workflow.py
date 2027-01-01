@@ -1,0 +1,69 @@
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[2]
+QURAN = ROOT / "quran"
+
+
+class MyketReleaseWorkflowTests(unittest.TestCase):
+    def test_release_build_requires_a_persistent_signing_key(self):
+        gradle = (QURAN / "mobile/android/app/build.gradle").read_text(encoding="utf-8")
+        for setting in (
+            "QURAN_RELEASE_KEYSTORE_PATH",
+            "QURAN_RELEASE_KEYSTORE_TYPE",
+            "QURAN_RELEASE_KEYSTORE_PASSWORD",
+            "QURAN_RELEASE_KEY_ALIAS",
+            "QURAN_RELEASE_KEY_PASSWORD",
+        ):
+            self.assertIn(setting, gradle)
+        self.assertIn("gradle.taskGraph.whenReady", gradle)
+        self.assertIn("task.name.toLowerCase().endsWith('release')", gradle)
+        self.assertIn("Release APK/AAB builds require the persistent QURAN_RELEASE_* signing environment.", gradle)
+        self.assertIn("signingConfig signingConfigs.release", gradle)
+        self.assertIn("minifyEnabled false", gradle)
+        self.assertIn("applicationId 'ai.zehnyar.reader'", gradle)
+
+    def test_myket_workflow_is_manual_confirmed_and_artifact_only(self):
+        workflow_path = ROOT / ".github/workflows/quran-pajoohe-release.yml"
+        self.assertTrue(workflow_path.is_file())
+        workflow = workflow_path.read_text(encoding="utf-8")
+
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("confirm_release", workflow)
+        self.assertIn("if: ${{ inputs.confirm_release }}", workflow)
+        self.assertNotIn("\n  push:", workflow)
+        self.assertIn("contents: read", workflow)
+        self.assertIn("assembleRelease", workflow)
+        self.assertNotIn("--print-certs", workflow)
+        self.assertIn("ai.zehnyar.reader", workflow)
+        self.assertIn("quran-pajoohe-release-apk", workflow)
+        self.assertIn("quran-pajoohe-release-artifact", workflow)
+        self.assertIn("${{ runner.temp }}", workflow)
+        self.assertNotIn("quran/release/", workflow)
+        self.assertIn("actions/upload-artifact@v4", workflow)
+        self.assertIn("retention-days: 30", workflow)
+        self.assertNotIn("git push", workflow)
+        self.assertNotIn("gh release", workflow)
+        self.assertNotIn("actions/deploy-pages", workflow)
+
+        for secret_name in (
+            "ANDROID_RELEASE_KEYSTORE_BASE64",
+            "ANDROID_RELEASE_KEYSTORE_PASSWORD",
+            "ANDROID_RELEASE_KEY_ALIAS",
+            "ANDROID_RELEASE_KEY_PASSWORD",
+        ):
+            self.assertIn(secret_name, workflow)
+
+    def test_myket_guide_warns_about_key_handling_and_new_app_identity(self):
+        guide = (QURAN / "MYKET_RELEASE.md").read_text(encoding="utf-8")
+        self.assertIn("ai.visayar.app", guide)
+        self.assertIn("ai.zehnyar.reader", guide)
+        self.assertIn("ANDROID_RELEASE_KEYSTORE_BASE64", guide)
+        self.assertIn("کلید", guide)
+        self.assertIn("مایکت نمی‌فرستد", guide)
+        self.assertIn("تأیید حقوق محتوا", guide)
+
+
+if __name__ == "__main__":
+    unittest.main()
