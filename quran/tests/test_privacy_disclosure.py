@@ -160,8 +160,8 @@ class PrivacyDisclosureTests(unittest.TestCase):
         self.assertEqual(application.attrib[f"{ANDROID_NS}usesCleartextTraffic"], "false")
         gradle = (ANDROID / "build.gradle").read_text(encoding="utf-8")
         self.assertIn("applicationId 'ai.zehnyar.reader'", gradle)
-        self.assertIn("versionCode 31", gradle)
-        self.assertIn("versionName '1.21.5'", gradle)
+        self.assertIn("versionCode 32", gradle)
+        self.assertIn("versionName '1.21.6'", gradle)
 
     def test_selected_brand_mark_matches_android_pwa_and_header(self):
         html = (STATIC / "index.html").read_text(encoding="utf-8")
@@ -190,7 +190,7 @@ class PrivacyDisclosureTests(unittest.TestCase):
         self.assertEqual(android_application.attrib[f"{ANDROID_NS}roundIcon"], "@drawable/ic_zehnyar")
         self.assertIn('appPath("/static/icons/zehnyar-192.png")', worker)
         self.assertIn('appPath("/static/icons/zehnyar-512.png")', worker)
-        self.assertIn("zehnyar-shell-v135", worker)
+        self.assertIn("zehnyar-shell-v136", worker)
 
     def test_mobile_privacy_and_license_assets_are_available_offline(self):
         html = (STATIC / "index.html").read_text(encoding="utf-8")
@@ -213,7 +213,7 @@ class PrivacyDisclosureTests(unittest.TestCase):
         self.assertLess(html.index('src="static/community-report.js"'), html.index('src="static/app.js"'))
         self.assertIn('appPath("/static/privacy.html")', worker)
         self.assertIn('appPath("/static/licenses/CC-BY-SA-4.0.txt")', worker)
-        self.assertIn("zehnyar-shell-v135", worker)
+        self.assertIn("zehnyar-shell-v136", worker)
 
 
 if __name__ == "__main__":

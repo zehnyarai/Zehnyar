@@ -10,7 +10,7 @@
 
 - شناسهٔ بسته: `ai.zehnyar.reader`
 - نام نمایشی: «قرآن پژوهه»
-- نسخه: `1.21.5`، کد نسخهٔ `31`
+- نسخه: `1.21.6`، کد نسخهٔ `32`
 - حداقل Android SDK: `21`؛ هدف فعلی: `35`
 - مجوز برنامه: فقط `INTERNET`؛ پشتیبان‌گیریِ سیستمی Android خاموش است.
 
@@ -51,7 +51,7 @@ keytool -genkeypair -v -storetype PKCS12 \
 1. در GitHub وارد **Actions → Build signed Quran Pajoohe APK for Myket → Run workflow** شوید.
 2. `confirm_release` را فقط برای ساخت APK امضاشده فعال کنید.
 3. پس از موفقیت، artifact با نام `quran-pajoohe-release-apk` را دریافت کنید. داخل آن APK و فایل SHA-256 متناظر قرار دارد.
-4. نامزد فعلی باید `QuranPajoohe-1.21.5-release.apk`، شناسهٔ `ai.zehnyar.reader` و کد نسخهٔ `31` داشته باشد. از APK دیباگ یا فایل مربوط به `ai.visayar.app` استفاده نکنید.
+4. نامزد فعلی باید `QuranPajoohe-1.21.6-release.apk`، شناسهٔ `ai.zehnyar.reader` و کد نسخهٔ `32` داشته باشد. از APK دیباگ یا فایل مربوط به `ai.visayar.app` استفاده نکنید.
 
 Workflow فقط artifact می‌سازد؛ نه APK را به مایکت می‌فرستد، نه فهرست ایجاد می‌کند و نه GitHub Release منتشر می‌کند. بارگذاری و ثبت نهایی فقط در پنل انجام می‌شود.
 

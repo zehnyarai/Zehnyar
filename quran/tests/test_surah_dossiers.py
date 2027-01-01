@@ -216,7 +216,7 @@ def test_surah_ui_uses_source_excerpts_and_does_not_use_a_translation_as_a_gloss
     for label in ("نمای کلی سوره", "موضوعات و کلیدواژه‌ها", "مفردات و لغات دشوار", "خوانش و پرسش‌های تأملی"):
         assert label in html or label in app
     assert 'appPath("/static/surah-dossiers.json")' in service_worker
-    assert "zehnyar-shell-v135" in service_worker
+    assert "zehnyar-shell-v136" in service_worker
     assert "state.surahDossiers" in app
     assert "function renderSurahReflections" in app
     assert "function renderSurahVocabulary" in app

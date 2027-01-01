@@ -16,7 +16,7 @@
 
 ### دریافت و نصب
 
-پس از push تغییرات، workflow **قرآن پژوهه Android APK** در GitHub Actions اجرا می‌شود. نسخهٔ خام پس از بررسیِ امضا و فراداده در `release/app-debug.apk` همان شاخه قرار می‌گیرد؛ فایل نسخه‌دار `QuranPajoohe-1.21.5.apk` و checksum آن نیز در artifact با نام `quran-pajoohe-android-apk` هستند. برای اجرای دستی، همان workflow را از تب **Actions** اجرا کنید.
+پس از push تغییرات، workflow **قرآن پژوهه Android APK** در GitHub Actions اجرا می‌شود. نسخهٔ خام پس از بررسیِ امضا و فراداده در `release/app-debug.apk` همان شاخه قرار می‌گیرد؛ فایل نسخه‌دار `QuranPajoohe-1.21.6.apk` و checksum آن نیز در artifact با نام `quran-pajoohe-android-apk` هستند. برای اجرای دستی، همان workflow را از تب **Actions** اجرا کنید.
 
 1. دریافت مستقیم: [دانلود APK دیباگ](https://github.com/zehnyarai/Zehnyar/raw/refs/heads/arena/ee353be2-zehnyar/release/app-debug.apk). این پیوند پس از انتشار فایل در شاخه کار می‌کند.
 2. Android ممکن است اجازهٔ نصب از مرورگر یا مدیر فایل را بخواهد؛ فقط وقتی از دریافت فایل از مخزن مطمئنید اجازه بدهید.

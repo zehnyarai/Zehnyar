@@ -78,10 +78,54 @@ class MyketReleaseWorkflowTests(unittest.TestCase):
         self.assertIn("tafsir_payloads", workflow)
         self.assertIn("aapt\" dump permissions", workflow)
 
+    def test_android_sources_keep_reference_pills_without_opening_external_sites(self):
+        import re
+        from urllib.parse import urlsplit
+
+        html = (QURAN / "static/index.html").read_text(encoding="utf-8")
+        mobile = (QURAN / "static/mobile-release.js").read_text(encoding="utf-8")
+        styles = (QURAN / "static/styles.css").read_text(encoding="utf-8")
+        activity = (QURAN / "mobile/android/app/src/main/java/ai/zehnyar/mobile/MainActivity.java").read_text(encoding="utf-8")
+
+        self.assertIn('id="sources-dialog"', html)
+        source_dialog = html.split('<dialog id="sources-dialog"', 1)[1].split('</dialog>', 1)[0]
+        self.assertEqual(source_dialog.count('<article><h3>'), 8)
+        self.assertIn('<div class="source-category-list">', source_dialog)
+        self.assertNotIn("source-catalog-panel", source_dialog)
+        self.assertEqual(
+            re.findall(r"<h3>(.*?)</h3>", source_dialog),
+            [
+                "متن قرآن",
+                "تفاسیر جامع",
+                "کتب علوم قرآنی",
+                "مقالات قرآنی",
+                "مقالات تفسیری",
+                "پژوهش‌های حدیثی",
+                "نشریاتِ قرآنی به عربی و انگلیسی",
+                "پژوهش‌های میان‌رشته‌ای قرآن و حدیث",
+            ],
+        )
+        self.assertIn('id="tafsir-source-directory" hidden', source_dialog)
+        source_urls = re.findall(r'<a href="(https://[^"]+)"', source_dialog)
+        self.assertTrue(source_urls)
+        self.assertTrue(all(urlsplit(url).scheme == "https" and urlsplit(url).hostname for url in source_urls))
+        self.assertEqual(source_dialog.count('target="_blank"'), len(source_urls))
+        self.assertEqual(source_dialog.count('rel="noopener noreferrer"'), len(source_urls))
+        self.assertIn('node.id === "sources-dialog"', mobile)
+        self.assertIn('citation.className = isSourceLink ? "citation-only-link source-link-pill" : "citation-only-link";', mobile)
+        self.assertIn("citation.title = message;", mobile)
+        self.assertIn("citation.textContent = anchor.textContent.trim() || message;", mobile)
+        self.assertIn("anchor.replaceWith(citation);", mobile)
+        self.assertIn(".source-category-list .source-link-pill", styles)
+        self.assertIn("border: 1px solid #c8e5e5", styles)
+        self.assertIn("background: #effafa", styles)
+        self.assertIn("Do not let links or", activity)
+        self.assertNotIn("Intent.ACTION_VIEW", activity)
+
     def test_release_version_is_newer_than_the_previously_built_apk(self):
         gradle = (QURAN / "mobile/android/app/build.gradle").read_text(encoding="utf-8")
-        self.assertIn("versionCode 31", gradle)
-        self.assertIn("versionName '1.21.5'", gradle)
+        self.assertIn("versionCode 32", gradle)
+        self.assertIn("versionName '1.21.6'", gradle)
 
     def test_android_manifest_requests_only_internet_and_does_not_back_up_app_data(self):
         import xml.etree.ElementTree as ET
