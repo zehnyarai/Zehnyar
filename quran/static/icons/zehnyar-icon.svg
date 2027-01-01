@@ -1,30 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
-  <title id="title">نشان قرآن پژوهه: کتاب گشوده و روشنایی پژوهش</title>
-  <defs>
-    <radialGradient id="background" cx="50%" cy="43%" r="76%">
-      <stop offset="0" stop-color="#0d5959"/>
-      <stop offset="1" stop-color="#032d37"/>
-    </radialGradient>
-    <linearGradient id="pages" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fff8df"/>
-      <stop offset="1" stop-color="#e8c980"/>
-    </linearGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#fff0b2"/>
-      <stop offset="1" stop-color="#c98d32"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" fill="url(#background)"/>
-  <g fill="none" stroke="#5eb9a6" stroke-width="5" opacity=".12">
-    <path d="M256 34 325 103h84v84l69 69-69 69v84h-84l-69 69-69-69h-84v-84l-69-69 69-69v-84h84z"/>
-    <path d="M256 75 309 128h66v66l53 62-53 54v66h-66l-53 54-53-54h-66v-66l-53-54 53-62v-66h66z"/>
-  </g>
-  <path d="M256 294c-20-54-53-82-112-113 43-18 79-48 112-106 33 58 69 88 112 106-59 31-92 59-112 113Z" fill="#084449" stroke="url(#gold)" stroke-width="10" stroke-linejoin="round"/>
-  <path d="M256 105c-25 49-57 74-94 91 42 22 73 51 94 94 21-43 52-72 94-94-37-17-69-42-94-91Z" fill="none" stroke="#25c8bc" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M256 347c-47-36-104-53-165-43l19 83c55-7 104 8 146 39 42-31 91-46 146-39l19-83c-61-10-118 7-165 43Z" fill="#0a7770" stroke="url(#gold)" stroke-width="8" stroke-linejoin="round"/>
-  <path d="M256 354c-42-31-91-45-145-37l13 57c49-3 93 10 132 39V354Z" fill="url(#pages)" stroke="#fff4d4" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M256 354c42-31 91-45 145-37l-13 57c-49-3-93 10-132 39V354Z" fill="url(#pages)" stroke="#fff4d4" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M256 355v80M126 333c40-2 82 9 130 39M386 333c-40-2-82 9-130 39" fill="none" stroke="#c99548" stroke-width="4" stroke-linecap="round"/>
-  <path d="m256 272 10 19 21 9-21 9-10 20-9-20-21-9 21-9z" fill="url(#gold)"/>
-  <circle cx="256" cy="300" r="5" fill="#fff9dc"/>
+  <title id="title">نشان قرآن پژوهه؛ پژوهش، تدبر، دانش</title>
+  <rect width="512" height="512" fill="#3b35b8"/>
+  <path d="M256 63 312 119h79v79l57 58-57 58v79h-79l-56 56-56-56h-79v-79l-57-58 57-58v-79h79z"
+        fill="none" stroke="#c9c6ff" stroke-width="9" stroke-linejoin="round"/>
+  <circle cx="245" cy="245" r="75" fill="none" stroke="#fff" stroke-width="14"/>
+  <path d="m299 299 44 44" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round"/>
+  <path d="M218 222c12-7 26-7 38 1 12-8 26-8 38-1v49c-13-5-26-5-38 4-12-9-25-9-38-4z"
+        fill="none" stroke="#ff9e89" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M256 223v52" fill="none" stroke="#ff9e89" stroke-width="8" stroke-linecap="round"/>
 </svg>
