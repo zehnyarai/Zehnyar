@@ -1,0 +1,2 @@
+# Preserve the upstream Quranic Arabic Corpus data exactly as licensed.
+quran/static/quranic-corpus-morphology-0.4.txt -text -diff

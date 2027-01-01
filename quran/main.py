@@ -520,6 +520,7 @@ class VerseProposalCreate(BaseModel):
     kind: Literal["notes", "messages", "principles", "research"]
     claim: str = Field(..., min_length=18, max_length=1600)
     witness: str = Field(..., min_length=1, max_length=600)
+    research_field: Literal["overview", "themes", "vocabulary", "reflections"] | None = None
     submission_id: str | None = Field(default=None, min_length=12, max_length=100, pattern=r"^[A-Za-z0-9_-]+$")
     retention_days: RetentionDays = 30
 
@@ -1200,7 +1201,7 @@ def health() -> dict[str, Any]:
         "topics": len(TOPICS),
         # Clients require this contract before sending proposals because it
         # includes consent gating, selected retention, and owner deletion.
-        "community_api_version": 2,
+        "community_api_version": 3,
     }
 
 
@@ -1294,7 +1295,8 @@ def _migrate_proposal_schema(connection: sqlite3.Connection) -> None:
         client_id TEXT,
         deletion_token TEXT,
         retention_days INTEGER NOT NULL DEFAULT 30 CHECK(retention_days IN (30,90,365)),
-        expires_at TEXT
+        expires_at TEXT,
+        research_field TEXT CHECK(research_field IS NULL OR research_field IN ('overview','themes','vocabulary','reflections'))
     )"""
     connection.execute(verse_sql)
     connection.execute("""CREATE TABLE IF NOT EXISTS topic_proposals (
@@ -1323,6 +1325,7 @@ def _migrate_proposal_schema(connection: sqlite3.Connection) -> None:
         "deletion_token": "TEXT",
         "retention_days": "INTEGER NOT NULL DEFAULT 30 CHECK(retention_days IN (30,90,365))",
         "expires_at": "TEXT",
+        "research_field": "TEXT CHECK(research_field IS NULL OR research_field IN ('overview','themes','vocabulary','reflections'))",
     })
     _add_missing_columns(connection, "topic_proposals", {
         "deletion_token": "TEXT",
@@ -1451,7 +1454,7 @@ def valid_proposal_evidence(verse_id: str, claim: str, witness: str) -> bool:
 def public_verse_proposals() -> dict[str, Any]:
     with proposal_connection() as connection:
         rows = connection.execute(
-            "SELECT id, verse_id, kind, claim, witness, status, submitted_at, updated_at, retention_days, expires_at "
+            "SELECT id, verse_id, kind, claim, witness, status, submitted_at, updated_at, retention_days, expires_at, research_field "
             "FROM verse_proposals WHERE status='approved' AND expires_at > CURRENT_TIMESTAMP ORDER BY updated_at DESC LIMIT 1000"
         ).fetchall()
     return {"proposals": [proposal_record(row) for row in rows]}
@@ -1468,9 +1471,9 @@ def submit_verse_proposal(proposal: VerseProposalCreate) -> dict[str, Any]:
     with proposal_connection() as connection:
         connection.execute(
             "INSERT OR IGNORE INTO verse_proposals "
-            "(id, client_id, deletion_token, verse_id, kind, claim, witness, retention_days, expires_at) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (proposal_id, submission_id, deletion_token, proposal.verse_id, proposal.kind, proposal.claim.strip(), proposal.witness.strip(), proposal.retention_days, expires_at),
+            "(id, client_id, deletion_token, verse_id, kind, claim, witness, retention_days, expires_at, research_field) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (proposal_id, submission_id, deletion_token, proposal.verse_id, proposal.kind, proposal.claim.strip(), proposal.witness.strip(), proposal.retention_days, expires_at, proposal.research_field),
         )
         row = connection.execute(
             "SELECT id, status, retention_days, expires_at, deletion_token FROM verse_proposals WHERE client_id=?", (submission_id,)
@@ -1497,7 +1500,7 @@ def admin_verse_proposals(authorization: str | None = Header(default=None)) -> d
     require_admin(authorization)
     with proposal_connection() as connection:
         rows = connection.execute(
-            "SELECT id, verse_id, kind, claim, witness, status, submitted_at, updated_at, retention_days, expires_at "
+            "SELECT id, verse_id, kind, claim, witness, status, submitted_at, updated_at, retention_days, expires_at, research_field "
             "FROM verse_proposals ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, submitted_at DESC LIMIT 1000"
         ).fetchall()
     return {"proposals": [proposal_record(row) for row in rows]}

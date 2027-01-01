@@ -20,7 +20,8 @@ from typing import Any
 QUOTE_KEY_MARKERS = ("quote", "excerpt", "quotation", "passage", "verbatim")
 CITATION_KEYS = {"cite", "citation", "source", "sourceid", "sourcetitle", "attribution"}
 SOURCE_LINK_METADATA_FIELDS = {
-    "id", "title", "author", "language", "tradition", "source", "sourceType", "sourceUrl", "version",
+    "id", "title", "author", "language", "tradition", "source", "sourceType", "sourceUrl",
+    "studyUrl", "verseUrlTemplate", "studyLinkLabel", "version",
 }
 RELEASE_TAFSIR_SOURCE_IDS = {
     "ar_qe_arabic_moyassar", "ar_tabari_qurancom", "ar_qurtubi_qurancom", "fa_mizan_furqan",
@@ -80,6 +81,8 @@ RELEASE_JSON_ALLOWLIST = {
 RELEASE_STATIC_ALLOWLIST = {
     "app.js",
     "community-report.js",
+    "quran-root-search.js",
+    "quranic-corpus-morphology-0.4.txt",
     "index.html",
     "manifest.webmanifest",
     "mobile-release.js",
@@ -296,9 +299,10 @@ def _safe_source_registry(
     for source_id, source in sources.items():
         item = {key: source[key] for key in SOURCE_LINK_METADATA_FIELDS if key in source}
         item["id"] = source_id
-        source_url = item.get("sourceUrl")
-        if source_url is not None and (not isinstance(source_url, str) or not source_url.startswith("https://")):
-            raise ValueError(f"Unsafe source link in tafsir registry: {source_id}")
+        for link_key in ("sourceUrl", "studyUrl", "verseUrlTemplate"):
+            link = item.get(link_key)
+            if link is not None and (not isinstance(link, str) or not link.startswith("https://")):
+                raise ValueError(f"Unsafe {link_key} in tafsir registry: {source_id}")
         item["preload"] = False
         item["localAvailable"] = False
         item["releaseTextStatus"] = "publisher-choice-link-only"
@@ -365,21 +369,266 @@ def _safe_verse_dossiers(source_dir: Path) -> dict[str, Any]:
 
 
 def _safe_surah_dossiers(source_dir: Path) -> dict[str, Any]:
+    """Publish Quran-derived indexes and study links, but no copied tafsir prose."""
     original = json.loads((source_dir / "surah-dossiers.json").read_text(encoding="utf-8"))
+    corpus = json.loads((source_dir / "offline-corpus.json").read_text(encoding="utf-8"))
+    verses_by_surah: dict[int, dict[int, str]] = {}
+    verse_tokens: dict[str, set[str]] = {}
+    corpus_frequency: dict[str, int] = {}
+    diacritics = re.compile(r"[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u08d4-\u08ff]")
+    letter_map = str.maketrans({"ٱ": "ا", "أ": "ا", "إ": "ا", "آ": "ا", "ى": "ی", "ي": "ی", "ئ": "ی", "ؤ": "و", "ة": "ه", "ك": "ک", "ـ": " ", "‌": " "})
+
+    def normalized_tokens(value: Any) -> list[str]:
+        text = diacritics.sub("", str(value or "")).translate(letter_map).lower()
+        text = re.sub(r"[^\w\s\u0600-\u06ff]", " ", text)
+        return [token for token in text.split() if token]
+
+    for row in corpus.get("verses", []):
+        if not isinstance(row, list) or len(row) < 3:
+            continue
+        surah_number, ayah_number, arabic = int(row[0]), int(row[1]), str(row[2])
+        verses_by_surah.setdefault(surah_number, {})[ayah_number] = arabic
+        key = f"{surah_number}:{ayah_number}"
+        tokens = set(normalized_tokens(arabic))
+        verse_tokens[key] = tokens
+        for token in normalized_tokens(arabic):
+            corpus_frequency[token] = corpus_frequency.get(token, 0) + 1
+
     surahs = {}
-    for surah_id, record in (original.get("surahs") or {}).items():
-        surahs[str(surah_id)] = {
-            "name": record.get("name", ""),
-            "revelation": record.get("revelation", ""),
-            "verseCount": record.get("verseCount", 0),
-            "overview": [],
-            "themes": [],
-            "vocabulary": [],
-            "reflections": [],
+
+    def parsed_reference(value: Any, surah_number: int, verse_count: int) -> tuple[int, int] | None:
+        match = re.fullmatch(r"(\d+):(\d+)(?:-(\d+))?", str(value or ""))
+        if not match:
+            return None
+        reference_surah, start, end = match.groups()
+        start_number = int(start)
+        end_number = int(end or start)
+        if int(reference_surah) != surah_number or start_number < 1 or end_number < start_number or end_number > verse_count:
+            return None
+        return start_number, end_number
+
+    def safe_source_id(value: Any) -> str | None:
+        source_id = str(value or "")
+        return source_id if source_id in RELEASE_TAFSIR_SOURCE_IDS else None
+
+    def exact_quran_word(surface: Any, reference: Any, surah_number: int, verse_count: int) -> tuple[str, str] | None:
+        display = str(surface or "").strip()
+        span = parsed_reference(reference, surah_number, verse_count)
+        if not display or not re.search(r"[\u0600-\u06ff]", display) or not span:
+            return None
+        normalized = normalized_tokens(display)
+        if len(normalized) != 1:
+            return None
+        ayah = span[0]
+        if normalized[0] not in verse_tokens.get(f"{surah_number}:{ayah}", set()):
+            return None
+        return display, normalized[0]
+
+    for raw_surah_id, raw_record in (original.get("surahs") or {}).items():
+        if not isinstance(raw_record, dict) or not re.fullmatch(r"\d{1,3}", str(raw_surah_id)):
+            continue
+        surah_number = int(raw_surah_id)
+        try:
+            verse_count = int(raw_record.get("verseCount", 0))
+        except (TypeError, ValueError):
+            verse_count = 0
+        if surah_number < 1 or surah_number > 114 or verse_count < 1:
+            continue
+
+        lexical_themes = []
+        for theme in raw_record.get("themes", []) if isinstance(raw_record.get("themes"), list) else []:
+            if not isinstance(theme, dict) or theme.get("kind") != "lexical-witness":
+                continue
+            references = [
+                str(reference) for reference in (theme.get("references") or [])
+                if parsed_reference(reference, surah_number, verse_count)
+            ]
+            witnesses = []
+            for witness in theme.get("witnesses", []) if isinstance(theme.get("witnesses"), list) else []:
+                if any(exact_quran_word(witness, reference, surah_number, verse_count) for reference in references):
+                    witnesses.append(str(witness).strip())
+            witnesses = list(dict.fromkeys(witnesses))
+            title = str(theme.get("title") or "").strip()
+            if not references or not witnesses or not title:
+                continue
+            try:
+                count = max(0, int(theme.get("count", len(references)) or len(references)))
+            except (TypeError, ValueError):
+                count = len(references)
+            lexical_themes.append({
+                "kind": "lexical-witness",
+                "title": title,
+                "count": count,
+                "witnesses": witnesses,
+                "references": references,
+            })
+
+        vocabulary = []
+        raw_vocabulary = raw_record.get("vocabulary", [])
+        for item in raw_vocabulary if isinstance(raw_vocabulary, list) else []:
+            if not isinstance(item, dict):
+                continue
+            item_reference = str(item.get("reference") or "")
+            item_span = parsed_reference(item_reference, surah_number, verse_count)
+            words = []
+            for word in item.get("words", []) if isinstance(item.get("words"), list) else []:
+                if not isinstance(word, dict):
+                    continue
+                reference = str(word.get("reference") or "")
+                verified_word = exact_quran_word(word.get("surface"), reference, surah_number, verse_count)
+                if not verified_word:
+                    continue
+                surface, normalized = verified_word
+                span = parsed_reference(reference, surah_number, verse_count)
+                if item_span and span and not (item_span[0] <= span[0] <= item_span[1]):
+                    continue
+                words.append({
+                    "surface": surface,
+                    "reference": reference,
+                    "frequency": corpus_frequency.get(normalized, 1),
+                })
+            if words:
+                vocabulary_item = {
+                    "kind": "quran-word-index",
+                    "reference": item_reference if item_span else words[0]["reference"],
+                    "words": words,
+                }
+                source_id = safe_source_id(item.get("sourceId"))
+                if source_id:
+                    vocabulary_item["sourceId"] = source_id
+                vocabulary.append(vocabulary_item)
+
+        raw_ranges = []
+        for point in raw_record.get("overview", []) if isinstance(raw_record.get("overview"), list) else []:
+            if not isinstance(point, dict):
+                continue
+            reference = str(point.get("reference") or "")
+            span = parsed_reference(reference, surah_number, verse_count)
+            if span:
+                raw_ranges.append((reference, span[0], span[1], safe_source_id(point.get("sourceId"))))
+        raw_ranges.sort(key=lambda item: (item[1], item[2]))
+        cursor = 1
+        ranges_are_complete = bool(raw_ranges)
+        for _, start, end, _ in raw_ranges:
+            if start != cursor:
+                ranges_are_complete = False
+                break
+            cursor = end + 1
+        ranges_are_complete = ranges_are_complete and cursor == verse_count + 1
+        if not ranges_are_complete:
+            fallback_reference = f"{surah_number}:1-{verse_count}" if verse_count > 1 else f"{surah_number}:1"
+            raw_ranges = [(fallback_reference, 1, verse_count, None)]
+
+        # Some upstream mappings expose a single broad range for an entire
+        # chapter. Add balanced text-reading stations, anchored where possible
+        # at attested lexical witnesses; do not label the subdivisions as
+        # tafsir section boundaries.
+        if verse_count >= 3 and len(raw_ranges) < 3:
+            original_ranges = list(raw_ranges)
+            segments = [(start, end, source_id) for _, start, end, source_id in original_ranges]
+            anchors = set()
+            for theme in lexical_themes:
+                for theme_reference in theme["references"]:
+                    if span := parsed_reference(theme_reference, surah_number, verse_count):
+                        anchors.add(span[0])
+            for item in vocabulary:
+                for word in item["words"]:
+                    if span := parsed_reference(word["reference"], surah_number, verse_count):
+                        anchors.add(span[0])
+            while len(segments) < 3:
+                candidates = [(end - start + 1, start, end, source_id) for start, end, source_id in segments if end - start >= 1]
+                if not candidates:
+                    break
+                _, start, end, source_id = max(candidates)
+                target = (start + end + 1) / 2
+                legal_starts = [position for position in anchors if start < position <= end]
+                split_at = min(legal_starts, key=lambda position: (abs(position - target), position)) if legal_starts else max(start + 1, min(end, int(target)))
+                segments.remove((start, end, source_id))
+                segments.extend(((start, split_at - 1, source_id), (split_at, end, source_id)))
+                segments.sort(key=lambda part: part[0])
+            raw_ranges = []
+            for start, end, source_id in segments:
+                unchanged_source_range = next((
+                    candidate_source for _, candidate_start, candidate_end, candidate_source in original_ranges
+                    if candidate_start == start and candidate_end == end
+                ), None)
+                reference = f"{surah_number}:{start}-{end}" if end > start else f"{surah_number}:{start}"
+                raw_ranges.append((reference, start, end, unchanged_source_range or None))
+
+        overview = []
+        for reference, start, end, source_id in raw_ranges:
+            range_witnesses = []
+            for theme in lexical_themes:
+                for theme_reference in theme["references"]:
+                    theme_span = parsed_reference(theme_reference, surah_number, verse_count)
+                    if not theme_span or not (start <= theme_span[0] <= end):
+                        continue
+                    range_witnesses.extend(theme["witnesses"])
+            if not range_witnesses:
+                range_witnesses = [
+                    word["surface"]
+                    for item in vocabulary
+                    for word in item["words"]
+                    if (span := parsed_reference(word["reference"], surah_number, verse_count))
+                    and start <= span[0] <= end
+                ]
+            headings = list(dict.fromkeys(range_witnesses))[:12]
+            if not headings:
+                headings = ["آیاتِ این بازه را در متنِ قرآن بخوانید"]
+            overview_item = {
+                "kind": "quran-text-range",
+                "reference": reference,
+                "title": f"نقشهٔ آیاتِ {start} تا {end}",
+                "headings": headings,
+            }
+            if source_id:
+                overview_item["sourceId"] = source_id
+            overview.append(overview_item)
+
+        if not lexical_themes and vocabulary:
+            lexical_themes = [{
+                "kind": "quran-word-index",
+                "title": "واژه‌های قرآنیِ این سوره",
+                "count": sum(len(item["words"]) for item in vocabulary),
+                "witnesses": list(dict.fromkeys(word["surface"] for item in vocabulary for word in item["words"])),
+                "references": list(dict.fromkeys(word["reference"] for item in vocabulary for word in item["words"])),
+            }]
+
+        reflections = []
+        raw_reflections = raw_record.get("reflections", [])
+        for item in raw_reflections if isinstance(raw_reflections, list) else []:
+            if not isinstance(item, dict):
+                continue
+            reference = str(item.get("reference") or "")
+            source_id = safe_source_id(item.get("sourceId"))
+            if source_id and parsed_reference(reference, surah_number, verse_count):
+                reflections.append({
+                    "kind": "source-link",
+                    "reference": reference,
+                    "sourceId": source_id,
+                })
+        if not reflections:
+            first_source = next((item.get("sourceId") for item in overview if item.get("sourceId")), None)
+            if first_source:
+                reflections.append({"kind": "source-link", "reference": overview[0]["reference"], "sourceId": first_source})
+
+        surahs[str(surah_number)] = {
+            "name": str(raw_record.get("name", "")),
+            "revelation": str(raw_record.get("revelation", "")),
+            "verseCount": verse_count,
+            "publicationMode": "quran-text-and-links-only",
+            "overview": overview,
+            "themes": lexical_themes,
+            "vocabulary": vocabulary,
+            "reflections": reflections,
         }
+
     return {
         "version": original.get("version", 1),
-        "notice": "دادهٔ تحریریِ منبع‌محور و متنِ تفسیر بنا به سیاستِ انتشار در این بسته گنجانده نشده است.",
+        "notice": (
+            "نمایهٔ سوره در بستهٔ انتشار، بازه‌های آیات و شاهدهای واژگانیِ برگرفته از متنِ قرآن را نگه می‌دارد؛ "
+            "متن، عنوان‌های نقل‌شده یا گزیده‌های تفسیر را بازنشر نمی‌کند. برای مطالعهٔ شرح و اقوال، پیوندِ منبعِ بیرونی را باز کنید."
+        ),
         "surahs": surahs,
     }
 

@@ -409,10 +409,16 @@ class CuratedAnnotationTests(unittest.TestCase):
         self.assertIn("آیه به‌تنهایی نظریهٔ سیاسیِ عام نمی‌سازد", data["2:246"]["principles"][1]["text"])
         self.assertNotIn("در تحلیلِ اقتصاد", data["2:276"]["principles"][3]["text"])
 
-    def test_user_suggestions_remain_under_verse_notes_messages_and_principles(self):
+    def test_user_suggestions_remain_under_verse_and_surah_research_fields(self):
         app = (ROOT / "static/app.js").read_text(encoding="utf-8")
         for kind in ("notes", "messages", "principles"):
             self.assertIn(f'${{proposalForm(verse, "{kind}")}}', app)
+        self.assertIn('surahFieldProposalForm(surah, "overview"', app)
+        self.assertIn('surahFieldProposalForm(surah, "themes"', app)
+        self.assertIn('surahFieldProposalForm(surah, "vocabulary"', app)
+        self.assertIn('surahFieldProposalForm(surah, "reflections"', app)
+        self.assertIn("data-proposal-field", app)
+        self.assertIn("research_field: proposal.researchField || null", app)
         self.assertIn("پیشنهادِ پژوهشگر", app)
         html = (ROOT / "static/index.html").read_text(encoding="utf-8")
         self.assertIn('id="admin-dialog"', html)
@@ -479,6 +485,35 @@ class CuratedAnnotationTests(unittest.TestCase):
             self.assertIn(f'id="{field_id}"', html)
         self.assertNotIn('id="topic-query"', html)
         self.assertNotIn('id="synonym-query"', html)
+
+    def test_root_search_field_uses_the_morphology_index(self):
+        html = (ROOT / "static/index.html").read_text(encoding="utf-8")
+        app = (ROOT / "static/app.js").read_text(encoding="utf-8")
+        worker = (ROOT / "static/sw.js").read_text(encoding="utf-8")
+        search = app.split("function searchResearchFields()", 1)[1].split("function runStarter(", 1)[0]
+
+        self.assertIn('id="root-query"', html)
+        self.assertIn('splitTerms(values.root, "هم‌ریشه / صورت", "exact", "ریشه یا صورتِ عربیِ واردشده", "arabic", true, "root")', search)
+        self.assertIn('...(matchMode ? { matchMode } : {})', search)
+        self.assertIn('term.matchMode === "root"', app)
+        self.assertIn("window.QuranRootSearch.matchesRoot(record, term.value, state.rootIndex, normalize)", app)
+        self.assertIn('src="static/quran-root-search.js" defer', html)
+        self.assertIn("/static/quranic-corpus-morphology-0.4.txt", worker)
+
+    def test_source_directory_uses_curated_study_destinations(self):
+        app = (ROOT / "static/app.js").read_text(encoding="utf-8")
+        html = (ROOT / "static/index.html").read_text(encoding="utf-8")
+        catalog = json.loads((ROOT / "static/tafsir-catalog.json").read_text(encoding="utf-8"))
+        selected = next(item for item in catalog["collections"] if item["id"] == "ten-major-tafsirs")
+
+        self.assertEqual(len(selected["items"]), 10)
+        self.assertTrue(all(item.get("libraryUrl") or item.get("verseUrlTemplate") for item in selected["items"]))
+        self.assertIn('id="tafsir-source-directory"', html)
+        self.assertIn("function tafsirStudySources()", app)
+        self.assertIn('collection.id === "ten-major-tafsirs"', app)
+        self.assertIn("source.libraryUrl", app)
+        self.assertIn("const sources = tafsirStudySources();", app)
+        self.assertIn("renderTafsirSourceDirectory();", app)
 
     def test_ui_and_service_worker_load_curated_studies(self):
         app = (ROOT / "static/app.js").read_text(encoding="utf-8")

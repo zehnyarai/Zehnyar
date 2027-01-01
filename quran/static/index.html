@@ -52,6 +52,7 @@
             <p id="search-status" class="search-status" role="status" aria-live="polite"></p>
             <nav class="simple-library-links" aria-label="کتابخانه‌ها و مسیرهای دیگر پژوهش">
               <span class="shortcut-label">مسیرهای پژوهش</span>
+              <button id="open-research-library" class="research-bank-shortcut" type="button"><b>کتابخانهٔ پژوهش</b><small>سوره‌ها، موضوعات، داستان‌ها و منابع</small></button>
               <button id="open-research-bank" class="research-bank-shortcut" type="button"><b>بانک موضوعات پژوهشی</b><small id="research-bank-shortcut-count">موضوعات فارسی، عربی و انگلیسی</small></button>
               <button id="open-topic-library" type="button">نقشهٔ موضوعات واژگانی</button>
               <button id="open-network" type="button">هم‌نشینی واژه‌ها</button>
@@ -84,7 +85,7 @@
       </section>
 
       <section id="library-screen" class="screen library-screen" hidden aria-labelledby="library-title">
-        <div class="screen-topbar"><button class="back-button" data-go="search" type="button">← بازگشت به جست‌وجو</button><span class="corpus-badge">کتابخانهٔ پژوهش</span></div>
+        <div class="screen-topbar"><button class="back-button" data-go="search" type="button">← بازگشت به جست‌وجو</button><button id="library-index-back" class="back-button" type="button" hidden>← کتابخانهٔ پژوهش</button><span class="corpus-badge">کتابخانهٔ پژوهش</span></div>
         <div class="results-heading"><p class="eyebrow">نقشهٔ مطالعه</p><h2 id="library-title">—</h2><p id="library-description"></p></div>
         <div id="library-list" class="library-list" aria-live="polite"></div>
       </section>
@@ -163,9 +164,9 @@
         <article class="detail-verse"><p id="surah-reference" class="detail-reference">—</p><h2 id="surah-title">—</h2><p id="surah-description" class="detail-persian"></p></article>
         <div class="study-tabs surah-tabs" role="tablist" aria-label="بخش‌های پروندهٔ سوره">
           <button class="active" id="surah-tab-overview" data-surah-tab="overview" type="button" role="tab" aria-selected="true" aria-controls="surah-panels">نمای کلی سوره</button>
-          <button id="surah-tab-themes" data-surah-tab="themes" type="button" role="tab" aria-selected="false" aria-controls="surah-panels">موضوعات محوری و کلیدی</button>
+          <button id="surah-tab-themes" data-surah-tab="themes" type="button" role="tab" aria-selected="false" aria-controls="surah-panels">موضوعات و کلیدواژه‌ها</button>
           <button id="surah-tab-vocabulary" data-surah-tab="vocabulary" type="button" role="tab" aria-selected="false" aria-controls="surah-panels">مفردات و لغات دشوار</button>
-          <button id="surah-tab-reflections" data-surah-tab="reflections" type="button" role="tab" aria-selected="false" aria-controls="surah-panels">اقوال مهم و تأمل‌برانگیز</button>
+          <button id="surah-tab-reflections" data-surah-tab="reflections" type="button" role="tab" aria-selected="false" aria-controls="surah-panels">خوانش و پرسش‌های تأملی</button>
         </div>
         <div id="surah-panels" class="detail-panels" role="tabpanel" aria-labelledby="surah-tab-overview"></div>
       </section>
@@ -239,7 +240,7 @@
       <ul class="privacy-policy-list">
         <li>نسخهٔ نصب‌شده فقط مجوز اینترنت دارد و پشتیبان‌گیریِ سیستمیِ Android از داده‌های برنامه خاموش است؛ برنامه به مکان، دوربین، میکروفون، مخاطبان، پیامک یا فهرست برنامه‌های دستگاه دسترسی نمی‌خواهد.</li>
         <li>تا وقتی گزینهٔ زیر را روشن نکنید، برنامه درخواستِ دریافت/ارسالِ پیشنهادهای جامعه یا بررسیِ نسخهٔ خدمت را نمی‌فرستد و واژه‌های جست‌وجو به سرور فرستاده نمی‌شوند. حذفِ زودهنگامِ پیشنهادی که قبلاً آنلاین فرستاده‌اید، استثناست و فقط با زدنِ دکمهٔ حذف درخواست می‌شود.</li>
-        <li>با روشن‌کردن گزینه، پیش از نخستین درخواستِ مشارکتی در هر بارِ بازشدنِ برنامه، یک درخواستِ سبک برای سنجشِ سازگاریِ خدمت فرستاده می‌شود؛ اگر خدمت از نگهداری و حذفِ انتخابی پشتیبانی نکند، متنِ پیشنهاد ارسال نمی‌شود. پس از تأییدِ سازگاری، برنامه برای دریافت پیشنهادهای تأییدشده و ارسالِ پیشنهادهای انتخاب‌شده به خدمتِ مشارکت وصل می‌شود. در APK، این خدمت از دامنهٔ zehnyar-research-api.onrender.com روی Render استفاده می‌کند؛ نسخهٔ وب بسته به میزبان، API هم‌مبدأ یا همین سرویس را به‌کار می‌برد. زمانِ ثبت، شناسهٔ آیه (در پیشنهاد آیه)، نوع پیشنهاد، متن و شاهد، وضعیتِ بازبینی، مدت نگهداری و شناسهٔ تصادفیِ همان درخواست ذخیره می‌شوند. نام، ایمیل و شمارهٔ تلفن در فرم‌های عمومی درخواست نمی‌شوند.</li>
+        <li>با روشن‌کردن گزینه، پیش از نخستین درخواستِ مشارکتی در هر بارِ بازشدنِ برنامه، یک درخواستِ سبک برای سنجشِ سازگاریِ خدمت فرستاده می‌شود؛ اگر خدمت از نگهداری و حذفِ انتخابی پشتیبانی نکند، متنِ پیشنهاد ارسال نمی‌شود. پس از تأییدِ سازگاری، برنامه برای دریافت پیشنهادهای تأییدشده و ارسالِ پیشنهادهای انتخاب‌شده به خدمتِ مشارکت وصل می‌شود. در APK، این خدمت از دامنهٔ zehnyar-research-api.onrender.com روی Render استفاده می‌کند؛ نسخهٔ وب بسته به میزبان، API هم‌مبدأ یا همین سرویس را به‌کار می‌برد. زمانِ ثبت، شناسهٔ آیه (در پیشنهاد آیه)، شناسهٔ فیلدِ پروندهٔ سوره (در صورتِ ارسال پیشنهاد به یک فیلد)، نوع پیشنهاد، متن و شاهد، وضعیتِ بازبینی، مدت نگهداری و شناسهٔ تصادفیِ همان درخواست ذخیره می‌شوند. نام، ایمیل و شمارهٔ تلفن در فرم‌های عمومی درخواست نمی‌شوند.</li>
         <li>پیشنهادِ آنلاین در پایگاهِ خدمتِ مشارکت تا مدتِ انتخابیِ ۳۰، ۹۰ یا ۳۶۵ روز از زمانِ دریافت نگهداری می‌شود؛ این مهلت برای پیشنهادِ در انتظار و تأییدشده یکسان است. پیشنهادِ تأییدشده فقط تا پایان مهلت در فهرست عمومی می‌ماند. رکوردِ منقضی‌شده از نمایش عمومی کنار می‌رود و پاک‌سازیِ پایگاه حداکثر در چرخهٔ ساعتی اجرا می‌شود. با دکمهٔ «حذف»، می‌توانید زودتر رکورد را از پایگاهِ فعال و این دستگاه پاک کنید؛ حذفِ امنِ فیزیکی از رسانه یا نسخه‌های احتمالیِ زیرساخت تضمین نمی‌شود.</li>
         <li class="host-log-retention">مهلتِ پیشنهادها از لاگ‌های فنیِ میزبان (مانند IP و زمان اتصال) جداست. پیکربندی Render ثبتِ access log برنامه را خاموش می‌کند، اما زیرساختِ Render یا GitHub Pages ممکن است فرادادهٔ اتصال را ثبت کند. بیانیهٔ عمومیِ <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">حریم خصوصی GitHub</a> نگهداری را وابسته به هدف و الزام‌های قانونی می‌داند و برای لاگ‌های GitHub Pages سقف ثابتِ ۱۲ماهه مشخص نمی‌کند. نگهداریِ واقعی و تنظیماتِ این میزبان‌ها هنوز تأیید نشده‌اند. سقفِ موردنظرِ ناشر برای لاگ‌های فنی حداکثر ۱۲ ماه است؛ تا تأییدِ تنظیمات، این سقف تضمین‌شده نیست.</li>
         <li>پیشنهادها را خودِ کاربر می‌نویسد؛ ممکن است محتوای حساس یا باورهای شخصی را آشکار کنند و پس از تأیید مدیر عمومی شوند. اطلاعات شناسایی یا خصوصی را در متن ننویسید. خاموش‌کردن گزینه، درخواست‌های بعدی و صفِ ارسال‌نشدهٔ بدون رضایت را متوقف می‌کند، اما درخواستِ درحال‌ارسال یا دادهٔ قبلاً رسیده به سرور را حذف نمی‌کند؛ برای حذفِ دادهٔ رسیده از دکمهٔ حذفِ همان پیشنهاد استفاده کنید.</li>
@@ -275,6 +276,11 @@
       <p class="eyebrow">منابع و حدود استفاده</p>
       <h2 id="sources-title">منابع پژوهش قرآنی</h2>
       <p class="reading-notice">منابع در این بخش از هم تفکیک شده‌اند. در بررسیِ آیه، فقط از منبعی که متن، انتساب و پیوندِ روشن دارد بهره بگیرید؛ نامِ یک رده به‌تنهایی به معنای استناد به همهٔ آثار آن نیست.</p>
+      <section class="source-directory-section" aria-labelledby="source-directory-title">
+        <h3 id="source-directory-title">فهرست آثار و مقصدِ مطالعه</h3>
+        <p>برای هر اثر، پیوندِ مستقیمِ مطالعه یا صفحهٔ کتابخانه درج می‌شود. مقصدهای آرشیوی/داده‌ای جای پیوندِ مطالعه را نمی‌گیرند.</p>
+        <div id="tafsir-source-directory" class="source-directory-grid" aria-live="polite"></div>
+      </section>
       <div class="source-category-list">
         <article><h3>متن قرآن</h3><p>متن عربیِ عثمانی و ترجمهٔ فارسیِ محمدمهدی فولادوند (fa.fooladvand) در پروندهٔ هر آیه نمایش داده می‌شود؛ انتساب و مشخصات منبع در پروندهٔ منابع آمده است. <a href="https://quran.inoor.ir/" target="_blank" rel="noopener noreferrer">ورود به پایگاه جامع قرآنی ↗</a> <a href="https://quran.com/" target="_blank" rel="noopener noreferrer">مطالعه در Quran.com ↗</a></p></article>
         <article><h3>تفاسیر جامع</h3><p>در بستهٔ انتشار فقط کاتالوگ و پیوندهای مطالعه به منابعِ بیرونی نمایش داده می‌شود؛ متن و گزیدهٔ هیچ تفسیر، مستقل از وضعیتِ مجوز، در برنامه کپی نمی‌شود. این تصمیمِ محصول است و برای گنجاندنِ متنِ تفسیر مجوزگیری برنامه‌ریزی نشده است. برای مطالعهٔ متن، کتابخانه‌های منبع را دنبال کنید. <a href="https://quran.inoor.ir/" target="_blank" rel="noopener noreferrer">پایگاه جامع قرآنی نور ↗</a> <a href="https://noorlib.ir/" target="_blank" rel="noopener noreferrer">کتابخانهٔ دیجیتال نور ↗</a></p></article>
@@ -340,6 +346,7 @@
       <div class="empty-state"><b>شاهدی در این لایه پیدا نشد.</b><span>عبارت عربی دیگری را امتحان کنید یا فیلتر «همه» را بازگردانید.</span></div>
     </template>
     <script src="static/community-report.js" defer></script>
+    <script src="static/quran-root-search.js" defer></script>
     <script src="static/app.js" defer></script>
     <script src="static/mobile-release.js" defer></script>
   </body>

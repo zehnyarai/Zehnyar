@@ -64,7 +64,7 @@ class MyketReleaseWorkflowTests(unittest.TestCase):
         self.assertIn("بارگذاری نمی‌کند", guide)
         self.assertIn("حقوق محتوا", guide)
         self.assertIn("https://zehnyar-research-api.onrender.com/static/privacy.html", guide)
-        self.assertIn("community_api_version: 2", guide)
+        self.assertIn("community_api_version: 3", guide)
 
     def test_release_workflow_runs_the_full_suite_and_checks_offline_policy_assets(self):
         workflow = (ROOT / ".github/workflows/quran-pajoohe-release.yml").read_text(encoding="utf-8")

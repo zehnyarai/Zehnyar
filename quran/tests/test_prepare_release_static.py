@@ -1,3 +1,4 @@
+import hashlib
 import json
 import tempfile
 import unittest
@@ -22,6 +23,7 @@ class PrepareReleaseStaticTests(unittest.TestCase):
             path.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
 
         (self.source / "index.html").write_text("<!doctype html>", encoding="utf-8")
+        write_json("offline-corpus.json", {"verses": [[1, 1, "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"]]})
         write_json("tafsir-sources.json", {
             "version": 1,
             "sources": [
@@ -166,6 +168,10 @@ class PrepareReleaseStaticTests(unittest.TestCase):
         self.assertTrue((release / "licenses/CC-BY-SA-4.0.txt").is_file())
         self.assertTrue((release / "privacy.html").is_file())
         self.assertTrue((release / "community-report.js").is_file())
+        self.assertTrue((release / "quran-root-search.js").is_file())
+        morphology_path = release / "quranic-corpus-morphology-0.4.txt"
+        self.assertTrue(morphology_path.is_file())
+        self.assertEqual(hashlib.sha256(morphology_path.read_bytes()).hexdigest(), "a1d12923815341face765083805d2148ed2d9f5cc3f7d6665219d887675d8c46")
         self.assertIn("حریم خصوصی قرآن پژوهه", (release / "privacy.html").read_text(encoding="utf-8"))
         corpus = json.loads((release / "offline-corpus.json").read_text(encoding="utf-8"))
         self.assertEqual(len(corpus["verses"]), 6236)
@@ -173,6 +179,19 @@ class PrepareReleaseStaticTests(unittest.TestCase):
 
         self.assertFalse((release / "tafsir").exists())
         release_sources = json.loads((release / "tafsir-sources.json").read_text(encoding="utf-8"))
+        release_sources_by_id = {source["id"]: source for source in release_sources["sources"]}
+        self.assertEqual(
+            release_sources_by_id["ar_tabari_qurancom"]["verseUrlTemplate"],
+            "https://quran.com/{surah}:{ayah}/tafsirs/ar-tafsir-al-tabari",
+        )
+        self.assertEqual(
+            release_sources_by_id["ar_qurtubi_qurancom"]["verseUrlTemplate"],
+            "https://quran.com/{surah}:{ayah}/tafsirs/ar-tafseer-al-qurtubi",
+        )
+        self.assertEqual(
+            release_sources_by_id["fa_mizan_furqan"]["studyUrl"],
+            "https://lib.eshia.ir/50081/1/5",
+        )
         for source in release_sources["sources"]:
             self.assertNotIn("file", source)
             self.assertNotIn("licenseStatus", source)
@@ -181,11 +200,19 @@ class PrepareReleaseStaticTests(unittest.TestCase):
             self.assertEqual(source["releaseTextStatus"], "publisher-choice-link-only")
         release_catalog = json.loads((release / "tafsir-catalog.json").read_text(encoding="utf-8"))
         self.assertEqual([item["id"] for item in release_catalog["collections"]], ["ten-major-tafsirs"])
-        surah_dossiers = json.loads((release / "surah-dossiers.json").read_text(encoding="utf-8"))["surahs"]
+        study_items = release_catalog["collections"][0]["items"]
+        self.assertEqual(len(study_items), 10)
+        self.assertTrue(all(item.get("libraryUrl") or item.get("verseUrlTemplate") for item in study_items))
+        surah_dossier_payload = json.loads((release / "surah-dossiers.json").read_text(encoding="utf-8"))
+        surah_dossiers = surah_dossier_payload["surahs"]
         self.assertEqual(len(surah_dossiers), 114)
-        self.assertTrue(all(not dossier[field] for dossier in surah_dossiers.values() for field in (
-            "overview", "themes", "vocabulary", "reflections"
-        )))
+        self.assertTrue(all(dossier["overview"] for dossier in surah_dossiers.values()))
+        self.assertTrue(all(dossier["publicationMode"] == "quran-text-and-links-only" for dossier in surah_dossiers.values()))
+        self.assertTrue(all(dossier["themes"] and dossier["vocabulary"] and dossier["reflections"] for dossier in surah_dossiers.values()))
+        serialized_surah_dossiers = json.dumps(surah_dossier_payload, ensure_ascii=False)
+        self.assertNotIn("uncleared", serialized_surah_dossiers)
+        self.assertNotIn("excerpt", serialized_surah_dossiers)
+        self.assertNotIn("quote", serialized_surah_dossiers)
         sources, markers = _load_registry(repository_static)
         for shard_path in (release / "verse-study").glob("*.json"):
             shard = json.loads(shard_path.read_text(encoding="utf-8"))

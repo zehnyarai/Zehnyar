@@ -88,14 +88,17 @@ class ProposalModerationTests(unittest.TestCase):
             verse_id="1:1", kind="research",
             claim="پژوهش واژه الرحمن در این آیه و نسبت آن با رحمت",
             witness="الرَّحْمَٰنِ",
+            research_field="overview",
         ))
         self.assertEqual(created["status"], "pending")
         with main.proposal_connection() as connection:
             schema = connection.execute("SELECT sql FROM sqlite_master WHERE name='verse_proposals'").fetchone()["sql"]
-            rows = connection.execute("SELECT id, kind, deletion_token FROM verse_proposals ORDER BY id").fetchall()
+            rows = connection.execute("SELECT id, kind, deletion_token, research_field FROM verse_proposals ORDER BY id").fetchall()
         self.assertIn("research", schema)
+        self.assertIn("research_field", schema)
         self.assertCountEqual([(row["id"], row["kind"]) for row in rows], [("legacy-1", "notes"), (created["id"], "research")])
         self.assertTrue(all(row["deletion_token"] and len(row["deletion_token"]) >= 40 for row in rows))
+        self.assertEqual(next(row["research_field"] for row in rows if row["id"] == created["id"]), "overview")
 
     def test_submission_retention_is_returned_idempotently_and_owner_can_delete_early(self):
         request = main.VerseProposalCreate(

@@ -15,13 +15,14 @@ const VERSE_DOSSIER_URL = "static/verse-dossiers.json";
 const STANDARD3_DOSSIER_URL = "static/verse-dossier-extended-fields.json";
 const STANDARD3_DOSSIER_URL_2 = "static/verse-dossier-extended-fields-2.json";
 const SURAH_DOSSIERS_URL = "static/surah-dossiers.json";
+const QURANIC_MORPHOLOGY_URL = "static/quranic-corpus-morphology-0.4.txt";
 const NOTEBOOK_KEY = "zehnyar-verse-notebook-v2";
 const FIELD_NOTES_KEY = "quran-pazhuheh-field-notes-v1";
 const VERSE_PROPOSALS_KEY = "quran-pazhuheh-verse-proposals-v1";
 const TOPIC_PROPOSALS_KEY = "quran-pazhuheh-topic-proposals-v1";
 const COMMUNITY_CONSENT_KEY = "quran-pazhuheh-community-consent-v1";
 const COMMUNITY_CONSENT_VERSION = "2026-10-26-v1";
-const COMMUNITY_API_VERSION = 2;
+const COMMUNITY_API_VERSION = 3;
 const ADMIN_TOKEN_KEY = "zehnyar-admin-token-session";
 const REMOTE_RESEARCH_API = "https://zehnyar-research-api.onrender.com";
 const PAGE_SIZE = 12;
@@ -43,6 +44,7 @@ const state = {
   corpus: [],
   translationMeta: null,
   recordById: new Map(),
+  rootIndex: null,
   lexicon: null,
   concepts: [],
   network: null,
@@ -71,6 +73,7 @@ const state = {
   libraryMode: null,
   selectedSurah: null,
   surahDossiers: {},
+  surahDossierNotice: "",
   surahTab: "overview",
   query: "",
   concept: null,
@@ -346,11 +349,10 @@ async function refreshPublicProposals() {
     const ownedServerIds = new Set(personal.filter((item) => item.storage === "remote").map((item) => item.serverId));
     const published = serverItems
       .filter((item) => !ownedServerIds.has(item.id))
-      .map((item) => ({ ...item, verseId: item.verse_id, storage: "public" }));
+      .map((item) => ({ ...item, verseId: item.verse_id, researchField: item.research_field || "", storage: "public" }));
     state.verseProposals = [...published, ...personal];
     persistVerseProposals();
-    if (state.screen === "detail") renderDetailPanel();
-    else if (state.screen === "results") renderVerseList();
+    rerenderProposalScreen();
     updateLocalVerseProposalActions();
   } catch { /* Local readers retain their notes and drafts if the API is offline. */ }
 }
@@ -467,11 +469,11 @@ async function loadVerseStudies(manifestResponse) {
 }
 
 async function loadData() {
-  const [corpusResponse, lexiconResponse, storyResponse, storyDossiersResponse, catalogResponse, topicBankResponse, tafsirRegistryResponse, tafsirCatalogResponse, studiesResponse, surahDossiersResponse] = await Promise.all([
-    fetch(CORPUS_URL), fetch(LEXICON_URL), fetch(STORY_INDEX_URL), fetch(STORY_DOSSIERS_URL), fetch(TOPIC_CATALOG_URL), fetch(RESEARCH_TOPIC_BANK_URL), fetch(TAFSIR_SOURCES_URL), fetch(TAFSIR_CATALOG_URL), fetch(VERSE_STUDIES_URL), fetch(SURAH_DOSSIERS_URL),
+  const [corpusResponse, lexiconResponse, storyResponse, storyDossiersResponse, catalogResponse, topicBankResponse, tafsirRegistryResponse, tafsirCatalogResponse, studiesResponse, surahDossiersResponse, morphologyResponse] = await Promise.all([
+    fetch(CORPUS_URL), fetch(LEXICON_URL), fetch(STORY_INDEX_URL), fetch(STORY_DOSSIERS_URL), fetch(TOPIC_CATALOG_URL), fetch(RESEARCH_TOPIC_BANK_URL), fetch(TAFSIR_SOURCES_URL), fetch(TAFSIR_CATALOG_URL), fetch(VERSE_STUDIES_URL), fetch(SURAH_DOSSIERS_URL), fetch(QURANIC_MORPHOLOGY_URL),
   ]);
-  if (!corpusResponse.ok || !lexiconResponse.ok || !storyResponse.ok || !storyDossiersResponse.ok || !catalogResponse.ok || !topicBankResponse.ok || !tafsirRegistryResponse.ok || !tafsirCatalogResponse.ok || !studiesResponse.ok || !surahDossiersResponse.ok) {
-    throw new Error("متنِ قرآن یا فهرستِ پژوهش در دسترس نیست؛ دوباره تلاش کنید.");
+  if (!corpusResponse.ok || !lexiconResponse.ok || !storyResponse.ok || !storyDossiersResponse.ok || !catalogResponse.ok || !topicBankResponse.ok || !tafsirRegistryResponse.ok || !tafsirCatalogResponse.ok || !studiesResponse.ok || !surahDossiersResponse.ok || !morphologyResponse.ok) {
+    throw new Error("متنِ قرآن، نمایهٔ ریشه‌ها یا فهرستِ پژوهش در دسترس نیست؛ دوباره تلاش کنید.");
   }
   const corpus = await corpusResponse.json();
   state.translationMeta = corpus.translation || null;
@@ -486,12 +488,16 @@ async function loadData() {
   state.topicCategories = catalog.categories || [];
   state.stories = (await storyResponse.json()).stories || [];
   state.storyDossiers = (await storyDossiersResponse.json()).dossiers || {};
-  state.surahDossiers = (await surahDossiersResponse.json()).surahs || {};
+  const surahDossierPayload = await surahDossiersResponse.json();
+  state.surahDossiers = surahDossierPayload.surahs || {};
+  state.surahDossierNotice = surahDossierPayload.notice || "";
   state.tafsirRegistry = tafsirRegistry.sources || [];
+  renderTafsirSourceDirectory();
   const tafsirResults = await Promise.allSettled(state.tafsirRegistry.filter((source) => source.preload !== false).map(loadTafsirSource));
   state.tafsirSources = tafsirResults.filter((result) => result.status === "fulfilled").map((result) => result.value);
   state.corpus = corpus.verses.map(recordFromTuple);
   state.recordById = new Map(state.corpus.map((record) => [record.id, record]));
+  state.rootIndex = window.QuranRootSearch.buildIndex(await morphologyResponse.text(), state.corpus, normalize);
   $("#result-corpus").textContent = `${faNumber(state.corpus.length)} آیه`;
   await loadScholarLayer();
   await refreshPublicProposals();
@@ -1600,7 +1606,7 @@ function probablyArabic(value) {
 function uniqueTerms(terms) {
   const seen = new Set();
   return terms.filter((term) => {
-    const key = `${term.scope}:${term.value}`;
+    const key = `${term.scope}:${term.value}:${term.matchMode || "exact"}`;
     if (!term.value || seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -1638,15 +1644,30 @@ function typeLabel(type) {
   return { equivalent: "معادل", related: "موضوع/هم‌معنا", exact: "کلیدواژه یا هم‌ریشه" }[type] || "شاهد";
 }
 
+function searchTermMatchesRecord(record, term) {
+  if (term.scope === "persian") {
+    return { matched: window.QuranRootSearch.containsExactPhrase(record.persianNormalized, term.value), rootMatches: [] };
+  }
+  if (term.matchMode === "root") {
+    const rootMatches = window.QuranRootSearch.matchesRoot(record, term.value, state.rootIndex, normalize);
+    if (rootMatches.length) return { matched: true, rootMatches };
+    // If the typed form is not represented in the morphology file, still allow
+    // its exact Quranic surface form; never fall back to substring matching.
+    return { matched: window.QuranRootSearch.containsExactPhrase(record.arabicNormalized, term.value), rootMatches: [] };
+  }
+  return { matched: window.QuranRootSearch.containsExactPhrase(record.arabicNormalized, term.value), rootMatches: [] };
+}
+
 function evaluateRecord(record, terms) {
   const evidence = [];
   terms.forEach((term) => {
-    const inArabic = term.scope !== "persian" && record.arabicNormalized.includes(term.value);
-    const inPersian = term.scope === "persian" && record.persianNormalized.includes(term.value);
-    if (!inArabic && !inPersian) return;
+    const match = searchTermMatchesRecord(record, term);
+    if (!match.matched) return;
+    const inArabic = term.scope !== "persian";
     evidence.push({
       ...term,
-      source: inArabic ? "متن عربی" : "ترجمهٔ فارسی",
+      source: inArabic ? (term.matchMode === "root" ? "متن عربی · نمایهٔ صرفی" : "متن عربی") : "ترجمهٔ فارسی",
+      ...(match.rootMatches.length ? { matchedRoots: match.rootMatches } : {}),
     });
   });
   if (!evidence.length) return null;
@@ -1677,9 +1698,16 @@ function searchResearchFields() {
   const semanticMatch = resolveConcept(values.semantic);
   const activeConcept = conceptMatch || semanticMatch || resolveConcept(primary);
   const terms = [];
-  const splitTerms = (value, label, type, origin, scope = "arabic", compact = false) => value.split(/[،,]/).map((item) => item.trim()).filter(Boolean).forEach((item) => {
+  const splitTerms = (value, label, type, origin, scope = "arabic", compact = false, matchMode = "") => value.split(/[،,]/).map((item) => item.trim()).filter(Boolean).forEach((item) => {
     const itemScope = scope === "auto" ? (probablyArabic(item) ? "arabic" : "persian") : scope;
-    terms.push({ value: compact ? normalize(item).replaceAll(" ", "") : normalize(item), label: `${label}: ${item}`, type, scope: itemScope, origin });
+    terms.push({
+      value: compact ? normalize(item).replaceAll(" ", "") : normalize(item),
+      label: `${label}: ${item}`,
+      type,
+      scope: itemScope,
+      origin,
+      ...(matchMode ? { matchMode } : {}),
+    });
   });
   const addConcept = (concept, origin, modes = ["equivalents", "related"]) => {
     if (!concept) return;
@@ -1692,7 +1720,7 @@ function searchResearchFields() {
   };
 
   splitTerms(values.keyword, "کلیدواژه", "exact", "کلیدواژهٔ واردشده", "auto");
-  splitTerms(values.root, "هم‌ریشه / صورت", "exact", "ریشه یا صورتِ عربیِ واردشده", "arabic", true);
+  splitTerms(values.root, "هم‌ریشه / صورت", "exact", "ریشه یا صورتِ عربیِ واردشده", "arabic", true, "root");
   splitTerms(values.quranicEquivalent, "معادل قرآنی", "equivalent", "معادل قرآنیِ واردشده", "arabic");
   splitTerms(values.translationEquivalent, "معادل ترجمه", "equivalent", "معادلِ واردشده در ترجمهٔ فارسی", "persian");
   addConcept(conceptMatch, "موضوع/مفهومِ واژه‌نامه");
@@ -1940,10 +1968,19 @@ function validateVerseProposal(verse, claim, witness) {
   return { accepted: true, overlap };
 }
 
-function proposalForm(verse, kind) {
+const SURAH_RESEARCH_FIELD_LABELS = Object.freeze({
+  overview: "نمای کلی و ایستگاه‌های خوانش",
+  themes: "موضوعات و کلیدواژه‌ها",
+  vocabulary: "مفردات و واژه‌های دشوار",
+  reflections: "خوانش و پرسش‌های تأملی",
+});
+
+function proposalForm(verse, kind, researchField = "") {
   const labels = { notes: "نکته", messages: "پیام", principles: "اصل زندگی", research: "موضوع پژوهشی" };
   const label = labels[kind];
-  const accepted = state.verseProposals.filter((item) => item.verseId === verse.id && item.kind === kind);
+  const fieldLabel = SURAH_RESEARCH_FIELD_LABELS[researchField] || "";
+  const accepted = state.verseProposals.filter((item) => item.verseId === verse.id && item.kind === kind
+    && (item.researchField || "") === researchField);
   const saved = accepted.map((item, index) => {
     const isPublic = item.storage === "public";
     const isRemoteReceipt = item.storage === "remote";
@@ -1966,11 +2003,16 @@ function proposalForm(verse, kind) {
       : `<button type="button" data-delete-proposal="${escapeHTML(item.id)}">${isRemoteReceipt ? "حذف از سرور و این دستگاه" : "حذفِ این پیشنهاد"}</button>`;
     const deletionStatus = isPublic ? "" : `<output class="proposal-send-status" aria-live="polite"></output>`;
     const reportButton = isPublic ? communityReportButton("verse", item.id, item.verseId) : "";
-    return `<article ${item.storage === "local" ? `data-local-proposal-id="${escapeHTML(item.id)}"` : ""}><b>${label} پیشنهادیِ کاربر ${faNumber(index + 1)}</b><p>${escapeHTML(item.claim)}</p><small>شاهد: «${escapeHTML(item.witness)}»</small><small class="proposal-delivery-status">${delivery}</small><div class="proposal-card-actions">${reportButton}${isRemoteReceipt ? `<small>مدت انتخابی: ${faNumber(normalizeRetentionDays(item.retentionDays))} روز؛ پس از این مهلت از پایگاهِ پیشنهادها حذف می‌شود.</small>` : ""}${sendButton}${deletionStatus}${deleteButton}</div></article>`;
+    const fieldTag = item.researchField ? ` · ${escapeHTML(SURAH_RESEARCH_FIELD_LABELS[item.researchField] || item.researchField)}` : "";
+    return `<article ${item.storage === "local" ? `data-local-proposal-id="${escapeHTML(item.id)}"` : ""}><b>${label} پیشنهادیِ کاربر ${faNumber(index + 1)}${fieldTag}</b><p>${escapeHTML(item.claim)}</p><small>شاهد: «${escapeHTML(item.witness)}»</small><small class="proposal-delivery-status">${delivery}</small><div class="proposal-card-actions">${reportButton}${isRemoteReceipt ? `<small>مدت انتخابی: ${faNumber(normalizeRetentionDays(item.retentionDays))} روز؛ پس از این مهلت از پایگاهِ پیشنهادها حذف می‌شود.</small>` : ""}${sendButton}${deletionStatus}${deleteButton}</div></article>`;
   }).join("");
-  const claimLabel = kind === "research" ? "موضوع یا پرسش پژوهشی" : "صورت‌بندی";
+  const claimLabel = kind === "research" ? "پیشنهاد یا پرسش پژوهشی" : "صورت‌بندی";
   const witnessLabel = kind === "research" ? "واژه یا عبارت دقیق از متن/ترجمهٔ همین آیه" : "شاهدِ دقیق از همین آیه";
-  return `<section class="proposal-workspace"><h4>پیشنهادِ پژوهشگر: ${label}</h4><p>پیشنهاد پس از بررسیِ شاهد ثبت و تا تأییدِ مدیر منتشر نمی‌شود؛ پس از تأیید، حداکثر تا پایان مدت انتخابی نمایش داده می‌شود. پیش‌فیلتر، تأییدِ علمی را تضمین نمی‌کند.</p><p class="community-privacy-note">بدون رضایت آنلاین، پیشنهاد فقط روی همین دستگاه می‌ماند. <button class="inline-privacy-button" data-open-privacy type="button">جزئیات حریم خصوصی و انتخابِ ارسال</button></p>${saved ? `<div class="user-proposal-list">${saved}</div>` : ""}<output class="proposal-delete-status" aria-live="polite"></output><form data-proposal-form data-proposal-kind="${kind}" data-proposal-verse-id="${escapeHTML(verse.id)}"><label>${claimLabel}<textarea name="claim" maxlength="1600" required></textarea></label><label>${witnessLabel}<input name="witness" maxlength="600" required></label><label>مدت نگهداریِ این پیشنهاد روی سرور<select name="retentionDays"><option value="30">۳۰ روز</option><option value="90">۹۰ روز</option><option value="365">۳۶۵ روز</option></select></label><small>پیشنهاد در پایگاه اصلی حداکثر تا مدت انتخابی می‌ماند؛ می‌توانید زودتر آن را از سرور و این دستگاه حذف کنید.</small><button type="submit">ثبتِ پیشنهاد</button><output class="proposal-status" aria-live="polite"></output></form></section>`;
+  const fieldScope = researchField
+    ? `<p class="research-field-scope">این پیشنهاد به «${escapeHTML(fieldLabel)}» در پروندهٔ سورهٔ ${faNumber(verse.surah)} وصل می‌شود. برای بازبینی، شاهدِ دقیق را از آیهٔ ${escapeHTML(verse.reference)} وارد کنید.</p>`
+    : "";
+  const fieldAttribute = researchField ? ` data-proposal-field="${escapeHTML(researchField)}"` : "";
+  return `<section class="proposal-workspace"><h4>پیشنهادِ پژوهشگر: ${label}${fieldLabel ? ` · ${escapeHTML(fieldLabel)}` : ""}</h4><p>پیشنهاد پس از بررسیِ شاهد ثبت و تا تأییدِ مدیر منتشر نمی‌شود؛ پس از تأیید، حداکثر تا پایان مدت انتخابی نمایش داده می‌شود. پیش‌فیلتر، تأییدِ علمی را تضمین نمی‌کند.</p>${fieldScope}<p class="community-privacy-note">بدون رضایت آنلاین، پیشنهاد فقط روی همین دستگاه می‌ماند. <button class="inline-privacy-button" data-open-privacy type="button">جزئیات حریم خصوصی و انتخابِ ارسال</button></p>${saved ? `<div class="user-proposal-list">${saved}</div>` : ""}<output class="proposal-delete-status" aria-live="polite"></output><form data-proposal-form data-proposal-kind="${kind}" data-proposal-verse-id="${escapeHTML(verse.id)}"${fieldAttribute}><label>${claimLabel}<textarea name="claim" maxlength="1600" required></textarea></label><label>${witnessLabel}<input name="witness" maxlength="600" required></label><label>مدت نگهداریِ این پیشنهاد روی سرور<select name="retentionDays"><option value="30">۳۰ روز</option><option value="90">۹۰ روز</option><option value="365">۳۶۵ روز</option></select></label><small>پیشنهاد در پایگاه اصلی حداکثر تا مدت انتخابی می‌ماند؛ می‌توانید زودتر آن را از سرور و این دستگاه حذف کنید.</small><button type="submit">ثبتِ پیشنهاد</button><output class="proposal-status" aria-live="polite"></output></form></section>`;
 }
 
 function updateLocalVerseProposalActions() {
@@ -2002,24 +2044,36 @@ function updateLocalVerseProposalActions() {
   });
 }
 
+function proposalScreenHost() {
+  if (state.screen === "detail") return "#detail-panels";
+  if (state.screen === "results") return "#verse-list";
+  if (state.screen === "surah") return "#surah-panels";
+  return "";
+}
+
+function rerenderProposalScreen() {
+  if (state.screen === "detail") renderDetailPanel();
+  else if (state.screen === "results") renderVerseList();
+  else if (state.screen === "surah") renderSurah();
+}
+
 function refreshVisibleProposalUI() {
-  const isDetail = state.screen === "detail";
-  const isResults = state.screen === "results";
-  if (!isDetail && !isResults) return;
-  const selector = isDetail ? "#detail-panels" : "#verse-list";
+  const selector = proposalScreenHost();
+  if (!selector) return;
   const drafts = [...$(selector).querySelectorAll("[data-proposal-form]")].map((form) => ({
     verseId: form.dataset.proposalVerseId,
     kind: form.dataset.proposalKind,
+    researchField: form.dataset.proposalField || "",
     claim: form.querySelector('[name="claim"]')?.value || "",
     witness: form.querySelector('[name="witness"]')?.value || "",
     retentionDays: form.querySelector('[name="retentionDays"]')?.value || "30",
   }));
-  if (isDetail) renderDetailPanel();
-  else renderVerseList();
+  rerenderProposalScreen();
   const nextHost = $(selector);
   drafts.forEach((draft) => {
     const form = [...nextHost.querySelectorAll("[data-proposal-form]")].find((item) =>
-      item.dataset.proposalVerseId === draft.verseId && item.dataset.proposalKind === draft.kind,
+      item.dataset.proposalVerseId === draft.verseId && item.dataset.proposalKind === draft.kind
+      && (item.dataset.proposalField || "") === draft.researchField,
     );
     if (!form) return;
     const claim = form.querySelector('[name="claim"]');
@@ -2051,6 +2105,7 @@ async function transmitVerseProposal(proposal) {
       kind: proposal.kind,
       claim: proposal.claim,
       witness: proposal.witness,
+      research_field: proposal.researchField || null,
       retention_days: normalizeRetentionDays(proposal.retentionDays),
     }),
   });
@@ -2073,7 +2128,8 @@ async function transmitVerseProposal(proposal) {
 
 async function submitVerseProposal(form) {
   const verseId = form.dataset.proposalVerseId;
-  const verse = state.selected?.id === verseId ? state.selected : state.matches.find((item) => item.id === verseId);
+  const verse = state.recordById.get(verseId)
+    || (state.selected?.id === verseId ? state.selected : state.matches.find((item) => item.id === verseId));
   if (!verse) return;
   const status = form.querySelector(".proposal-status");
   const claim = form.querySelector("[name=claim]")?.value || "";
@@ -2085,6 +2141,7 @@ async function submitVerseProposal(form) {
     id: `local-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`,
     verseId: verse.id,
     kind: form.dataset.proposalKind,
+    researchField: form.dataset.proposalField || "",
     claim: claim.trim(),
     witness: witness.trim(),
     retentionDays: normalizeRetentionDays(form.querySelector('[name="retentionDays"]')?.value),
@@ -2095,9 +2152,11 @@ async function submitVerseProposal(form) {
   persistVerseProposals();
   form.reset();
   refreshVisibleProposalUI();
-  const currentHost = state.screen === "detail" ? $("#detail-panels") : $("#verse-list");
+  const currentHostSelector = proposalScreenHost();
+  const currentHost = currentHostSelector ? $(currentHostSelector) : null;
   const currentForm = [...(currentHost?.querySelectorAll("[data-proposal-form]") || [])].find((item) =>
-    item.dataset.proposalVerseId === proposal.verseId && item.dataset.proposalKind === proposal.kind,
+    item.dataset.proposalVerseId === proposal.verseId && item.dataset.proposalKind === proposal.kind
+    && (item.dataset.proposalField || "") === proposal.researchField,
   );
   const currentStatus = currentForm?.querySelector(".proposal-status");
   const reportStatus = (message) => {
@@ -2113,9 +2172,11 @@ async function submitVerseProposal(form) {
   try {
     const payload = await transmitVerseProposal(proposal);
     refreshVisibleProposalUI();
-    const nextHost = state.screen === "detail" ? $("#detail-panels") : $("#verse-list");
+    const nextHostSelector = proposalScreenHost();
+    const nextHost = nextHostSelector ? $(nextHostSelector) : null;
     const nextForm = [...(nextHost?.querySelectorAll("[data-proposal-form]") || [])].find((item) =>
-      item.dataset.proposalVerseId === proposal.verseId && item.dataset.proposalKind === proposal.kind,
+      item.dataset.proposalVerseId === proposal.verseId && item.dataset.proposalKind === proposal.kind
+      && (item.dataset.proposalField || "") === proposal.researchField,
     );
     const nextStatus = nextForm?.querySelector(".proposal-status");
     if (nextStatus) nextStatus.textContent = payload.message || "پیشنهاد برای بازبینی مدیر ثبت شد.";
@@ -2143,9 +2204,11 @@ async function sendLocalVerseProposal(id, button) {
   try {
     const payload = await transmitVerseProposal(proposal);
     refreshVisibleProposalUI();
-    const host = state.screen === "detail" ? $("#detail-panels") : $("#verse-list");
+    const hostSelector = proposalScreenHost();
+    const host = hostSelector ? $(hostSelector) : null;
     const form = [...(host?.querySelectorAll("[data-proposal-form]") || [])].find((item) =>
-      item.dataset.proposalVerseId === proposal.verseId && item.dataset.proposalKind === proposal.kind,
+      item.dataset.proposalVerseId === proposal.verseId && item.dataset.proposalKind === proposal.kind
+      && (item.dataset.proposalField || "") === (proposal.researchField || ""),
     );
     const output = form?.querySelector(".proposal-status");
     if (output) output.textContent = payload.message || "پیشنهاد برای بازبینی ثبت شد.";
@@ -2176,12 +2239,15 @@ async function deleteVerseProposal(id, button) {
   }
   const deletedVerseId = proposal.verseId;
   const deletedKind = proposal.kind;
+  const deletedResearchField = proposal.researchField || "";
   state.verseProposals = state.verseProposals.filter((item) => item.id !== id);
   persistVerseProposals();
-  if (state.screen === "detail") renderDetailPanel(); else renderVerseList();
-  const host = state.screen === "detail" ? $("#detail-panels") : $("#verse-list");
+  rerenderProposalScreen();
+  const hostSelector = proposalScreenHost();
+  const host = hostSelector ? $(hostSelector) : null;
   const form = [...(host?.querySelectorAll("[data-proposal-form]") || [])].find((item) =>
-    item.dataset.proposalVerseId === deletedVerseId && item.dataset.proposalKind === deletedKind,
+    item.dataset.proposalVerseId === deletedVerseId && item.dataset.proposalKind === deletedKind
+    && (item.dataset.proposalField || "") === deletedResearchField,
   );
   const output = form?.closest(".proposal-workspace")?.querySelector(".proposal-delete-status");
   if (output) output.textContent = proposal.storage === "remote" ? "پیشنهاد از سرور و این دستگاه حذف شد." : "پیشنهادِ محلی حذف شد.";
@@ -2195,7 +2261,10 @@ function renderAdminProposals(items) {
   const host = $("#admin-proposals");
   if (!items.length) { host.innerHTML = '<p class="empty-state">پیشنهادی برای بازبینی نیست.</p>'; return; }
   const labels = { notes: "نکته", messages: "پیام", principles: "اصل زندگی", research: "موضوع پژوهشی" };
-  host.innerHTML = items.map((item) => `<article class="admin-proposal" data-admin-proposal-id="${escapeHTML(item.id)}"><header><b>${escapeHTML(item.verse_id)} · ${labels[item.kind] || escapeHTML(item.kind)}</b><small>${proposalStatusLabel(item.status)} · ${escapeHTML(item.submitted_at || "")}</small></header><label>متن<textarea name="claim" maxlength="1600">${escapeHTML(item.claim)}</textarea></label><label>شاهد از همان آیه<input name="witness" maxlength="600" value="${escapeHTML(item.witness)}" /></label><label>وضعیت<select name="status"><option value="pending" ${item.status === "pending" ? "selected" : ""}>در انتظار</option><option value="approved" ${item.status === "approved" ? "selected" : ""}>تأیید و انتشار</option><option value="rejected" ${item.status === "rejected" ? "selected" : ""}>رد</option></select></label><div class="admin-actions"><button type="button" data-admin-save>ذخیرهٔ اصلاح</button><button type="button" class="danger-button" data-admin-delete>حذف</button></div></article>`).join("");
+  host.innerHTML = items.map((item) => {
+    const fieldLabel = item.research_field ? ` · ${SURAH_RESEARCH_FIELD_LABELS[item.research_field] || item.research_field}` : "";
+    return `<article class="admin-proposal" data-admin-proposal-id="${escapeHTML(item.id)}"><header><b>${escapeHTML(item.verse_id)} · ${labels[item.kind] || escapeHTML(item.kind)}${escapeHTML(fieldLabel)}</b><small>${proposalStatusLabel(item.status)} · ${escapeHTML(item.submitted_at || "")}</small></header><label>متن<textarea name="claim" maxlength="1600">${escapeHTML(item.claim)}</textarea></label><label>شاهد از همان آیه<input name="witness" maxlength="600" value="${escapeHTML(item.witness)}" /></label><label>وضعیت<select name="status"><option value="pending" ${item.status === "pending" ? "selected" : ""}>در انتظار</option><option value="approved" ${item.status === "approved" ? "selected" : ""}>تأیید و انتشار</option><option value="rejected" ${item.status === "rejected" ? "selected" : ""}>رد</option></select></label><div class="admin-actions"><button type="button" data-admin-save>ذخیرهٔ اصلاح</button><button type="button" class="danger-button" data-admin-delete>حذف</button></div></article>`;
+  }).join("");
 }
 
 async function loadAdminProposals() {
@@ -3141,10 +3210,30 @@ function surahRecords(surah) {
 
 function openLibrary(mode, shouldNavigate = true) {
   state.libraryMode = mode;
+  $("#library-index-back").hidden = mode === "index";
   const surahs = [...new Map(state.corpus.map((record) => [record.surah, record])).values()];
-  if (mode === "surahs") {
+  if (mode === "index") {
+    $("#library-title").textContent = "کتابخانهٔ پژوهش قرآنی";
+    $("#library-description").textContent = "از این‌جا میان پروندهٔ سوره‌ها، نقشهٔ موضوعی، مسیرهای روایی، بانک پرسش‌ها و منابعِ مطالعه جابه‌جا شوید.";
+    $("#library-list").innerHTML = `
+      <button class="library-card" type="button" data-library-mode="surahs"><b>پروندهٔ ۱۱۴ سوره</b><span>ایستگاه‌های متن، موضوعات، مفردات و پیشنهاد پژوهشی</span><i>←</i></button>
+      <button class="library-card" type="button" data-library-mode="topics"><b>نقشهٔ موضوعات قرآنی</b><span>مسیرهای واژگانی برای ورود به آیات</span><i>←</i></button>
+      <button class="library-card" type="button" data-library-mode="stories"><b>داستان‌ها و مسیرهای روایی</b><span>بازه‌های آیات و پرسش‌های خوانش</span><i>←</i></button>
+      <button class="library-card" type="button" data-open-research-bank><b>بانک موضوعات پژوهشی</b><span>پیشنهادهای پژوهش در فارسی، عربی و انگلیسی</span><i>←</i></button>
+      <button class="library-card" type="button" data-library-mode="sources"><b>منابع و مقصدهای مطالعه</b><span>فهرست آثار تفسیری و پیوندهای بیرونی</span><i>←</i></button>`;
+  } else if (mode === "sources") {
+    const sources = tafsirStudySources();
+    $("#library-title").textContent = "منابع و مقصدهای مطالعه";
+    $("#library-description").textContent = "فهرستِ تفاسیر منتخب با پیوندِ کتابخانه یا صفحهٔ آیه‌محور؛ مقصدِ مطالعه با نسخهٔ به‌کاررفته در داده‌ها یکی فرض نمی‌شود و پیوند به‌تنهایی مجوزِ بازنشر را ثابت نمی‌کند.";
+    $("#library-list").innerHTML = sources.map((source) => {
+      const href = sourceStudyHref(source);
+      const destination = href ? `<a class="catalog-source-link" href="${escapeHTML(href)}" target="_blank" rel="noopener noreferrer">${escapeHTML(source.studyLinkLabel || "مطالعه در منبع ↗")}</a>` : `<span class="study-unavailable">مقصد مطالعه هنوز تأیید نشده است</span>`;
+      const facts = [source.author, source.language, source.tradition, source.version ? `نسخهٔ ${source.version}` : ""].filter(Boolean).join(" · ");
+      return `<article class="library-card library-source-card"><div><b>${escapeHTML(source.title || "")}</b><span>${escapeHTML(facts)}</span></div>${destination}</article>`;
+    }).join("");
+  } else if (mode === "surahs") {
     $("#library-title").textContent = "پژوهش در ۱۱۴ سوره";
-    $("#library-description").textContent = "در پروندهٔ هر سوره، متن و سیاق، موضوعاتِ دارای شاهد، واژه‌های دشوار و نقل‌های تفسیریِ ارجاع‌دار را جداگانه بخوانید.";
+    $("#library-description").textContent = "در پروندهٔ هر سوره، ایستگاه‌های متن‌محور، موضوعاتِ دارای شاهد، واژه‌های دشوار و پیوندِ منابع را جداگانه ببینید؛ نقلِ تفسیر در بستهٔ انتشار نمی‌آید.";
     $("#library-list").innerHTML = surahs.map((surah) => `<button class="library-card" type="button" data-surah="${surah.surah}"><b>${faNumber(surah.surah)} · ${escapeHTML(surah.surahName)}</b><span>${escapeHTML(surah.revelation)} · ${faNumber(surahRecords(surah.surah).length)} آیه</span><i>←</i></button>`).join("");
   } else if (mode === "topics") {
     const byId = new Map(state.concepts.map((concept) => [concept.id, concept]));
@@ -3175,8 +3264,11 @@ function openSurah(surahNumber, shouldNavigate = true) {
 }
 
 function surahReferenceLabel(reference) {
-  const [surahNumber, ayahNumber] = String(reference).split(":").map(Number);
-  return `${faNumber(surahNumber)}:${faNumber(ayahNumber)}`;
+  const match = String(reference || "").match(/^(\d+):(\d+)(?:-(\d+))?$/);
+  if (!match) return String(reference || "");
+  const [, surahNumber, start, end] = match;
+  const label = `${faNumber(Number(surahNumber))}:${faNumber(Number(start))}`;
+  return end ? `${label}–${faNumber(Number(end))}` : label;
 }
 
 function surahSingleReference(reference) {
@@ -3191,62 +3283,100 @@ function surahVerseButton(reference, label = "") {
   return `<button class="surah-reference-button" type="button" data-open-surah-verse="${escapeHTML(single)}" aria-label="باز کردن آیهٔ ${escapeHTML(referenceLabel)}"><bdi dir="ltr">${escapeHTML(referenceLabel)}</bdi>${label ? `<span>${escapeHTML(label)}</span>` : ""}</button>`;
 }
 
+function surahFieldProposalForm(surah, fieldId, references = []) {
+  const anchors = [...new Set((references || []).filter(Boolean).map(surahSingleReference))];
+  const anchor = anchors.map((id) => state.recordById.get(id))
+    .find((record) => record && record.surah === Number(surah.number))
+    || state.recordById.get(`${surah.number}:1`)
+    || surahRecords(surah.number)[0];
+  return anchor ? proposalForm(anchor, "research", fieldId) : "";
+}
+
 function surahSourceTitle(sourceId) {
   const source = state.tafsirSources.find((item) => item.id === sourceId) || (state.tafsirRegistry || []).find((item) => item.id === sourceId);
   return source ? `${source.title}${source.version ? ` · نسخهٔ ${source.version}` : ""}` : "منبعِ ثبت‌شده در پروندهٔ سوره";
 }
 
+function tafsirStudySources() {
+  const selected = (state.tafsirCatalog || []).find((collection) => collection.id === "ten-major-tafsirs");
+  const sources = Array.isArray(selected?.items) && selected.items.length
+    ? selected.items
+    : (state.tafsirRegistry || []);
+  return [...sources].sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "fa"));
+}
+
+function sourceStudyHref(source, reference = "") {
+  if (!source) return "";
+  const match = String(reference || "").match(/^(\d+):(\d+)/);
+  const verseTemplate = String(source.verseUrlTemplate || "");
+  const verseUrl = match ? verseTemplate
+    .replaceAll("{surah}", encodeURIComponent(match[1]))
+    .replaceAll("{ayah}", encodeURIComponent(match[2])) : "";
+  const candidate = /^https:\/\//i.test(verseUrl) ? verseUrl : String(source.studyUrl || source.libraryUrl || "");
+  return /^https:\/\//i.test(candidate) ? candidate : "";
+}
+
+function surahSourceLink(sourceId, reference = "", label = "مطالعه در منبع ↗") {
+  const source = (state.tafsirRegistry || []).find((item) => item.id === sourceId)
+    || (state.tafsirSources || []).find((item) => item.id === sourceId);
+  const href = sourceStudyHref(source, reference);
+  if (!href) return "";
+  const linkLabel = source.studyLinkLabel || label;
+  return `<a class="catalog-source-link" href="${escapeHTML(href)}" target="_blank" rel="noopener noreferrer">${escapeHTML(linkLabel)}</a>`;
+}
+
+function renderTafsirSourceDirectory() {
+  const host = $("#tafsir-source-directory");
+  if (!host) return;
+  const sources = tafsirStudySources();
+  host.innerHTML = sources.map((source) => {
+    const href = sourceStudyHref(source);
+    const destination = href
+      ? `<a class="catalog-source-link" href="${escapeHTML(href)}" target="_blank" rel="noopener noreferrer">${escapeHTML(source.studyLinkLabel || "مطالعهٔ منبع ↗")}</a>`
+      : `<span class="study-unavailable">مقصد مطالعه هنوز تأیید نشده است</span>`;
+    const facts = [source.author, source.language, source.tradition, source.version ? `نسخهٔ ${source.version}` : ""].filter(Boolean).join(" · ");
+    return `<article class="source-directory-card"><div><h4>${escapeHTML(source.title || "")}</h4><small>${escapeHTML(facts)}</small></div>${destination}</article>`;
+  }).join("");
+}
+
 function renderSurahOverview(surah, dossier) {
   const points = (Array.isArray(dossier.overview) ? dossier.overview : []).map((point) => {
-    const headings = (Array.isArray(point.headings) ? point.headings : []).filter(Boolean);
-    const list = headings.length ? `<ul class="surah-heading-list">${headings.map((heading) => `<li>${escapeHTML(heading)}</li>`).join("")}</ul>` : "";
-    return `<article class="surah-overview-point"><header><b>${escapeHTML(point.title || "ایستگاهِ تفسیری")}</b>${point.reference ? surahVerseButton(point.reference) : ""}</header><small>${escapeHTML(surahSourceTitle(point.sourceId))}${point.reference ? ` · ذیلِ ${escapeHTML(surahReferenceLabel(point.reference))}` : ""}</small>${list}</article>`;
+    const witnesses = (Array.isArray(point.headings) ? point.headings : []).filter(Boolean);
+    const list = witnesses.length ? `<ul class="surah-heading-list">${witnesses.map((word) => `<li lang="ar" dir="rtl">${escapeHTML(word)}</li>`).join("")}</ul>` : "";
+    const sourceLink = point.sourceId ? surahSourceLink(point.sourceId, point.reference, "مطالعهٔ منبع تفسیری ↗") : "";
+    return `<article class="surah-overview-point"><header><b>${escapeHTML(point.title || "ایستگاهِ خوانش")}</b>${point.reference ? surahVerseButton(point.reference) : ""}</header><small>بازهٔ خوانش در متن قرآن${point.reference ? ` · ${escapeHTML(surahReferenceLabel(point.reference))}` : ""}</small>${list ? `<p class="surah-witness-label">واژه‌های قرآنیِ شاهد در این بازه</p>${list}` : ""}${sourceLink ? `<div class="surah-source-link-row"><span>${escapeHTML(surahSourceTitle(point.sourceId))}</span>${sourceLink}</div>` : ""}</article>`;
   }).join("");
-  return `<section class="detail-panel surah-overview-panel"><p class="eyebrow">نمای کلی سوره</p><h3>ایستگاه‌های تفسیریِ سوره در منابع</h3><p class="reading-notice">عنوان‌های زیر سرخط‌های خودِ منابعِ تفسیریِ سوره‌اند و برای هر ایستگاه، بازهٔ آیات و منبع مشخص است؛ این فهرست اجماعِ مفسران یا داوریِ نهایی دربارهٔ مقصد سوره نیست.</p><div class="surah-overview-grid">${points || `<p class="study-unavailable">ایستگاهِ تفسیری برای این سوره در دسترس نیست.</p>`}</div></section>`;
+  const fieldForm = surahFieldProposalForm(surah, "overview", (dossier.overview || []).map((point) => point.reference));
+  return `<section class="detail-panel surah-overview-panel"><p class="eyebrow">نمای کلی سوره</p><h3>ایستگاه‌های خوانشِ متن و پیوندِ مطالعه</h3><p class="reading-notice">ایستگاه‌ها بازه‌های مشخصِ متن قرآن‌اند؛ واژه‌های شاهد به همان متن برمی‌گردند و به‌جای سرخط یا گزیدهٔ تفسیر نشسته‌اند. پیوندِ هر منبع بیرونی جداگانه برچسب خورده است. این نقشه ادعای اجماع یا تفسیرِ قطعی ندارد.</p><div class="surah-overview-grid">${points || `<p class="study-unavailable">ایستگاهِ خوانش برای این سوره در دسترس نیست.</p>`}</div>${fieldForm}</section>`;
 }
 
 function renderSurahThemes(dossier, surah) {
-  // موضوعاتِ کلیدی از واژه‌های شاهدِ خودِ آیه‌های این سوره به دست می‌آیند، نه از
-  // سرخطِ یک تفسیرِ واحد؛ هر موضوع با شمارِ آیه‌ها و مواضعش نشان داده می‌شود.
-  const records = surahRecords(surah.number);
-  const topics = [];
-  for (const concept of state.concepts || []) {
-    const equivalents = Array.isArray(concept.equivalents) ? concept.equivalents : [];
-    const hits = [];
-    const witnesses = [];
-    for (const record of records) {
-      const text = normalize(record.arabic);
-      for (const [form, gloss] of equivalents) {
-        const needle = normalize(String(form || ""));
-        if (needle.length >= 3 && text.includes(needle)) {
-          hits.push(record.id);
-          witnesses.push(`${form}${gloss ? ` (${gloss})` : ""}`);
-          break;
-        }
-      }
-    }
-    if (hits.length) topics.push({ title: concept.title, hits, witnesses: [...new Set(witnesses)].slice(0, 4), prompt: (concept.prompts || [])[0] || "" });
-  }
-  topics.sort((a, b) => b.hits.length - a.hits.length);
-  const cards = topics.slice(0, 8).map((topic) => `<article class="surah-theme-card"><header><h4>${escapeHTML(topic.title)}</h4><span>${faNumber(topic.hits.length)} آیه</span></header><p class="surah-theme-witnesses"><b>واژه‌های شاهد در این سوره:</b> ${topic.witnesses.map(escapeHTML).join("، ")}</p>${topic.prompt ? `<p class="surah-theme-prompt"><b>پرسشِ خوانش و پیوند با زندگی:</b> ${escapeHTML(topic.prompt)}</p>` : ""}<div class="surah-reference-list"><span>مواضع:</span>${topic.hits.slice(0, 8).map((reference) => surahVerseButton(reference)).join("")}</div></article>`).join("");
-  if (cards) {
-    return `<section class="detail-panel surah-themes-panel"><p class="eyebrow">موضوعات محوری و کلیدی</p><h3>موضوعاتی که از آیه‌های خودِ این سوره فهمیده می‌شود</h3><p class="reading-notice">هر موضوع بر پایهٔ واژه‌های شاهدِ صریح در آیه‌های همین سوره و شمارِ مواضعش آمده است؛ پرسشِ خوانش، پیوندِ موضوع با زندگیِ خواننده را باز می‌کند و تفسیرِ قطعیِ سوره نیست.</p><div class="surah-theme-grid">${cards}</div></section>`;
-  }
-  const themes = (Array.isArray(dossier.themes) ? dossier.themes : []).map((theme) => {
-    const refs = (Array.isArray(theme.references) ? theme.references : []).map((reference) => surahVerseButton(reference)).join("");
-    return `<article class="surah-theme-card"><header><h4>${escapeHTML(theme.title || "")}</h4></header><small>${escapeHTML(surahSourceTitle(theme.sourceId))}</small>${refs ? `<div class="surah-reference-list"><span>مواضع:</span>${refs}</div>` : ""}</article>`;
+  const themes = (Array.isArray(dossier.themes) ? dossier.themes : [])
+    .filter((theme) => theme && ["lexical-witness", "quran-word-index"].includes(theme.kind));
+  const cards = themes.map((theme) => {
+    const references = [...new Set((Array.isArray(theme.references) ? theme.references : []).filter(Boolean))];
+    const witnesses = [...new Set((Array.isArray(theme.witnesses) ? theme.witnesses : []).filter(Boolean))];
+    const witnessList = witnesses.length
+      ? `<p class="surah-theme-witnesses"><b>واژه‌های قرآنیِ شاهد:</b> <span lang="ar" dir="rtl">${witnesses.map(escapeHTML).join("، ")}</span></p>` : "";
+    const count = Number(theme.count) || references.length;
+    const refs = references.length ? `<div class="surah-reference-list"><span>مواضعِ نمونه:</span>${references.slice(0, 8).map((reference) => surahVerseButton(reference)).join("")}</div>` : "";
+    return `<article class="surah-theme-card"><header><h4>${escapeHTML(theme.title || "واژه‌های برجستهٔ متن")}</h4><span>${faNumber(count)} آیه</span></header>${witnessList}<p class="surah-theme-prompt">پرسشِ خوانش: این واژه در هر موضع چه نقشی دارد و آیاتِ پیش و پس چه قرینه‌ای می‌دهند؟ شمارش یا هم‌نشینی به‌تنهایی تفسیرِ نهایی نیست.</p>${refs}</article>`;
   }).join("");
-  return `<section class="detail-panel surah-themes-panel"><p class="eyebrow">موضوعات محوری و کلیدی</p><h3>محورهای سوره در سرخط‌های منابع</h3><p class="reading-notice">هر محور، عنوانِ بخشِ مربوط در منبعِ تفسیریِ ذکرشده است؛ برای خواندنِ متنِ کامل، از دکمهٔ بازهٔ آیات به پروندهٔ آیه بروید.</p><div class="surah-theme-grid">${themes || `<p class="study-unavailable">برای این سوره محورِ ثبت‌شده‌ای در دسترس نیست.</p>`}</div></section>`;
+  const fieldForm = surahFieldProposalForm(surah, "themes", themes.flatMap((theme) => theme.references || []));
+  return `<section class="detail-panel surah-themes-panel"><p class="eyebrow">موضوعات و کلیدواژه‌ها</p><h3>موضوع‌های متن‌محور با شاهدهای قرآنی</h3><p class="reading-notice">هر کارت نامِ یک مسیرِ موضوعی و واژه‌های واقعیِ متن را به مواضعِ همین سوره وصل می‌کند. این نمایه نقلِ تفسیر نیست و دربارهٔ معنای نهایی حکم نمی‌دهد؛ برای شرح، منابعِ بیرونی را در بخشِ «خوانش و تأمل» دنبال کنید.</p><div class="surah-theme-grid">${cards || `<p class="study-unavailable">نمایهٔ واژگانی برای این سوره در دسترس نیست.</p>`}</div>${fieldForm}</section>`;
 }
 
 function renderSurahVocabulary(surah, dossier) {
   const entries = (Array.isArray(dossier.vocabulary) ? dossier.vocabulary : []).map((item) => {
-    const words = (Array.isArray(item.words) ? item.words : []).map((w) => {
-      return `<details class="surah-vocabulary-entry"><summary><b lang="ar" dir="rtl">${escapeHTML(w.surface || w.word || "")}</b><span>${escapeHTML(w.word || "")} · این صورت در قرآن ${faNumber(w.frequency || 0)} بار آمده · ${escapeHTML(surahReferenceLabel(w.reference || ""))}</span></summary><div class="surah-vocabulary-context">${item.focus ? `<p><b>محورِ بحثِ منبع:</b> ${escapeHTML(item.focus)}</p>` : ""}${item.excerpt ? `<blockquote lang="ar" dir="rtl">${escapeHTML(item.excerpt)}</blockquote>` : ""}${w.reference ? surahVerseButton(w.reference, "بازکردن پروندهٔ آیه") : ""}</div></details>`;
+    const words = (Array.isArray(item.words) ? item.words : []).map((word) => {
+      const displayWord = word.word || word.surface || "واژهٔ قرآنی";
+      const sourceLink = item.sourceId ? surahSourceLink(item.sourceId, word.reference, "پیوندِ مطالعهٔ مرتبط ↗") : "";
+      return `<details class="surah-vocabulary-entry"><summary><b lang="ar" dir="rtl">${escapeHTML(word.surface || displayWord)}</b><span>${escapeHTML(displayWord)} · صورتِ ثبت‌شده در قرآن ${faNumber(word.frequency || 0)} بار · ${escapeHTML(surahReferenceLabel(word.reference || ""))}</span></summary><div class="surah-vocabulary-context"><p class="reading-notice">این مدخل، صورتِ دقیق و موضعِ واژه را برای بررسی نشان می‌دهد؛ تعریف یا گزیدهٔ تفسیری در بستهٔ انتشار بازنشر نشده است.</p>${word.reference ? surahVerseButton(word.reference, "بازکردن پروندهٔ آیه") : ""}${sourceLink}</div></details>`;
     }).join("");
     return words;
   }).filter(Boolean).join("");
-  return `<section class="detail-panel surah-vocabulary-panel"><p class="eyebrow">مفردات و لغات دشوار</p><h3>واژه‌های کلیدیِ سوره در بحثِ منابع</h3><p class="reading-notice">واژه‌ها همراهِ صورتِ دقیقِ قرآنی و بحثِ منبع دربارهٔ آن‌ها آمده‌اند؛ گزیدهٔ عربی، متنِ خودِ منبعِ تفسیری است.</p><div class="surah-vocabulary-list">${entries || `<p class="study-unavailable">واژه‌ای برای نمایش در این فهرست نیست.</p>`}</div><p class="surah-source-note">متن عربی: Tanzil Uthmani · ترجمهٔ فارسی: فولادوند (fa.fooladvand)؛ انتساب و مشخصات منبع در پروندهٔ منابع برنامه آمده است.</p></section>`;
+  const fieldForm = surahFieldProposalForm(surah, "vocabulary", (dossier.vocabulary || []).flatMap((item) => (item.words || []).map((word) => word.reference || item.reference)));
+  return `<section class="detail-panel surah-vocabulary-panel"><p class="eyebrow">مفردات و لغات دشوار</p><h3>واژه‌های قرآنی برای پیگیری در این سوره</h3><p class="reading-notice">هر مدخل به صورتِ ثبت‌شده در متن، ارجاع و بسامدِ کل قرآن وصل است؛ این داده‌ها تعریف لغت نیستند. برای توضیح معنایی، به پیوندِ منبعِ مشخص‌شده بروید یا فرهنگِ معتبر را جداگانه بررسی کنید.</p><div class="surah-vocabulary-list">${entries || `<p class="study-unavailable">واژه‌ای برای نمایش در این فهرست نیست.</p>`}</div><p class="surah-source-note">متنِ عربی با انتسابِ Tanzil Uthmani نمایش داده می‌شود؛ مشخصاتِ متن و ترجمه در بخشِ منابع آمده است.</p>${fieldForm}</section>`;
 }
 
 function reflectionDomain(text) {
@@ -3275,13 +3405,17 @@ function reflectionKeySentence(quote) {
 }
 
 function renderSurahReflections(surah, dossier) {
-  const quotes = (Array.isArray(dossier.reflections) ? dossier.reflections : []).map((item) => {
-    if (!item.quote) return "";
-    const domain = reflectionDomain(`${item.focus || ""} ${item.quote}`);
-    const key = reflectionKeySentence(item.quote);
-    return `<article class="surah-reflection-card"><header><div><h4>قولِ اثرگذار</h4><small>${escapeHTML(surahSourceTitle(item.sourceId))} · ذیل ${escapeHTML(surahReferenceLabel(item.reference || ""))}</small></div>${item.reference ? surahVerseButton(item.reference) : ""}</header><p class="reflection-domain"><b>محورِ اثر بر زندگی و اندیشه:</b> ${escapeHTML(domain)}</p>${item.focus ? `<p><b>محورِ نقل:</b> ${escapeHTML(item.focus)}</p>` : ""}<blockquote lang="ar" dir="rtl">${escapeHTML(item.quote)}</blockquote>${key ? `<p class="reflection-key"><b>عبارتِ کلیدیِ این قول (از خودِ متنِ نقل):</b> ${escapeHTML(key)}</p>` : ""}${item.quoteTruncated ? `<small>گزیده؛ پایانِ عبارت با نشانِ حذف مشخص شده است.</small>` : ""}</article>`;
-  }).filter(Boolean).join("");
-  return `<section class="detail-panel surah-reflections-panel"><p class="eyebrow">اقوال مهم و تأثیرگذار</p><h3>قول‌هایی که بر عقیده، سرنوشت و زندگیِ مخاطب اثر می‌گذارند</h3><p class="reading-notice">این بخش نقلِ صرف از چند تفسیر نیست؛ هر قول با محورِ اثرش بر زندگی و اندیشه و عبارتِ کلیدیِ خودش ارائه می‌شود تا خواننده ببیند این سخن چه چیزی را در باور یا رفتار رقم می‌زند. متنِ کاملِ هر قول، سخنِ منبعِ درج‌شده در کارت است.</p><div class="surah-reflection-list">${quotes || `<p class="study-unavailable">قولِ اثرگذاری برای این سوره در دسترس نیست.</p>`}</div></section>`;
+  const uniqueLinks = new Map();
+  for (const item of Array.isArray(dossier.reflections) ? dossier.reflections : []) {
+    if (!item?.sourceId || !item?.reference || !surahSourceLink(item.sourceId, item.reference)) continue;
+    uniqueLinks.set(`${item.sourceId}:${item.reference}`, item);
+  }
+  const cards = [...uniqueLinks.values()].slice(0, 18).map((item) => {
+    const sourceLink = surahSourceLink(item.sourceId, item.reference, "بازکردن مقصدِ مطالعه ↗");
+    return `<article class="surah-reflection-card"><header><div><h4>پرسشِ خوانش در کنارِ یک منبع</h4><small>${escapeHTML(surahSourceTitle(item.sourceId))} · آیهٔ ${escapeHTML(surahReferenceLabel(item.reference))}</small></div>${surahVerseButton(item.reference)}</header><p class="reflection-domain"><b>پرسش:</b> در این بازه، کدام ادعا از خودِ آیه برمی‌آید و کدام توضیح را باید به منبعِ تفسیری نسبت داد؟</p><p>متنِ تفسیر در برنامه نقل نشده است؛ آیه را در سیاق بخوانید و برای دیدنِ شرح، مقصدِ مطالعه را باز کنید.</p>${sourceLink}</article>`;
+  }).join("");
+  const fieldForm = surahFieldProposalForm(surah, "reflections", [...uniqueLinks.values()].map((item) => item.reference));
+  return `<section class="detail-panel surah-reflections-panel"><p class="eyebrow">خوانش و پرسش‌های تأملی</p><h3>مطالعهٔ منبع‌محور بدون بازنشرِ نقل</h3><p class="reading-notice">به‌جای گزیده‌های فاقدِ بازبینیِ حقوقی، این بخش آیه و مقصدِ مطالعهٔ بیرونی را کنارِ پرسشِ سنجشِ متن می‌گذارد. پیوند، مسیرِ مطالعه است و به معنای تأییدِ دیدگاه یا مجوزِ بازنشر نیست.</p><div class="surah-reflection-list">${cards || `<p class="study-unavailable">پیوندِ منبعی برای این سوره ثبت نشده است.</p>`}</div>${fieldForm}</section>`;
 }
 
 function renderSurah() {
@@ -3290,7 +3424,7 @@ function renderSurah() {
   const dossier = state.surahDossiers[String(surah.number)];
   $("#surah-reference").textContent = `سورهٔ ${faNumber(surah.number)} · ${surah.revelation} · ${faNumber(surah.verses)} آیه`;
   $("#surah-title").textContent = surah.name;
-  $("#surah-description").textContent = dossier ? "متن و سیاق، موضوعاتِ محوری، واژه‌های نیازمند بررسی و نقل‌های تفسیریِ مستند را در پروندهٔ این سوره بخوانید." : "پروندهٔ پژوهشیِ این سوره هنوز آماده نشده است.";
+  $("#surah-description").textContent = dossier ? "نمایهٔ متن، موضوعاتِ دارای شاهد، مفردات و مسیرهای مطالعه را در چهار بخشِ پرونده ببینید؛ متنِ تفسیر در این بسته بازنشر نمی‌شود." : "پروندهٔ پژوهشیِ این سوره هنوز آماده نشده است.";
   $$("#surah-screen [data-surah-tab]").forEach((button) => {
     const active = button.dataset.surahTab === state.surahTab;
     button.classList.toggle("active", active);
@@ -3470,7 +3604,7 @@ function restoreFromHistory() {
   }
   if (hash.startsWith("#library/")) {
     const mode = decodeURIComponent(hash.slice(9));
-    if (["surahs", "stories", "topics"].includes(mode)) {
+    if (["index", "surahs", "stories", "topics", "sources"].includes(mode)) {
       openLibrary(mode, false);
       return;
     }
@@ -3550,6 +3684,8 @@ $("#starter-list")?.addEventListener("click", (event) => {
   if (event.target.closest("[data-open-topic-library]")) openLibrary("topics");
 });
 
+$("#open-research-library").addEventListener("click", () => openLibrary("index"));
+$("#library-index-back").addEventListener("click", () => openLibrary("index"));
 $("#open-research-bank").addEventListener("click", () => openResearchBank());
 $("#open-topic-library").addEventListener("click", () => openLibrary("topics"));
 $("#open-surah-library").addEventListener("click", () => openLibrary("surahs"));
@@ -3636,6 +3772,10 @@ $("#network-close-all").addEventListener("click", () => {
 });
 $("#open-story-library").addEventListener("click", () => openLibrary("stories"));
 $("#library-list").addEventListener("click", (event) => {
+  const researchBank = event.target.closest("[data-open-research-bank]");
+  if (researchBank) return openResearchBank();
+  const libraryMode = event.target.closest("[data-library-mode]");
+  if (libraryMode) return openLibrary(libraryMode.dataset.libraryMode);
   const topic = event.target.closest("[data-topic-concept]");
   if (topic) {
     const concept = state.concepts.find((item) => item.id === topic.dataset.topicConcept);
@@ -3649,7 +3789,17 @@ $("#library-list").addEventListener("click", (event) => {
 $("#surah-open-verses").addEventListener("click", openSurahVerses);
 $("#surah-panels").addEventListener("click", (event) => {
   const referenceButton = event.target.closest("[data-open-surah-verse]");
-  if (referenceButton) openSurahReference(referenceButton.dataset.openSurahVerse);
+  if (referenceButton) return openSurahReference(referenceButton.dataset.openSurahVerse);
+  const sendButton = event.target.closest("[data-send-verse-proposal]");
+  if (sendButton) return sendLocalVerseProposal(sendButton.dataset.sendVerseProposal, sendButton);
+  const deleteButton = event.target.closest("[data-delete-proposal]");
+  if (deleteButton) return deleteVerseProposal(deleteButton.dataset.deleteProposal, deleteButton);
+});
+$("#surah-panels").addEventListener("submit", (event) => {
+  const form = event.target.closest("[data-proposal-form]");
+  if (!form) return;
+  event.preventDefault();
+  submitVerseProposal(form);
 });
 $$("[data-surah-tab]").forEach((button) => button.addEventListener("click", () => {
   state.surahTab = button.dataset.surahTab;

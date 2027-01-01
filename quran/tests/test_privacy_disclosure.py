@@ -72,8 +72,8 @@ class PrivacyDisclosureTests(unittest.TestCase):
         self.assertIn('fetch(topicProposalApiUrl("health")', app)
         self.assertIn('Number(payload.community_api_version) !== COMMUNITY_API_VERSION', app)
         self.assertNotIn('fetch("/api/proposals"', app)
-        self.assertIn('"community_api_version": 2', api)
-        self.assertEqual(health()["community_api_version"], 2)
+        self.assertIn('"community_api_version": 3', api)
+        self.assertEqual(health()["community_api_version"], 3)
 
         verse_submit = app.split("async function submitVerseProposal(", 1)[1].split("async function sendLocalVerseProposal(", 1)[0]
         topic_submit = app.split("async function submitResearchTopicProposals(", 1)[1].split("function resolveConcept(", 1)[0]
@@ -88,7 +88,7 @@ class PrivacyDisclosureTests(unittest.TestCase):
         policy = (STATIC / "privacy.html").read_text(encoding="utf-8")
         activity = (ANDROID / "src/main/java/ai/zehnyar/mobile/MainActivity.java").read_text(encoding="utf-8")
         topic_render = function_body(app, "function renderResearchTopicBank()", "function addResearchTopicInput(")
-        verse_render = function_body(app, "function proposalForm(verse, kind)", "function updateLocalVerseProposalActions(")
+        verse_render = function_body(app, 'function proposalForm(verse, kind, researchField = "")', "function updateLocalVerseProposalActions(")
         public_topics = function_body(app, "async function refreshApprovedTopicProposals()", "function addBankTopicToProposal(")
 
         self.assertIn('id="community-report-dialog"', html)
@@ -190,7 +190,7 @@ class PrivacyDisclosureTests(unittest.TestCase):
         self.assertEqual(android_application.attrib[f"{ANDROID_NS}roundIcon"], "@drawable/ic_zehnyar")
         self.assertIn('appPath("/static/icons/zehnyar-192.png")', worker)
         self.assertIn('appPath("/static/icons/zehnyar-512.png")', worker)
-        self.assertIn("zehnyar-shell-v134", worker)
+        self.assertIn("zehnyar-shell-v135", worker)
 
     def test_mobile_privacy_and_license_assets_are_available_offline(self):
         html = (STATIC / "index.html").read_text(encoding="utf-8")
@@ -213,7 +213,7 @@ class PrivacyDisclosureTests(unittest.TestCase):
         self.assertLess(html.index('src="static/community-report.js"'), html.index('src="static/app.js"'))
         self.assertIn('appPath("/static/privacy.html")', worker)
         self.assertIn('appPath("/static/licenses/CC-BY-SA-4.0.txt")', worker)
-        self.assertIn("zehnyar-shell-v134", worker)
+        self.assertIn("zehnyar-shell-v135", worker)
 
 
 if __name__ == "__main__":
