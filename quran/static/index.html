@@ -231,6 +231,7 @@
         <li>پیشنهادها را خودِ کاربر می‌نویسد؛ ممکن است محتوای حساس یا باورهای شخصی را آشکار کنند و پس از تأیید مدیر عمومی شوند. اطلاعات شناسایی یا خصوصی را در متن ننویسید. خاموش‌کردن گزینه، درخواست‌های بعدی و صفِ ارسال‌نشدهٔ بدون رضایت را متوقف می‌کند، اما درخواستِ درحال‌ارسال یا دادهٔ قبلاً رسیده به سرور را حذف نمی‌کند؛ برای حذفِ دادهٔ رسیده از دکمهٔ حذفِ همان پیشنهاد استفاده کنید.</li>
         <li>در نسخهٔ وب، برای تحویلِ خودِ برنامه و فایل‌های ثابتِ آن به میزبان وب درخواست می‌رسد؛ متنِ جست‌وجوی شما همراه این درخواست‌ها نیست، اما میزبان ممکن است IP و زمان را در گزارشِ فنی ثبت کند. اگر پیوندِ منبع بیرونی را باز کنید، سایت مقصد مستقل است و ممکن است فرادادهٔ اتصال را طبق سیاست خودش دریافت کند. نسخهٔ نصب‌شده، این ارجاع‌ها را بدون بازکردنِ سایت بیرونی نشان می‌دهد.</li>
         <li>بخشِ مدیریت ویژهٔ مدیر برنامه است؛ اطلاعاتِ ورودِ واردشده تا پایانِ همان نشست در مرورگر می‌ماند و برای احراز هویت به خدمتِ مشارکت فرستاده می‌شود.</li>
+        <li>برای گزارشِ محتوای مشارکتیِ عمومی، دکمهٔ «گزارش محتوای نامناسب» را کنار همان مورد بزنید؛ فرم، شناسه، ارجاع و دلیلِ انتخابی را برای برنامهٔ ایمیل آماده می‌کند. برنامه ایمیل را خودکار نمی‌فرستد. اگر خودتان ارسال کنید، سرویس ایمیل و ناشر نشانیِ فرستنده و متنِ گزارش را دریافت می‌کنند؛ از درجِ اطلاعاتِ شخصی یا محرمانه خودداری کنید. رسیدگی به گزارش بر عهدهٔ ناشر است.</li>
         <li>برای درخواستِ حذفِ داده‌ای که به دلیلِ پاک‌شدنِ فضای محلی یا در دسترس‌نبودنِ کلیدِ حذف از داخل برنامه قابل حذف نیست، از ایمیلِ تماسِ ناشر استفاده کنید: <a href="mailto:ssadra635@gmail.com">ssadra635@gmail.com</a>. پیش از انتشار، دسترسی و پاسخ‌گویی به این نشانی را خودتان بیازمایید.</li>
       </ul>
       <label class="privacy-consent-toggle">
@@ -295,9 +296,36 @@
       </section>
     </dialog>
 
+    <dialog id="community-report-dialog" class="dialog community-report-dialog" aria-labelledby="community-report-title">
+      <button id="community-report-close" class="dialog-close" type="button" aria-label="بستن">×</button>
+      <p class="eyebrow">رسیدگی به محتوای مشارکتی</p>
+      <h2 id="community-report-title">گزارش محتوای نامناسب</h2>
+      <p>گزارش برای ناشر ایمیل می‌شود تا محتوای عمومی بازبینی شود. برنامه ایمیل را با شناسه و ارجاع آماده می‌کند؛ هیچ پیامی خودکار فرستاده نمی‌شود.</p>
+      <form id="community-report-form" class="community-report-form">
+        <input id="community-report-type" type="hidden" />
+        <input id="community-report-target-id" type="hidden" />
+        <input id="community-report-reference" type="hidden" />
+        <label for="community-report-reason">دلیل گزارش</label>
+        <select id="community-report-reason" required>
+          <option value="inappropriate">محتوای نامناسب یا خلاف مقررات</option>
+          <option value="abuse">توهین، آزار یا تهدید</option>
+          <option value="misinformation">اطلاعات نادرست یا گمراه‌کننده</option>
+          <option value="copyright">نگرانی دربارهٔ حق نشر یا منبع</option>
+          <option value="spam">هرزنامه یا پیشنهاد تکراری</option>
+          <option value="other">دلیل دیگر</option>
+        </select>
+        <label for="community-report-note">توضیح تکمیلی (اختیاری)</label>
+        <textarea id="community-report-note" maxlength="500" rows="3" placeholder="جزئیات لازم را بنویسید؛ اطلاعات شخصی یا محرمانه وارد نکنید."></textarea>
+        <p class="reading-notice">با زدنِ «بازکردن ایمیل»، برنامهٔ ایمیل دستگاه شما باز می‌شود. نشانی فرستنده و متنی که خودتان ارسال می‌کنید در اختیار سرویس ایمیل و ناشر قرار می‌گیرد.</p>
+        <button type="submit">بازکردن ایمیل گزارش</button>
+        <output id="community-report-status" role="status" aria-live="polite"></output>
+      </form>
+    </dialog>
+
     <template id="empty-result-template">
       <div class="empty-state"><b>شاهدی در این لایه پیدا نشد.</b><span>عبارت عربی دیگری را امتحان کنید یا فیلتر «همه» را بازگردانید.</span></div>
     </template>
+    <script src="static/community-report.js" defer></script>
     <script src="static/app.js" defer></script>
     <script src="static/mobile-release.js" defer></script>
   </body>

@@ -99,6 +99,14 @@ function escapeHTML(value = "") {
     .replaceAll("'", "&#039;");
 }
 
+function communityReportButton(type, targetId, reference) {
+  return window.ZehnyarCommunityReport.reportButton(type, targetId, reference);
+}
+
+function communityReportMailto(details) {
+  return window.ZehnyarCommunityReport.mailto(details);
+}
+
 function faNumber(value) {
   return Number(value || 0).toLocaleString("fa-IR");
 }
@@ -624,7 +632,10 @@ function renderResearchTopicBank() {
     const anchors = (topic.anchors || []).length ? `<p class="research-topic-anchors"><b>سرنخِ متنی برای آغاز</b>${topic.anchors.map(escapeHTML).join(" · ")}</p>` : "";
     const alternateTitles = topic.titleAr || topic.titleEn ? `<div class="research-topic-alternate-titles">${topic.titleAr ? `<p lang="ar" dir="rtl"><b>العربية</b>${escapeHTML(topic.titleAr)}</p>` : ""}${topic.titleEn ? `<p lang="en" dir="ltr"><b>English</b>${escapeHTML(topic.titleEn)}</p>` : ""}</div>` : "";
     const cardClass = `research-topic-card${isToday ? " is-today" : topic.sourceType === "community" ? " is-community" : ""}`;
-    return `<article class="${cardClass}"><header><span class="research-topic-number">${number}</span><span class="research-topic-category">${escapeHTML(category)}</span></header><h3>${escapeHTML(topic.title)}</h3><details class="research-topic-details"><summary>پرسش و مسیرِ پژوهش</summary><div>${alternateTitles}<p><b>${isToday ? "پرسشِ مسئلهٔ امروز" : "پرسشِ آغازین"}</b>${escapeHTML(topic.question || "پیشنهادِ تأییدشدهٔ کاربر؛ آن را به پرسشی محدود و آزمون‌پذیر تبدیل کنید.")}</p><p><b>راهِ پژوهش</b>${escapeHTML(topic.approach || "پیشینه، روش و شاهدِ رقیب را پیش از نتیجه‌گیری روشن کنید.")}</p>${anchors}</div></details><button type="button" data-topic-suggestion="${escapeHTML(topic.id)}">شروع با این ایده</button></article>`;
+    const reportButton = topic.sourceType === "community" && topic.communityProposalId
+      ? communityReportButton("topic", `${topic.communityProposalId}:${topic.communityTopicIndex}`, topic.title)
+      : "";
+    return `<article class="${cardClass}"><header><span class="research-topic-number">${number}</span><span class="research-topic-category">${escapeHTML(category)}</span></header><h3>${escapeHTML(topic.title)}</h3><details class="research-topic-details"><summary>پرسش و مسیرِ پژوهش</summary><div>${alternateTitles}<p><b>${isToday ? "پرسشِ مسئلهٔ امروز" : "پرسشِ آغازین"}</b>${escapeHTML(topic.question || "پیشنهادِ تأییدشدهٔ کاربر؛ آن را به پرسشی محدود و آزمون‌پذیر تبدیل کنید.")}</p><p><b>راهِ پژوهش</b>${escapeHTML(topic.approach || "پیشینه، روش و شاهدِ رقیب را پیش از نتیجه‌گیری روشن کنید.")}</p>${anchors}</div></details><button type="button" data-topic-suggestion="${escapeHTML(topic.id)}">شروع با این ایده</button>${reportButton}</article>`;
   }).join("");
   if (loadMore) {
     const remaining = filtered.length - visible.length;
@@ -851,6 +862,8 @@ async function refreshApprovedTopicProposals() {
     const known = new Set([...(bank.topics || []), ...(bank.todayTopics || [])].map((item) => normalize(item.title)));
     state.communityTopicProposals = (payload.proposals || []).flatMap((proposal) => (proposal.topics || []).map((title, index) => ({
       id: `community-${proposal.id}-${index}`,
+      communityProposalId: proposal.id,
+      communityTopicIndex: index,
       category: "community",
       title,
       question: "پیشنهادِ تأییدشدهٔ یک کاربر؛ صورت‌بندیِ پژوهش را با پیشینه و منابع بسنجید.",
@@ -1952,7 +1965,8 @@ function proposalForm(verse, kind) {
       ? ""
       : `<button type="button" data-delete-proposal="${escapeHTML(item.id)}">${isRemoteReceipt ? "حذف از سرور و این دستگاه" : "حذفِ این پیشنهاد"}</button>`;
     const deletionStatus = isPublic ? "" : `<output class="proposal-send-status" aria-live="polite"></output>`;
-    return `<article ${item.storage === "local" ? `data-local-proposal-id="${escapeHTML(item.id)}"` : ""}><b>${label} پیشنهادیِ کاربر ${faNumber(index + 1)}</b><p>${escapeHTML(item.claim)}</p><small>شاهد: «${escapeHTML(item.witness)}»</small><small class="proposal-delivery-status">${delivery}</small>${isRemoteReceipt ? `<small>مدت انتخابی: ${faNumber(normalizeRetentionDays(item.retentionDays))} روز؛ پس از این مهلت از پایگاهِ پیشنهادها حذف می‌شود.</small>` : ""}${sendButton}${deletionStatus}${deleteButton}</article>`;
+    const reportButton = isPublic ? communityReportButton("verse", item.id, item.verseId) : "";
+    return `<article ${item.storage === "local" ? `data-local-proposal-id="${escapeHTML(item.id)}"` : ""}><b>${label} پیشنهادیِ کاربر ${faNumber(index + 1)}</b><p>${escapeHTML(item.claim)}</p><small>شاهد: «${escapeHTML(item.witness)}»</small><small class="proposal-delivery-status">${delivery}</small><div class="proposal-card-actions">${reportButton}${isRemoteReceipt ? `<small>مدت انتخابی: ${faNumber(normalizeRetentionDays(item.retentionDays))} روز؛ پس از این مهلت از پایگاهِ پیشنهادها حذف می‌شود.</small>` : ""}${sendButton}${deletionStatus}${deleteButton}</div></article>`;
   }).join("");
   const claimLabel = kind === "research" ? "موضوع یا پرسش پژوهشی" : "صورت‌بندی";
   const witnessLabel = kind === "research" ? "واژه یا عبارت دقیق از متن/ترجمهٔ همین آیه" : "شاهدِ دقیق از همین آیه";
@@ -3718,6 +3732,36 @@ function openPrivacyDialog() {
   updateCommunityConsentUI();
   $("#privacy-dialog").showModal();
 }
+
+function openCommunityReportDialog(button) {
+  $("#community-report-type").value = button.dataset.reportType || "";
+  $("#community-report-target-id").value = button.dataset.reportTargetId || "";
+  $("#community-report-reference").value = button.dataset.reportReference || "";
+  $("#community-report-reason").value = "inappropriate";
+  $("#community-report-note").value = "";
+  $("#community-report-status").textContent = "";
+  $("#community-report-dialog").showModal();
+}
+
+$("#community-report-close").addEventListener("click", () => $("#community-report-dialog").close());
+$("#community-report-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const reasonSelect = $("#community-report-reason");
+  const mailto = communityReportMailto({
+    type: $("#community-report-type").value,
+    targetId: $("#community-report-target-id").value,
+    reference: $("#community-report-reference").value,
+    reason: reasonSelect.selectedOptions[0]?.textContent.trim() || "سایر",
+    note: $("#community-report-note").value,
+  });
+  $("#community-report-status").textContent = "برنامهٔ ایمیل باز می‌شود؛ گزارش فقط پس از بررسی و ارسال شما فرستاده خواهد شد.";
+  window.location.href = mailto;
+});
+
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-community-report]");
+  if (button) openCommunityReportDialog(button);
+});
 
 $("#open-privacy").addEventListener("click", openPrivacyDialog);
 document.addEventListener("click", (event) => {

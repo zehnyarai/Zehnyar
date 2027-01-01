@@ -79,6 +79,7 @@ RELEASE_JSON_ALLOWLIST = {
 }
 RELEASE_STATIC_ALLOWLIST = {
     "app.js",
+    "community-report.js",
     "index.html",
     "manifest.webmanifest",
     "mobile-release.js",

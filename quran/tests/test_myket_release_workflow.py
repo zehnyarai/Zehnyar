@@ -64,12 +64,15 @@ class MyketReleaseWorkflowTests(unittest.TestCase):
         self.assertIn("بارگذاری نمی‌کند", guide)
         self.assertIn("حقوق محتوا", guide)
         self.assertIn("https://zehnyar-research-api.onrender.com/static/privacy.html", guide)
-        self.assertIn("community_api_version` برابر ۲", guide)
+        self.assertIn("community_api_version: 2", guide)
 
     def test_release_workflow_runs_the_full_suite_and_checks_offline_policy_assets(self):
         workflow = (ROOT / ".github/workflows/quran-pajoohe-release.yml").read_text(encoding="utf-8")
         self.assertIn("python3 -m unittest discover -s tests -v", workflow)
         self.assertIn("node --check static/app.js", workflow)
+        self.assertIn("node --check static/community-report.js", workflow)
+        self.assertIn("node --test tests/test_community_report.js", workflow)
+        self.assertIn("assets/static/community-report.js", workflow)
         self.assertIn("assets/static/privacy.html", workflow)
         self.assertIn("assets/static/licenses/CC-BY-SA-4.0.txt", workflow)
         self.assertIn("tafsir_payloads", workflow)
@@ -77,8 +80,8 @@ class MyketReleaseWorkflowTests(unittest.TestCase):
 
     def test_release_version_is_newer_than_the_previously_built_apk(self):
         gradle = (QURAN / "mobile/android/app/build.gradle").read_text(encoding="utf-8")
-        self.assertIn("versionCode 29", gradle)
-        self.assertIn("versionName '1.21.3'", gradle)
+        self.assertIn("versionCode 30", gradle)
+        self.assertIn("versionName '1.21.4'", gradle)
 
     def test_android_manifest_requests_only_internet_and_does_not_back_up_app_data(self):
         import xml.etree.ElementTree as ET

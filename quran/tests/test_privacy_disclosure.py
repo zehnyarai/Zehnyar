@@ -79,6 +79,39 @@ class PrivacyDisclosureTests(unittest.TestCase):
         self.assertIn("if (!state.communityConsent) {", topic_submit)
         self.assertIn("delete item.consentVersion", app)
 
+    def test_public_community_content_has_a_clear_report_path_and_privacy_disclosure(self):
+        html = (STATIC / "index.html").read_text(encoding="utf-8")
+        app = (STATIC / "app.js").read_text(encoding="utf-8")
+        report = (STATIC / "community-report.js").read_text(encoding="utf-8")
+        policy = (STATIC / "privacy.html").read_text(encoding="utf-8")
+        activity = (ANDROID / "src/main/java/ai/zehnyar/mobile/MainActivity.java").read_text(encoding="utf-8")
+        topic_render = function_body(app, "function renderResearchTopicBank()", "function addResearchTopicInput(")
+        verse_render = function_body(app, "function proposalForm(verse, kind)", "function updateLocalVerseProposalActions(")
+        public_topics = function_body(app, "async function refreshApprovedTopicProposals()", "function addBankTopicToProposal(")
+
+        self.assertIn('id="community-report-dialog"', html)
+        self.assertIn('id="community-report-form"', html)
+        self.assertIn('id="community-report-reason"', html)
+        self.assertIn('value="copyright"', html)
+        self.assertIn("هیچ پیامی خودکار فرستاده نمی‌شود", html)
+        self.assertIn("نشانیِ فرستنده", html)
+        self.assertIn('communityReportButton("verse", item.id, item.verseId)', verse_render)
+        self.assertIn('communityReportButton("topic",', topic_render)
+        self.assertIn("communityProposalId: proposal.id", public_topics)
+        self.assertIn("ZehnyarCommunityReport.reportButton", app)
+        self.assertIn("ZehnyarCommunityReport.mailto", app)
+        self.assertIn("mailto:${REPORT_EMAIL}", report)
+        self.assertIn("window.location.href = mailto", app)
+        self.assertIn("گزارش محتوای مشارکتی", policy)
+        self.assertIn("هیچ گزارشِ ایمیلی در پایگاهِ مشارکت ذخیره نمی‌شود", policy)
+
+        self.assertIn("Intent.ACTION_SENDTO", activity)
+        self.assertIn("Intent.createChooser(emailIntent", activity)
+        self.assertIn('REPORT_EMAIL = "ssadra635@gmail.com"', activity)
+        self.assertIn("ActivityNotFoundException", activity)
+        self.assertIn("APP_ASSET_HOST.equalsIgnoreCase(uri.getHost())", activity)
+        self.assertIn("Do not let links or", activity)
+
     def test_retention_and_self_service_deletion_match_the_server_routes(self):
         html = (STATIC / "index.html").read_text(encoding="utf-8")
         app = (STATIC / "app.js").read_text(encoding="utf-8")
@@ -122,8 +155,8 @@ class PrivacyDisclosureTests(unittest.TestCase):
         self.assertEqual(application.attrib[f"{ANDROID_NS}usesCleartextTraffic"], "false")
         gradle = (ANDROID / "build.gradle").read_text(encoding="utf-8")
         self.assertIn("applicationId 'ai.zehnyar.reader'", gradle)
-        self.assertIn("versionCode 29", gradle)
-        self.assertIn("versionName '1.21.3'", gradle)
+        self.assertIn("versionCode 30", gradle)
+        self.assertIn("versionName '1.21.4'", gradle)
 
     def test_mobile_privacy_and_license_assets_are_available_offline(self):
         html = (STATIC / "index.html").read_text(encoding="utf-8")
@@ -141,9 +174,12 @@ class PrivacyDisclosureTests(unittest.TestCase):
         self.assertTrue(policy_page.is_file())
         self.assertIn('"privacy.html"', sanitizer)
         self.assertIn('appPath("/static/mobile-release.js")', worker)
+        self.assertIn('appPath("/static/community-report.js")', worker)
+        self.assertIn('script src="static/community-report.js" defer', html)
+        self.assertLess(html.index('src="static/community-report.js"'), html.index('src="static/app.js"'))
         self.assertIn('appPath("/static/privacy.html")', worker)
         self.assertIn('appPath("/static/licenses/CC-BY-SA-4.0.txt")', worker)
-        self.assertIn("zehnyar-shell-v131", worker)
+        self.assertIn("zehnyar-shell-v132", worker)
 
 
 if __name__ == "__main__":
